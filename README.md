@@ -192,14 +192,16 @@ python3 tools/fetch.py        # Knesset registry + Wikimedia dump (470 MB) into 
 python3 tools/parse.py        # structure -> build/instruments.json
 python3 tools/refs.py         # decode references -> build/refs.json
 python3 tools/generate.py     # IlLaw/Index.lean and Gen/shard-*.lean
-sh tools/build-all.sh 8       # kernel-check every shard (8 at a time)
+sh tools/build-all.sh 3       # kernel-check every shard (3 at a time; ~6 GB each)
 python3 tools/checks.py       # executable checks -> results/
 python3 tools/make-site.py    # docs/ (the site) and this README
 ```
 
 The proof run recorded in [results/build-log.txt](results/build-log.txt)
-took about ? minutes with ten shards at a time on a
-12-core laptop. Each shard stayed under 2 GB of memory.
+took about 41 minutes with three shards at a time on a
+12-core, 24 GB laptop. A shard takes about 90 seconds and 5 to 6 GB of
+memory on its own (some have reached 9 GB), so choose the job count by
+RAM, not by cores.
 
 Fetching the sources again will give a newer snapshot, so counts can
 move. The Lean files committed here are the ones the recorded run

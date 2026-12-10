@@ -1,0 +1,78 @@
+Proof run: every shard in Gen/ kernel-checked with tools/build-all.sh 3
+machine: Apple Silicon laptop, 12 cores, 24 GB RAM, macOS
+toolchain: leanprover/lean4:v4.23.0
+commit of Gen/: df6f2a8
+jobs: 3 shards at a time
+single shard measured alone (shard-07): 92 s, 5.5 GB peak resident memory
+wall-clock minutes: 41
+
+start: 2026-12-10T07:59:45Z
+Build completed successfully (5 jobs).
+PASS Gen/shard-03.lean
+PASS Gen/shard-04.lean
+PASS Gen/shard-02.lean
+PASS Gen/shard-05.lean
+PASS Gen/shard-01.lean
+PASS Gen/shard-06.lean
+PASS Gen/shard-07.lean
+PASS Gen/shard-08.lean
+PASS Gen/shard-09.lean
+PASS Gen/shard-10.lean
+PASS Gen/shard-11.lean
+PASS Gen/shard-12.lean
+PASS Gen/shard-13.lean
+PASS Gen/shard-15.lean
+PASS Gen/shard-14.lean
+PASS Gen/shard-16.lean
+PASS Gen/shard-17.lean
+PASS Gen/shard-18.lean
+PASS Gen/shard-19.lean
+PASS Gen/shard-20.lean
+PASS Gen/shard-21.lean
+PASS Gen/shard-22.lean
+PASS Gen/shard-23.lean
+PASS Gen/shard-24.lean
+PASS Gen/shard-25.lean
+PASS Gen/shard-26.lean
+PASS Gen/shard-27.lean
+PASS Gen/shard-28.lean
+PASS Gen/shard-29.lean
+PASS Gen/shard-30.lean
+PASS Gen/shard-31.lean
+PASS Gen/shard-32.lean
+PASS Gen/shard-33.lean
+PASS Gen/shard-34.lean
+PASS Gen/shard-35.lean
+PASS Gen/shard-36.lean
+PASS Gen/shard-37.lean
+PASS Gen/shard-38.lean
+PASS Gen/shard-39.lean
+PASS Gen/shard-40.lean
+PASS Gen/shard-41.lean
+PASS Gen/shard-42.lean
+PASS Gen/shard-43.lean
+PASS Gen/shard-45.lean
+PASS Gen/shard-44.lean
+PASS Gen/shard-46.lean
+PASS Gen/shard-47.lean
+PASS Gen/shard-48.lean
+PASS Gen/shard-49.lean
+PASS Gen/shard-50.lean
+PASS Gen/shard-51.lean
+PASS Gen/shard-52.lean
+PASS Gen/shard-53.lean
+PASS Gen/shard-54.lean
+PASS Gen/shard-55.lean
+PASS Gen/shard-56.lean
+PASS Gen/shard-57.lean
+PASS Gen/shard-58.lean
+PASS Gen/shard-59.lean
+PASS Gen/shard-60.lean
+PASS Gen/shard-61.lean
+PASS Gen/shard-62.lean
+PASS Gen/shard-63.lean
+PASS Gen/shard-64.lean
+BUILD-ALL DONE: 64 of 64 shards passed
+end: 2026-12-10T08:40:17Z
+exit status: 0
+wall-clock seconds: 2432
