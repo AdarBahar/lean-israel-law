@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean Israel Law instruments</title>
+<meta name="description" content="Israeli legislation as Lean 4 data, with cross-references checked by the Lean kernel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html" data-en="Lean Israel Law">החקיקה הישראלית ב־Lean</a>
+  <nav>
+    <a href="index.html" data-en="Results">תוצאות</a>
+    <a href="findings.html" data-en="Findings">ממצאים</a>
+    <a href="laws.html" aria-current="page" data-en="Instruments">דברי החקיקה</a>
+    <a href="https://github.com/matanpaul/lean-israel-law">GitHub</a>
+  </nav>
+  <button class="lang" id="lang" type="button">English</button>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+  <h1 data-en="Instruments">דברי החקיקה</h1>
+  <p class="lede" data-en="Every instrument in the corpus, with what was checked in it. Search by name.">כל דברי החקיקה שבמאגר, ומה נבדק בכל אחד מהם. אפשר לחפש לפי שם.</p>
+</section>
+<div class="filter"><input id="q" type="search" aria-label="Search"><span class="count" id="count"></span></div>
+<div class="tablebox"><table id="t"></table></div>
+</main>
+
+<footer><div class="wrap">
+  <span data-en="Corpus snapshot: Wikimedia dump of {{dump_date}}. Code under the MIT licence; law text markup under CC BY-SA 4.0.">תמונת מצב של המאגר: dump של ויקימדיה מיום {{dump_date}}. הקוד ברישיון MIT; קוד המקור של נוסחי החוק ברישיון CC BY-SA 4.0.</span>
+</div></footer>
+<script src="app.js"></script>
+<script>
+
+var LAWS = null;
+function L(he, en) { return LIL.lang() === "he" ? he : en; }
+function draw() {
+  if (!LAWS) return;
+  var q = document.getElementById("q").value.trim(); document.getElementById("q").placeholder = L("חיפוש לפי שם", "Search by name");
+  var rows = q ? LAWS.filter(function (r) { return r[1].indexOf(q) >= 0 || r[0].indexOf(q) >= 0; }) : LAWS;
+  var shown = rows.slice(0, 300);
+  document.getElementById("count").textContent = L("מוצגים ", "Showing ") + LIL.fmt(shown.length) + L(" מתוך ", " of ") + LIL.fmt(rows.length);
+  var h = "<tr><th>" + L("דבר חקיקה", "Instrument") + '</th><th class="n">' + L("סעיפים", "Sections") + '</th><th class="n">' + L("הפניות שנבדקו", "References checked") + '</th><th class="n">' + L("סעיף חסר", "Missing section") + '</th><th class="n">' + L("שם שלא במפתח", "Name not in index") + "</th><th>" + L("מקורות", "Sources") + "</th></tr>";
+  h += shown.map(function (r) {
+    var ws = "https://he.wikisource.org/wiki/" + encodeURIComponent(r[0].replace(/ /g, "_"));
+    var kn = r[2] ? ' · <a href="https://main.knesset.gov.il/Activity/Legislation/Laws/Pages/LawPrimary.aspx?t=lawlaws&st=lawlaws&lawitemid=' + r[2] + '">' + L("כנסת", "Knesset") + "</a>" : "";
+    return "<tr" + (r[5] ? ' class="fault"' : "") + "><td>" + LIL.esc(r[1]) + '</td><td class="n">' + LIL.fmt(r[3]) + '</td><td class="n">' + LIL.fmt(r[4]) + '</td><td class="n">' + (r[5] || "") + '</td><td class="n">' + (r[6] || "") + '</td><td><a href="' + ws + '">' + L("ויקיטקסט", "Wikisource") + "</a>" + kn + "</td></tr>";
+  }).join("");
+  document.getElementById("t").innerHTML = h;
+}
+document.getElementById("q").addEventListener("input", draw);
+document.addEventListener("langchange", draw);
+fetch("data/laws.json").then(function (r) { return r.json(); }).then(function (d) { d.sort(function (a, b) { return b[5] - a[5] || b[3] - a[3]; }); LAWS = d; draw(); });
+
+</script>
+</body>
+</html>

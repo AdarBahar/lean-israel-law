@@ -1,0 +1,88 @@
+{
+ "instruments": 6239,
+ "by_kind": {
+  "regulations": 3219,
+  "law": 1106,
+  "order": 983,
+  "other": 433,
+  "rules": 362,
+  "ordinance": 122,
+  "basic law": 14
+ },
+ "sections": 130628,
+ "unnumbered_items": 20043,
+ "subdivisions": 335251,
+ "headings": 27412,
+ "references_marked": 258834,
+ "reference_classes": {
+  "skip": 7655,
+  "external": 53839,
+  "ext:ok": 91847,
+  "internal": 87185,
+  "cross": 56416,
+  "struct": 42749,
+  "other": 2706,
+  "local": 2097,
+  "context": 1444,
+  "ext:year": 2480,
+  "unattributed": 1789,
+  "ext:none": 2109,
+  "cross-unresolved": 2585,
+  "ext:shorthand": 263,
+  "self": 369,
+  "ext:ambiguous": 21,
+  "ext:self": 1
+ },
+ "kernel_proved": {
+  "theorems": 12478,
+  "internal_refs_checked": 89089,
+  "internal_faults": 106,
+  "internal_refs_in_instruments_without_numbered_sections": 12,
+  "external_refs_checked": 96457,
+  "external_faults": 4610,
+  "external_fault_classes": {
+   "same name as a corpus instrument, different year": 2480,
+   "short name, not resolved": 1500,
+   "full citation, instrument not in the corpus": 596,
+   "name fits more than one corpus instrument": 21,
+   "in the Knesset registry, no text in the corpus": 13
+  }
+ },
+ "executable": {
+  "duplicate_sections_same_heading": 138,
+  "duplicate_sections_numbering_restarts": 336,
+  "duplicate_sections_schedules": 496,
+  "cross_section_refs": 57547,
+  "cross_section_refs_unchecked_target_unnumbered": 0,
+  "cross_section_faults": 121,
+  "subdivision_refs_checked": 47738,
+  "subdivision_faults": 211,
+  "refs_to_laws_not_in_force": 1061,
+  "refs_to_laws_not_in_force_by_status": {
+   "בטל": 560,
+   "פקע": 355,
+   "נושן": 146
+  },
+  "pairs_citing_law_not_in_force": 505
+ },
+ "knesset_registry": {
+  "laws": 2024,
+  "by_status": {
+   "תקף": 1086,
+   "בטל": 474,
+   "נושן": 344,
+   "פקע": 118,
+   "טרם נכנס לתוקף": 2
+  },
+  "in_force_with_text_here": 1074,
+  "in_force_without_text_here": 12,
+  "corpus_by_registry_status": {
+   "תקף": 1087,
+   "no registry entry (secondary legislation and others)": 4988,
+   "בטל": 48,
+   "נושן": 73,
+   "פקע": 41,
+   "טרם נכנס לתוקף": 2
+  }
+ }
+}
