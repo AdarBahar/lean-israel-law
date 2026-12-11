@@ -39,8 +39,8 @@
   <div class="inputs">
     <section id="children">
       <h2 data-en="Monthly child allowance">קצבת ילדים חודשית</h2>
-      <label for="count" data-en="Children eligible this month (0–30)">מספר הילדים הזכאים החודש (0–30)</label>
-      <input id="count" type="number" value="3" min="0" step="1" required>
+      <label for="count" data-en="Children eligible this month (0–30)">מספר הילדים הזכאים החודש (בין 0 ל־30)</label>
+      <input id="count" type="number" value="3" min="0" max="30" step="1" required>
       <label><input type="checkbox" id="extra"> <span data-en="Parent qualifies for the additional payment for the third and fourth children">ההורה זכאי לתוספת עבור הילד השלישי והרביעי</span></label>
       <p data-en="Gross amount before debt deductions and optional savings. The supplement depends on qualifying subsistence benefits.">סכום ברוטו לפני קיזוז חובות וחיסכון לבחירה. התוספת תלויה בקבלת קצבת קיום מזכה.</p>
       <a data-en="National Insurance Law §68 · 2026 rates" href="https://www.btl.gov.il/English%20Homepage/Benefits/Children/Pages/Rates%20of%20child%20allowance.aspx">חוק הביטוח הלאומי, סעיף 68 · תעריפי 2026</a>
@@ -55,9 +55,9 @@
     <section id="support" hidden>
       <h2 data-en="Income support for a couple">הבטחת הכנסה לבני זוג</h2>
       <label for="first" data-en="First partner’s age">גיל בן או בת הזוג הראשונים</label>
-      <select id="first"><option value="0">25–54</option><option value="1" data-en="55 to below retirement age">55 עד לפני גיל פרישה</option></select>
+      <select id="first"><option value="0" data-en="25–54">25 עד 54</option><option value="1" data-en="55 to below retirement age">55 עד לפני גיל פרישה</option></select>
       <label for="second" data-en="Second partner’s age">גיל בן או בת הזוג השניים</label>
-      <select id="second"><option value="0">25–54</option><option value="1" data-en="55 to below retirement age">55 עד לפני גיל פרישה</option></select>
+      <select id="second"><option value="0" data-en="25–54">25 עד 54</option><option value="1" data-en="55 to below retirement age">55 עד לפני גיל פרישה</option></select>
       <label for="dependents" data-en="Qualifying children">ילדים העומדים בתנאים</label>
       <select id="dependents"><option>0</option><option>1</option><option value="2" data-en="2 or more">2 ומעלה</option></select>
       <p data-en="Standard monthly rate before income tests, deductions and special supplements. Continuous claims since December 2002 can have different rates.">שיעור חודשי רגיל לפני מבחן הכנסה, ניכויים ותוספות מיוחדות. למקבלי גמלה ברצף מדצמבר 2002 עשויים לחול תעריפים אחרים.</p>
@@ -73,10 +73,18 @@
   <div class="answer" role="status" aria-live="polite" aria-atomic="true">
     <div id="unit"></div>
     <strong id="amount" dir="ltr"></strong>
-    <p id="explanation"></p>
+    <p id="error" hidden></p>
+    <div id="verification" hidden>
+      <h3 data-en="Your calculation">החישוב שלך</h3>
+      <dl id="steps"></dl>
+      <div class="proof-summary">
+        <h3><span aria-hidden="true">✓</span> <span data-en="What Lean proved">מה הוכח ב־Lean</span></h3>
+        <p id="proof"></p>
+      </div>
+    </div>
   </div>
 </div>
-<p class="method" data-en="The page displays values computed by the Lean rules at build time. The proofs check arithmetic properties. The official agencies determine eligibility and payment.">התוצאות חושבו באמצעות כללי Lean בעת בניית האתר. ההוכחות בודקות תכונות חשבוניות. את הזכאות והתשלום קובעות הרשויות המוסמכות.</p>
+<p class="method" data-en="Lean checks the results when the page is built. Your browser compares the calculation above with the checked result. The agencies determine eligibility and payment.">Lean בודק את התוצאות בעת בניית האתר. הדפדפן משווה את החישוב המוצג לתוצאה שנבדקה. הרשויות המוסמכות קובעות את הזכאות ואת התשלום.</p>
 <details class="rule-proofs">
   <summary data-en="Read the Lean rules and proofs">עיון בכללים ובהוכחות ב־Lean</summary>
   <pre dir="ltr" tabindex="0"><code>/-!

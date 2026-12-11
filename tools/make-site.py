@@ -52,11 +52,42 @@ def contribution_data():
     return json.dumps(blocks, ensure_ascii=False).replace("<", r"\u003c")
 
 
+def verify_rule_tables(tables):
+    """Check the serialized answers against the functions, including their input ordering."""
+    statements = ["import IlLaw.Rules", "open IlLaw.Rules"]
+
+    def check(expression, value):
+        if type(value) is not int or value < 0:
+            raise ValueError(f"Expected a natural number for {expression}")
+        statements.append(f"example : {expression} = {value} := by decide +kernel")
+
+    flags = ("false", "true")
+    for n in range(31):
+        for option, flag in enumerate(flags):
+            check(f"childAllowance {n} {flag}", tables["children"][n][option])
+    for years in range(26):
+        check(f"seniorityPct {years}", tables["pension"][years])
+    for i, first in enumerate(flags):
+        quarters, credit = tables["tax"][i]
+        check(f"residentQuarters {first}", quarters)
+        check(f"annualCredit {first}", credit)
+        for j, second in enumerate(flags):
+            for n in range(3):
+                amount = tables["support"][i][j][n]
+                check(f"coupleSupport {first} {second} {n}", amount)
+                if first == second:
+                    check(f"coupleRate {first} {n}", amount)
+    subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
+                   input="\n".join(statements) + "\n", text=True, check=True)
+
+
 def rule_data():
     subprocess.run(["lake", "build", "IlLaw.Rules"], cwd=ROOT, check=True)
     raw = subprocess.check_output(["lake", "env", "lean", "--run", "tools/ExportRules.lean"],
                                   cwd=ROOT, text=True)
-    return json.dumps(json.loads(raw), separators=(",", ":"))
+    tables = json.loads(raw)
+    verify_rule_tables(tables)
+    return json.dumps(tables, separators=(",", ":"))
 
 
 def corpus_data():

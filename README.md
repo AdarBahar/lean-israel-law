@@ -15,9 +15,12 @@ Open the [calculators](http://127.0.0.1:8000/rules.html),
 
 ## 2026 calculations
 
-The calculators assume eligibility. [Lean](IlLaw/Rules.lean) evaluates
-the tables during the site build and proves bounds, symmetry and boundary
-properties. The browser keeps inputs on the device.
+The calculators assume eligibility. Each result includes the arithmetic
+for your inputs and a summary of what [Lean](IlLaw/Rules.lean) proved.
+At build time the Lean kernel checks every exported answer against the
+corresponding rule. The pension cap theorem covers all years from 25 onward.
+The browser computes the displayed steps locally and compares the total
+with the checked answer. A mismatch hides the result and shows an error.
 
 | Calculation | Scope | Published source |
 | --- | --- | --- |
