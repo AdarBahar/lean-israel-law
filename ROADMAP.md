@@ -1,37 +1,36 @@
 # Roadmap
 
-## Done in v1
+## Available
 
-- Structure: every law, ordinance, regulation and order in the Hebrew
-  Wikisource open law book, as Lean 4 data.
-- Kernel-proved reference checks: internal references and
-  references to other instruments.
-- Executable checks: duplicate section numbers, subdivision-level
-  references, references to laws the Knesset registry marks as no
-  longer in force, and coverage of the Knesset registry.
-- A static site built from the results.
+- **Structural corpus.** Browse legislation and inspect internal and external
+  reference lookups, duplicate numbers, subdivisions and registry coverage.
+- **2026 rules.** Try the monthly child allowance, old-age seniority increment,
+  standard couple income support rates and basic resident tax credits.
+  Lean proves arithmetic properties and supplies the browser tables.
+- **Contributions.** The claim desk prepares GitHub issues, records assignments,
+  ranks accepted blocks and offers three kinds of in-kind support.
+  [Contributor guide](CONTRIBUTING.md)
+- **Defined terms.** Review repeated quotations and explicit definition lookups
+  against definitions in the instrument and its directly cited instruments.
+- **Additional source tools.** Inspect recognized plain-text citations, open a
+  pinned source revision and browse amendment notes by section. Four Basic Laws
+  link to unofficial English translations hosted by the Knesset. Each rule
+  links to the relevant agency's published rates or guidance. Two Basic Laws
+  have edition comparisons and two sets of regulations have a pilot join to
+  Knesset gazette records.
 
-## Follow-ups, deliberately left out of v1
+## Next work
 
-1. **Rules layer.** Executable rules written from the text of
-   specific laws, with properties proved about them. Candidates:
-   National Insurance benefits (old-age pension, child allowance,
-   income support) and income tax credit points. This is what the
-   Canadian project does for the Canada Workers Benefit and OAS/GIS.
-2. **Contributor machinery.** A claim desk for blocks of rules, a
-   leaderboard, and sponsor tiers, as on law.nshipyard.com.
-3. **Definition-reference checks.** The Canadian XML tags each use
-   of a defined term. The Wikisource markup does not, so this needs
-   a pattern-based finder: collect the terms each law defines
-   (`"term" - ...` in a definitions section), then find uses of
-   quoted terms that no reachable definition covers.
-
-## Other ideas
-
-- Plain-text references: citations written in words with no link
-  markup ("סעיף 12 לחוק העונשין").
-- A second text source to compare against, so that a fault can be
-  attributed to the law or to the transcription.
-- English translations where official ones exist (Basic Laws).
-- Amendment history from the Knesset registry's 61,000 amendment
-  records, joined to sections.
+1. **Rule coverage.** Extend the calculators to eligibility, deductions,
+   additional household types and historical rate schedules. The claim desk
+   tracks specific blocks.
+2. **Reference accuracy.** Prove non-membership for missing targets. Resolve
+   chained citations, alternating Hebrew and numeric section labels and
+   references to a Basic Law by shorthand.
+3. **Term scope.** Model chapter-level definitions, inflections and delegated
+   legislation, then measure precision on reviewed examples.
+4. **Source comparison.** Compare full Hebrew provisions with a second text
+   source and record the editions used for each comparison. Extend translation
+   links as the Knesset publishes them.
+5. **Legislative history.** Expand the gazette pilot to more instruments and
+   resolve temporary provisions and ambiguous amendment numbers.

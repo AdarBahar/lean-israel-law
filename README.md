@@ -1,13 +1,41 @@
 # Lean Israel Law
 
-Israeli legislation, written in Lean 4, so a proof checker can check
-what the law says about itself and find where it fails.
+Explore Israeli legislation, inspect cross-references and try four
+2026 calculations in Hebrew or English. The committed site works with
+Python 3.9 or later. From this checkout, run
 
-Every law, ordinance, regulation and order in the Hebrew Wikisource
-open law book, turned into structural data: sections, subdivisions and
-cross-references. Lean then checks the references. Where a reference
-points nowhere, the failure is proved, and the fault is listed in
-[results/](results/).
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+Open the [calculators](http://127.0.0.1:8000/rules.html),
+[instrument browser](http://127.0.0.1:8000/laws.html),
+[findings](http://127.0.0.1:8000/findings.html) or
+[claim desk](http://127.0.0.1:8000/contribute.html).
+
+## 2026 calculations
+
+The calculators assume eligibility. [Lean](IlLaw/Rules.lean) evaluates
+the tables during the site build and proves bounds, symmetry and boundary
+properties. The browser keeps inputs on the device.
+
+| Calculation | Scope | Published source |
+| --- | --- | --- |
+| Child allowance | Eligible children, monthly amount and optional third/fourth child supplement, §68 | [National Insurance](https://www.btl.gov.il/English%20Homepage/Benefits/Children/Pages/Rates%20of%20child%20allowance.aspx) |
+| Old-age pension | Seniority percentage for full qualifying insurance years, §248 | [National Insurance](https://www.btl.gov.il/English%20Homepage/Benefits/Old%20Age%20Insurance/Pages/tosefetVetek.aspx) |
+| Income support | Standard couple rates from age 25 to retirement, before means tests and adjustments, §§5–6 | [National Insurance](https://www.btl.gov.il/English%20Homepage/Benefits/Income%20Support%20Benefit/Pages/Rates%20of%20Income%20Support%20Benefit.aspx) |
+| Income tax | Full-year basic resident credits and the additional half point for women, §§33א, 34, 36 and 36א | [Tax Authority](https://www.gov.il/he/pages/tax-return-application-guide?chapterIndex=6) |
+
+To check the rules and rebuild the interface from the committed snapshot,
+install [elan](https://github.com/leanprover/elan) and run
+`python3 tools/make-site.py --ui-only`. See [Contributing](CONTRIBUTING.md)
+for assignments, credit and in-kind sponsorship.
+
+## Corpus
+
+The Hebrew Wikisource open law book is converted to structural data.
+Lean checks the positions supplied by the citation decoder. The resulting
+lookup failures are candidates for investigation in [results/](results/).
 
 This is the Israeli counterpart of
 [Lean Canadian Law](https://github.com/richardsondx/lean-canadian-law),
@@ -51,7 +79,7 @@ Three layers, in order.
    schedule) plus its number.
 2. **Reference proofs.** For each instrument, two theorems state the
    exact fault list for that instrument:
-   - internal references that name no section of the instrument
+   - internal references whose label fails at the supplied position
    - references to another instrument whose title is not at its
      claimed position in the title index (`IlLaw/Index.lean`)
 
@@ -81,7 +109,7 @@ Three layers, in order.
 
 ### Proved by the Lean kernel
 
-- **Internal references pointing at no section: 106**
+- **Internal section lookup failures: 106**
   of 89,089 checked
   ([results/internal-faults.csv](results/internal-faults.csv)).
   This is an upper bound. The check is flat: a reference written as
@@ -92,11 +120,12 @@ Three layers, in order.
   in Arabic); they are
   proved faults in the formal sense and are filed separately in
   [results/internal-unchecked.csv](results/internal-unchecked.csv).
-- **References naming an instrument that is not in the title index:
+- **External title lookup failures:
   4,610** of 96,457 checked
   ([results/external-faults.csv](results/external-faults.csv)).
-  Read the breakdown before quoting this number. Most of it is not an
-  error in the law:
+  A failed position lookup can occur even when the title exists elsewhere
+  in the index. Ambiguous and unresolved names receive an out-of-range
+  position. The decoder groups these rows as follows.
   - same name as a corpus instrument, different year: 2,480
   - short name, not resolved: 1,500
   - full citation, instrument not in the corpus: 596
@@ -132,12 +161,40 @@ Three layers, in order.
   lists 336 cases where numbering restarts under a different
   heading and 496 inside schedules; those are normal drafting and
   are not counted here.
-- **References from live instruments to laws the Knesset registry
+- **References from instruments of current or unknown status to laws the Knesset registry
   marks as not in force: 1,061**, across 505 pairs of
   instruments
   ([results/not-in-force-refs.csv](results/not-in-force-refs.csv)).
   Not every one is wrong: transitional and saving provisions cite
   repealed laws on purpose.
+
+### Additional source reports
+
+- [Quoted terms](results/quoted-terms.csv) lists 1,169 candidates.
+  The scanner recognizes quoted definitions and aliases, then checks
+  repeated uses or explicit definition lookups against the local instrument
+  and directly cited instruments. It treats the whole instrument as one
+  scope. A quotation can be ordinary language.
+- [Plain-text citations](results/plain-references.csv) lists 18
+  unlinked citations with a recognized target name. The scan looks for a
+  section, regulation or rule number followed by a named instrument.
+- [Section history](results/section-history.csv) lists 54,757 amendment
+  annotations from Wikisource headings. The instrument browser links to
+  the original revisions and to selected Knesset-hosted English translations.
+  A [gazette pilot](results/gazette-index.csv) connects 32
+  section notes to Knesset publication records for the civil procedure and
+  consumer cancellation regulations. The join uses the editorial amendment
+  marker, gazette issue, page, series and instrument title. Each match is
+  a lead to the publication. Refresh with `python3 tools/amendments.py`
+  and rebuild the site. Use `--page PAGE_ID` to include another regulation.
+- [Edition comparison](results/edition-comparison.csv) compares the body
+  section numbers of the Judiciary and Freedom of Occupation Basic Laws
+  with the Knesset's unofficial English editions through May 1, 2022.
+  Differences can reflect later amendments. The CSV links both PDFs.
+
+These reports run as Python checks. Their line numbers preserve
+multiline comments in the source. Run `python3 tools/discover.py` after
+reference decoding to regenerate them independently.
 
 ### Coverage against the Knesset registry
 
@@ -163,8 +220,8 @@ Three layers, in order.
   instrument; 2,097 point back at "the said section"; 2,706 were
   not decoded; 7,655 are links to Wikipedia, web addresses, images
   and gazette documents.
-- **Only marked references are seen.** A citation written in plain
-  words with no link markup is invisible to every check here.
+- **The reference theorems cover marked links.** Plain-text citations
+  appear in the separate exploratory report above.
 - **Drafts are in the corpus.** A few dozen pages are sub-pages of a
   law (a bill memorandum, a variant view). They are counted as
   instruments.
@@ -192,20 +249,19 @@ python3 tools/fetch.py        # Knesset registry + Wikimedia dump (470 MB) into 
 python3 tools/parse.py        # structure -> build/instruments.json
 python3 tools/refs.py         # decode references -> build/refs.json
 python3 tools/generate.py     # IlLaw/Index.lean and Gen/shard-*.lean
-sh tools/build-all.sh 3       # kernel-check every shard (3 at a time; ~6 GB each)
+sh tools/build-all.sh 3 > build/proof-run.txt && cp build/proof-run.txt results/build-log.txt
 python3 tools/checks.py       # executable checks -> results/
 python3 tools/make-site.py    # docs/ (the site) and this README
 ```
 
-The proof run recorded in [results/build-log.txt](results/build-log.txt)
-took about 41 minutes with three shards at a time on a
-12-core, 24 GB laptop. A shard takes about 90 seconds and 5 to 6 GB of
+The [reference proof log](results/build-log.txt) records the shard run.
+The site checks its input fingerprint before displaying the pass badge. A shard takes about 90 seconds and 5 to 6 GB of
 memory on its own (some have reached 9 GB), so choose the job count by
 RAM, not by cores.
 
 Fetching the sources again will give a newer snapshot, so counts can
-move. The Lean files committed here are the ones the recorded run
-checked.
+move. The reference proof fingerprint covers the shards, their imports,
+the Lake configuration and the pinned toolchain.
 
 ## Layout
 
@@ -218,11 +274,10 @@ checked.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md). Left out of this version on purpose: a
-rules layer (executable rules for benefits and tax credits),
-contributor tools, and checks on defined terms.
+See [ROADMAP.md](ROADMAP.md) for the implemented features and remaining work.
 
 ## Licence
 
-Code: MIT. Generated data: CC BY-SA 4.0, following the open law book.
-See [NOTICE.md](NOTICE.md).
+The software is [MIT licensed](LICENSE). The adapted Wikisource corpus
+is shared under [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt).
+See [sources and attribution](NOTICE.md) for reuse instructions.

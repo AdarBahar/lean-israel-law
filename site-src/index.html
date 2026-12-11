@@ -15,8 +15,10 @@
   <a class="brand" href="index.html" data-en="Lean Israel Law">החקיקה הישראלית ב־Lean</a>
   <nav>
     <a href="index.html" aria-current="page" data-en="Results">תוצאות</a>
+    <a href="rules.html" data-en="Calculators">מחשבונים</a>
     <a href="findings.html" data-en="Findings">ממצאים</a>
     <a href="laws.html" data-en="Instruments">דברי החקיקה</a>
+    <a href="contribute.html" data-en="Contribute">השתתפות</a>
     <a href="https://github.com/matanpaul/lean-israel-law">GitHub</a>
   </nav>
   <button class="lang" id="lang" type="button">English</button>
@@ -24,8 +26,13 @@
 
 <main class="wrap">
 <section class="hero">
-  <h1 data-en="Israeli law, written in Lean 4, so a proof checker can test what the law says about itself.">החקיקה הישראלית, כתובה ב־Lean 4, כדי שבודק הוכחות יבחן מה החוק אומר על עצמו.</h1>
-  <p class="lede" data-en="{{instruments}} laws, ordinances, regulations and orders turned into structural data: sections, subdivisions and cross-references. Lean then checks every reference, and where one points nowhere, the failure is proved and listed.">{{instruments}} חוקים, פקודות, תקנות וצווים הומרו לנתונים מבניים: סעיפים, סעיפים קטנים והפניות. Lean בודק כל הפניה, ובמקום שהפניה אינה מובילה לשום מקום, הכשל מוכח ומפורסם.</p>
+  <h1 data-en="Explore Israeli legislation with Lean">החקיקה הישראלית ב־Lean</h1>
+  <p class="lede" data-en="Explore {{instruments}} instruments, inspect cross-references, or try a calculation based on the 2026 benefit and tax tables.">עיינו ב־{{instruments}} דברי חקיקה, בדקו הפניות בין סעיפים ונסו חישובים לפי טבלאות הקצבאות והמס לשנת 2026.</p>
+  <div class="actions">
+    <a href="rules.html" data-en="Try the calculators">למחשבונים</a>
+    <a href="laws.html" data-en="Search legislation">לחיפוש חקיקה</a>
+    <a href="findings.html" data-en="Review findings">לעיון בממצאים</a>
+  </div>
   {{badge}}
 </section>
 
@@ -44,7 +51,7 @@
 <h2 data-en="How the checking works">איך הבדיקה עובדת</h2>
 <ol class="steps">
   <li><strong data-en="Structure.">מבנה.</strong> <span data-en="A parser reads each instrument's source markup and writes one Lean value for it: its sections, their subdivisions, and its references.">מנתח קורא את קוד המקור של כל דבר חקיקה וכותב עבורו ערך Lean אחד: סעיפיו, חלוקות המשנה שלהם וההפניות שבו.</span></li>
-  <li><strong data-en="Reference proofs.">הוכחות הפניה.</strong> <span data-en="For each instrument two theorems state the exact list of faults: references to a section the instrument does not have, and references to an instrument that is not in the title index. Each is closed by <code>decide +kernel</code>, so the Lean kernel has evaluated the check and confirmed the list.">לכל דבר חקיקה שני משפטים קובעים את רשימת הכשלים המדויקת: הפניות לסעיף שאינו קיים בו, והפניות לדבר חקיקה שאינו במפתח הכותרות. כל משפט נסגר ב־<code>decide +kernel</code>, כלומר ליבת Lean חישבה את הבדיקה ואישרה את הרשימה.</span></li>
+  <li><strong data-en="Reference proofs.">הוכחות הפניה.</strong> <span data-en="Lean checks the section labels and titles at positions supplied by the decoder. A failed lookup can also reflect an ambiguous name or an incorrect position.">ליבת Lean בודקת את תוויות הסעיפים והכותרות במיקומים שמסר המפענח. כשל יכול לנבוע גם משם דו־משמעי או ממיקום שגוי.</span></li>
   <li><strong data-en="Executable checks.">בדיקות תוכנה.</strong> <span data-en="Further checks run as ordinary code and are labelled as such: sections cited in another instrument, cited subdivisions, duplicate section numbers, and references to laws the Knesset registry marks as no longer in force.">בדיקות נוספות רצות כקוד רגיל ומסומנות כך: סעיפים שמצוטטים בדבר חקיקה אחר, סעיפים קטנים מצוטטים, מספרי סעיפים כפולים, והפניות לחוקים שמאגר החקיקה של הכנסת מסמן כלא תקפים.</span></li>
 </ol>
 
@@ -53,9 +60,9 @@
 <div class="tablebox"><table>
   <tr><th data-en="Check">בדיקה</th><th class="n" data-en="Count">מספר</th></tr>
   <tr><td data-en="References to a section of the same instrument">הפניות לסעיף באותו דבר חקיקה</td><td class="n">{{kernel_proved.internal_refs_checked}}</td></tr>
-  <tr class="fault"><td data-en="&nbsp;&nbsp;of these, pointing at no section">&nbsp;&nbsp;מתוכן, מצביעות על סעיף שאינו קיים</td><td class="n">{{kernel_proved.internal_faults}}</td></tr>
+  <tr class="fault"><td data-en="&nbsp;&nbsp;of these, with a section lookup failure">&nbsp;&nbsp;מתוכן, בדיקת מיקום הסעיף נכשלה</td><td class="n">{{kernel_proved.internal_faults}}</td></tr>
   <tr><td data-en="References naming another instrument">הפניות הנוקבות בשם דבר חקיקה אחר</td><td class="n">{{kernel_proved.external_refs_checked}}</td></tr>
-  <tr class="fault"><td data-en="&nbsp;&nbsp;of these, not resolving to the title index">&nbsp;&nbsp;מתוכן, אינן נמצאות במפתח הכותרות</td><td class="n">{{kernel_proved.external_faults}}</td></tr>
+  <tr class="fault"><td data-en="&nbsp;&nbsp;of these, not resolving to the title index">&nbsp;&nbsp;מתוכן, בדיקת מיקום הכותרת נכשלה</td><td class="n">{{kernel_proved.external_faults}}</td></tr>
   {{external_classes}}
 </table></div>
 <div class="note"><p data-en="Read the breakdown before quoting the second number. Most of it is not an error in the law. The corpus holds {{instruments}} instruments, far fewer than all the secondary legislation ever made, so a correct citation of an instrument that nobody has transcribed fails this check. A citation of an earlier law of the same name (the 1953 National Insurance Law, say) fails it too, by design.">יש לקרוא את הפירוט לפני שמצטטים את המספר השני. רובו אינו טעות בחוק. המאגר כולל {{instruments}} דברי חקיקה, הרבה פחות מכלל חקיקת המשנה שהותקנה אי־פעם, ולכן ציטוט נכון של דבר חקיקה שאיש לא הקליד נכשל בבדיקה. גם ציטוט של חוק קודם בעל אותו שם (למשל חוק הביטוח הלאומי משנת 1953) נכשל בה, במכוון.</p></div>
@@ -66,7 +73,7 @@
   <tr class="fault"><td data-en="A section cited in another instrument that has no such section">סעיף שמצוטט בדבר חקיקה אחר, ואינו קיים בו</td><td class="n">{{executable.cross_section_refs}}</td><td class="n">{{executable.cross_section_faults}}</td></tr>
   <tr class="fault"><td data-en="A cited subdivision that the cited section does not have">סעיף קטן או פסקה שצוטטו ואינם קיימים בסעיף</td><td class="n">{{executable.subdivision_refs_checked}}</td><td class="n">{{executable.subdivision_faults}}</td></tr>
   <tr class="fault"><td data-en="The same section number twice under one heading">אותו מספר סעיף פעמיים תחת אותה כותרת</td><td class="n">{{sections}}</td><td class="n">{{executable.duplicate_sections_same_heading}}</td></tr>
-  <tr class="fault"><td data-en="References from live instruments to laws the Knesset registry marks repealed, expired or obsolete">הפניות מדברי חקיקה תקפים לחוקים שמאגר הכנסת מסמן כבטלים, שפקעו או נושנים</td><td class="n">{{kernel_proved.external_refs_checked}}</td><td class="n">{{executable.refs_to_laws_not_in_force}}</td></tr>
+  <tr class="fault"><td data-en="References from instruments with current or unknown status to laws the Knesset registry marks repealed, expired or obsolete">הפניות מדברי חקיקה תקפים או שמעמדם אינו ידוע לחוקים שמאגר הכנסת מסמן כבטלים, שפקעו או נושנים</td><td class="n">{{kernel_proved.external_refs_checked}}</td><td class="n">{{executable.refs_to_laws_not_in_force}}</td></tr>
 </table></div>
 
 <h3 data-en="Coverage against the Knesset registry">כיסוי מול מאגר החקיקה של הכנסת</h3>
@@ -86,16 +93,18 @@
   <li data-en="<strong>Method:</strong> <a href='https://github.com/richardsondx/lean-canadian-law'>Lean Canadian Law</a>, which follows Lexifina's work on United States law. This project is independent work from the Israeli sources."><strong>שיטה:</strong> <a href="https://github.com/richardsondx/lean-canadian-law">Lean Canadian Law</a>, ההולך בעקבות עבודתה של Lexifina על החקיקה האמריקנית. פרויקט זה הוא עבודה עצמאית מן המקורות הישראליים.</li>
 </ul>
 
-<h2 data-en="Not yet done">מה עוד לא נעשה</h2>
+<h2 data-en="Explore the source text">עיון בנוסח המקור</h2>
 <ul class="plain">
-  <li data-en="A rules layer: executable rules written from specific laws, such as National Insurance benefits and tax credit points, with properties proved about them.">שכבת כללים: כללים הניתנים להרצה שנכתבים מתוך חוקים מסוימים, כגון קצבאות הביטוח הלאומי ונקודות זיכוי במס, עם תכונות מוכחות.</li>
-  <li data-en="Contributor tools: a claim desk, a leaderboard and sponsors.">כלים לתורמים: דלפק שיבוץ, טבלת מובילים ונותני חסות.</li>
-  <li data-en="Checks on defined terms: uses of a quoted term that no definition covers.">בדיקת מונחים מוגדרים: שימוש במונח במירכאות שאין לו הגדרה.</li>
+  <li><a href="findings.html#terms" data-en="{{terms}} quoted terms to review">{{terms}} מונחים במירכאות לבדיקה</a></li>
+  <li><a href="findings.html#plain" data-en="{{plain}} citations found outside link markup">{{plain}} הפניות בטקסט ללא קישור</a></li>
+  <li><a href="laws.html" data-en="{{history}} section amendment notes">{{history}} הערות תיקון לסעיפים</a></li>
+  <li><a href="contribute.html" data-en="Claim a rule or help review a source">בחירת משימה או עזרה בבדיקת מקור</a></li>
 </ul>
 </main>
 
 <footer><div class="wrap">
   <span data-en="Corpus snapshot: Wikimedia dump of {{dump_date}}. Code under the MIT licence; law text markup under CC BY-SA 4.0.">תמונת מצב של המאגר: dump של ויקימדיה מיום {{dump_date}}. הקוד ברישיון MIT; קוד המקור של נוסחי החוק ברישיון CC BY-SA 4.0.</span>
+  <a href="https://github.com/matanpaul/lean-israel-law/blob/main/NOTICE.md" data-en="Licences and attribution">רישיונות וייחוס</a>
 </div></footer>
 <script src="app.js"></script>
 </body>

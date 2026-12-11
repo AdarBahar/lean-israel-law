@@ -15,8 +15,10 @@
   <a class="brand" href="index.html" data-en="Lean Israel Law">החקיקה הישראלית ב־Lean</a>
   <nav>
     <a href="index.html" data-en="Results">תוצאות</a>
+    <a href="rules.html" data-en="Calculators">מחשבונים</a>
     <a href="findings.html" aria-current="page" data-en="Findings">ממצאים</a>
     <a href="laws.html" data-en="Instruments">דברי החקיקה</a>
+    <a href="contribute.html" data-en="Contribute">השתתפות</a>
     <a href="https://github.com/matanpaul/lean-israel-law">GitHub</a>
   </nav>
   <button class="lang" id="lang" type="button">English</button>
@@ -31,17 +33,23 @@
 <p id="about"></p>
 <div class="filter"><input id="q" type="search" aria-label="Filter"><span class="count" id="count"></span></div>
 <div class="tablebox"><table id="t"></table></div>
+<button type="button" id="more" class="more" hidden data-en="Show more">הצגת שורות נוספות</button>
 </main>
 
 <footer><div class="wrap">
   <span data-en="Corpus snapshot: Wikimedia dump of 2026-12-01. Code under the MIT licence; law text markup under CC BY-SA 4.0.">תמונת מצב של המאגר: dump של ויקימדיה מיום 2026-12-01. הקוד ברישיון MIT; קוד המקור של נוסחי החוק ברישיון CC BY-SA 4.0.</span>
+  <a href="https://github.com/matanpaul/lean-israel-law/blob/main/NOTICE.md" data-en="Licences and attribution">רישיונות וייחוס</a>
 </div></footer>
 <script src="app.js"></script>
 <script>
 
 var SETS = [
+  { k: "terms", he: "מונחים לבדיקה", en: "Quoted terms",
+    ahe: "מונחים חוזרים או הפניות להגדרה ללא הגדרה שזוהתה כאן או בדבר חקיקה שצוטט ישירות. השורה מציינת דוגמה במקור.", aen: "Repeated quotations or explicit definition lookups with no definition detected locally or in a directly cited instrument. The line points to one example in the linked revision." },
+  { k: "plain", he: "הפניות בטקסט", en: "Unlinked citations",
+    ahe: "הפניות ללא קישור שזוהה בהן שם של דבר חקיקה במאגר. יש לבדוק את היעד בנוסח המקור.", aen: "Plain-text citations with a recognized instrument name. Review the proposed section against the linked source revision." },
   { k: "internal", he: "סעיף שאינו קיים", en: "Missing section", proved: true,
-    ahe: "הפניה לסעיף באותו דבר חקיקה, שאין בו סעיף כזה. הוכח בליבת Lean.", aen: "A reference to a section of the same instrument, which has no such section. Proved by the Lean kernel." },
+    ahe: "ליבת Lean בדקה שתווית הסעיף אינה במיקום שצוין בהפניה.", aen: "Lean checked that the cited label fails at its supplied position. Review the decoded target in the source." },
   { k: "cross", he: "סעיף חסר בחוק אחר", en: "Missing section, other law",
     ahe: "הפניה לסעיף בדבר חקיקה אחר שבמאגר, שאין בו סעיף כזה. בדיקת תוכנה.", aen: "A reference to a section of another instrument in the corpus, which has no such section. Executable check." },
   { k: "subdivision", he: "סעיף קטן חסר", en: "Missing subdivision",
@@ -49,13 +57,14 @@ var SETS = [
   { k: "duplicates", he: "מספר סעיף כפול", en: "Duplicate number",
     ahe: "אותו מספר סעיף מופיע יותר מפעם אחת תחת אותה כותרת. לעיתים זהו נוסח עתידי של אותו סעיף. בדיקת תוכנה.", aen: "The same section number appears more than once under one heading. Sometimes this is a future-dated version of the same section. Executable check." },
   { k: "notinforce", he: "הפניה לחוק שאינו תקף", en: "Cites a law not in force",
-    ahe: "דבר חקיקה תקף מפנה לחוק שמאגר הכנסת מסמן כבטל, שפקע או נושן. לא כל הפניה כזו שגויה: הוראות מעבר מפנות לחוקים שבוטלו במכוון.", aen: "A live instrument cites a law the Knesset registry marks repealed, expired or obsolete. Not every such reference is wrong: transitional provisions cite repealed laws on purpose." },
-  { k: "external", he: "שם שלא נמצא במפתח", en: "Name not in the index", proved: true,
-    ahe: "שמות דברי חקיקה שצוטטו ואינם במפתח הכותרות, מקובצים לפי שם. רובם אינם טעות: המאגר אינו כולל את כל חקיקת המשנה. הוכח בליבת Lean.", aen: "Cited instrument names that are not in the title index, grouped by name. Most are not errors: the corpus does not hold all secondary legislation. Proved by the Lean kernel." },
+    ahe: "דבר חקיקה תקף או שמעמדו אינו ידוע מפנה לחוק שמאגר הכנסת מסמן כבטל, שפקע או נושן. לא כל הפניה כזו שגויה: הוראות מעבר מפנות לחוקים שבוטלו במכוון.", aen: "An instrument with current or unknown status cites a law the Knesset registry marks repealed, expired or obsolete. Not every such reference is wrong: transitional provisions cite repealed laws on purpose." },
+  { k: "external", he: "שם שלא זוהה", en: "Unresolved title", proved: true,
+    ahe: "שמות שהמפענח לא זיהה באופן חד־משמעי. ליבת Lean בדקה את המיקום שסופק.", aen: "The decoder could not assign these titles uniquely. Lean checked the supplied positions. Some names occur in the index." },
   { k: "coverage", he: "חוקים תקפים ללא נוסח", en: "In force, no text",
     ahe: "חוקים שמאגר הכנסת מסמן כתקפים ואין להם נוסח במאגר זה.", aen: "Laws the Knesset registry marks in force that have no text in this corpus." }
 ];
-var COLS = { instrument: ["דבר חקיקה", "Instrument"], site: ["מקום", "Site"], cited_section: ["סעיף מצוטט", "Cited section"],
+var COLS = { term: ["מונח", "Term"], mentions: ["אזכורים", "Mentions"], revision: ["גרסה", "Revision"],
+  instrument: ["דבר חקיקה", "Instrument"], site: ["מקום", "Site"], cited_section: ["סעיף מצוטט", "Cited section"],
   reference_text: ["לשון ההפניה", "Reference text"], source_line: ["שורה", "Line"], cited_instrument: ["דבר החקיקה המצוטט", "Cited instrument"],
   attribution: ["שיוך", "Attribution"], cited_subdivision: ["חלוקה מצוטטת", "Cited subdivision"], context: ["הקשר", "Context"],
   section: ["סעיף", "Section"], times: ["פעמים", "Times"], where: ["היכן", "Where"], cited_law: ["החוק המצוטט", "Cited law"],
@@ -63,7 +72,15 @@ var COLS = { instrument: ["דבר חקיקה", "Instrument"], site: ["מקום",
   "class": ["סיווג", "Class"], citing_instruments: ["דברי חקיקה מצטטים", "Citing instruments"], knesset_id: ["מזהה כנסת", "Knesset id"],
   name: ["שם", "Name"], status: ["מעמד", "Status"] };
 var LINKED = { instrument: 1, cited_instrument: 1, cited_law: 1 };
-var DATA = null, cur = "internal";
+var DATA = null, cur = "internal", limit = 100;
+function selectHash() {
+  const next = location.hash.slice(1);
+  cur = SETS.some(s => s.k === next) ? next : "internal";
+  document.getElementById("q").value = "";
+  limit = 100;
+  draw();
+}
+window.addEventListener("hashchange", selectHash);
 function L(he, en) { return LIL.lang() === "he" ? he : en; }
 function draw() {
   if (!DATA) return;
@@ -72,19 +89,21 @@ function draw() {
     var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab");
     b.setAttribute("aria-selected", s.k === cur ? "true" : "false");
     b.innerHTML = LIL.esc(L(s.he, s.en)) + '<span class="c">' + LIL.fmt(DATA[s.k].rows.length) + "</span>";
-    b.onclick = function () { cur = s.k; document.getElementById("q").value = ""; draw(); };
+    b.onclick = function () { location.hash = s.k; };
     tabs.appendChild(b);
   });
   var set = SETS.filter(function (s) { return s.k === cur; })[0], d = DATA[cur];
   document.getElementById("about").innerHTML = (set.proved ? '<span class="pill">' + L("הוכח בליבה", "kernel-proved") + "</span> " : '<span class="pill f">' + L("בדיקת תוכנה", "executable") + "</span> ") + LIL.esc(L(set.ahe, set.aen));
   var q = document.getElementById("q").value.trim(); document.getElementById("q").placeholder = L("סינון לפי טקסט", "Filter by text");
   var rows = q ? d.rows.filter(function (r) { return r.join(" ").indexOf(q) >= 0; }) : d.rows;
-  var shown = rows.slice(0, 400);
+  var shown = rows.slice(0, limit);
+  document.getElementById("more").hidden = shown.length >= rows.length;
   document.getElementById("count").textContent = L("מוצגות ", "Showing ") + LIL.fmt(shown.length) + L(" מתוך ", " of ") + LIL.fmt(rows.length);
   var h = "<tr>" + d.head.map(function (c) { var n = COLS[c] || [c, c]; return "<th>" + LIL.esc(L(n[0], n[1])) + "</th>"; }).join("") + "</tr>";
   h += shown.map(function (r) {
     return "<tr>" + r.map(function (v, i) {
       var c = d.head[i];
+      if (c === "revision") return '<td><a href="https://he.wikisource.org/w/index.php?oldid=' + encodeURIComponent(v) + '">' + LIL.esc(v) + '</a></td>';
       if (LINKED[c] && v) return '<td><a href="https://he.wikisource.org/wiki/' + encodeURIComponent(String(v).replace(/ /g, "_")) + '">' + LIL.esc(v) + "</a></td>";
       if (/^(source_line|times|references|citing_instruments|knesset_id)$/.test(c)) return '<td class="n">' + LIL.esc(v) + "</td>";
       if (/^(site|cited_section|cited_subdivision|context|section)$/.test(c)) return '<td><span class="mono">' + LIL.esc(v) + "</span></td>";
@@ -93,9 +112,10 @@ function draw() {
   }).join("");
   document.getElementById("t").innerHTML = h;
 }
-document.getElementById("q").addEventListener("input", draw);
+document.getElementById("q").addEventListener("input", () => { limit = 100; draw(); });
+document.getElementById("more").addEventListener("click", () => { limit += 100; draw(); });
 document.addEventListener("langchange", draw);
-fetch("data/results.json").then(function (r) { return r.json(); }).then(function (d) { DATA = d; draw(); });
+fetch("data/results.json").then(function (r) { return r.json(); }).then(function (d) { DATA = d; selectHash(); });
 
 </script>
 </body>

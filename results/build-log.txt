@@ -2,6 +2,8 @@ Proof run: every shard in Gen/ kernel-checked with tools/build-all.sh 3
 machine: Apple Silicon laptop, 12 cores, 24 GB RAM, macOS
 toolchain: leanprover/lean4:v4.23.0
 commit of Gen/: df6f2a8
+# Reference input hash reconstructed from the recorded commit
+proof inputs sha256: 1179cbf52bdc6017c252310d6ea4c1a72b69b030643899cc26b659d4e2306902
 jobs: 3 shards at a time
 single shard measured alone (shard-07): 92 s, 5.5 GB peak resident memory
 wall-clock minutes: 41

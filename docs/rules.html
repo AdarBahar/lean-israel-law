@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculators · Lean Israel Law</title>
+<meta name="description" content="Israeli legislation as Lean 4 data, with cross-references checked by the Lean kernel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html" data-en="Lean Israel Law">החקיקה הישראלית ב־Lean</a>
+  <nav>
+    <a href="index.html" data-en="Results">תוצאות</a>
+    <a href="rules.html" aria-current="page" data-en="Calculators">מחשבונים</a>
+    <a href="findings.html" data-en="Findings">ממצאים</a>
+    <a href="laws.html" data-en="Instruments">דברי החקיקה</a>
+    <a href="contribute.html" data-en="Contribute">השתתפות</a>
+    <a href="https://github.com/matanpaul/lean-israel-law">GitHub</a>
+  </nav>
+  <button class="lang" id="lang" type="button">English</button>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+  <h1 data-en="Benefits and tax credits for 2026">קצבאות ונקודות זיכוי לשנת 2026</h1>
+  <p class="lede" data-en="Explore four calculations from Israeli law. Each assumes eligibility and uses published rates. Your inputs stay in this browser.">ארבעה חישובים לפי החקיקה בישראל והתעריפים שפורסמו. החישובים מניחים שכבר קיימת זכאות. הנתונים נשארים בדפדפן שלך.</p>
+</section>
+<div class="tabs" id="choices" aria-label="Calculations">
+  <button type="button" data-rule="children" data-en="Child allowance">קצבת ילדים</button>
+  <button type="button" data-rule="pension" data-en="Pension seniority">תוספת ותק</button>
+  <button type="button" data-rule="support" data-en="Income support">הבטחת הכנסה</button>
+  <button type="button" data-rule="tax" data-en="Tax credits">נקודות זיכוי</button>
+</div>
+<div class="calculator">
+  <div class="inputs">
+    <section id="children">
+      <h2 data-en="Monthly child allowance">קצבת ילדים חודשית</h2>
+      <label for="count" data-en="Children eligible this month (0–30)">מספר הילדים הזכאים החודש (0–30)</label>
+      <input id="count" type="number" value="3" min="0" step="1" required>
+      <label><input type="checkbox" id="extra"> <span data-en="Parent qualifies for the additional payment for the third and fourth children">ההורה זכאי לתוספת עבור הילד השלישי והרביעי</span></label>
+      <p data-en="Gross amount before debt deductions and optional savings. The supplement depends on qualifying subsistence benefits.">סכום ברוטו לפני קיזוז חובות וחיסכון לבחירה. התוספת תלויה בקבלת קצבת קיום מזכה.</p>
+      <a data-en="National Insurance Law §68 · 2026 rates" href="https://www.btl.gov.il/English%20Homepage/Benefits/Children/Pages/Rates%20of%20child%20allowance.aspx">חוק הביטוח הלאומי, סעיף 68 · תעריפי 2026</a>
+    </section>
+    <section id="pension" hidden>
+      <h2 data-en="Old-age pension seniority increment">תוספת ותק לקצבת אזרח ותיק</h2>
+      <label for="years" data-en="Full qualifying years of insurance">שנות ביטוח מלאות שהוכרו</label>
+      <input id="years" type="number" min="0" step="1" value="15" required>
+      <p data-en="A full year is 12 qualifying months, including nonconsecutive months. The percentage applies to the basic pension.">שנה מלאה היא 12 חודשי ביטוח מוכרים, גם אם אינם רצופים. האחוז חל על הקצבה הבסיסית.</p>
+      <a data-en="National Insurance Law §248 · Seniority" href="https://www.btl.gov.il/English%20Homepage/Benefits/Old%20Age%20Insurance/Pages/tosefetVetek.aspx">חוק הביטוח הלאומי, סעיף 248 · תוספת ותק</a>
+    </section>
+    <section id="support" hidden>
+      <h2 data-en="Income support for a couple">הבטחת הכנסה לבני זוג</h2>
+      <label for="first" data-en="First partner’s age">גיל בן או בת הזוג הראשונים</label>
+      <select id="first"><option value="0">25–54</option><option value="1" data-en="55 to below retirement age">55 עד לפני גיל פרישה</option></select>
+      <label for="second" data-en="Second partner’s age">גיל בן או בת הזוג השניים</label>
+      <select id="second"><option value="0">25–54</option><option value="1" data-en="55 to below retirement age">55 עד לפני גיל פרישה</option></select>
+      <label for="dependents" data-en="Qualifying children">ילדים העומדים בתנאים</label>
+      <select id="dependents"><option>0</option><option>1</option><option value="2" data-en="2 or more">2 ומעלה</option></select>
+      <p data-en="Standard monthly rate before income tests, deductions and special supplements. Continuous claims since December 2002 can have different rates.">שיעור חודשי רגיל לפני מבחן הכנסה, ניכויים ותוספות מיוחדות. למקבלי גמלה ברצף מדצמבר 2002 עשויים לחול תעריפים אחרים.</p>
+      <a data-en="Income Support Law §§5–6 · 2026 rates" href="https://www.btl.gov.il/English%20Homepage/Benefits/Income%20Support%20Benefit/Pages/Rates%20of%20Income%20Support%20Benefit.aspx">חוק הבטחת הכנסה, סעיפים 5–6 · תעריפי 2026</a>
+    </section>
+    <section id="tax" hidden>
+      <h2 data-en="Basic credits for an Israeli resident">נקודות זיכוי בסיסיות לתושב ישראל</h2>
+      <label><input type="checkbox" id="woman"> <span data-en="Include the additional half point for a woman">הוספת חצי נקודת זיכוי לאישה</span></label>
+      <p data-en="Assumes a full tax year. Other credits are excluded. The amount used is limited by the tax owed.">החישוב מניח שנת מס מלאה וכולל רק נקודות בסיסיות. הניצול בפועל מוגבל למס שיש לשלם.</p>
+      <a href="https://www.gov.il/he/pages/tax-return-application-guide?chapterIndex=6" data-en="Income Tax Ordinance §§33א, 34, 36, 36א · Tax Authority">פקודת מס הכנסה, סעיפים 33א, 34, 36 ו־36א · רשות המסים</a>
+    </section>
+  </div>
+  <div class="answer" role="status" aria-live="polite" aria-atomic="true">
+    <div id="unit"></div>
+    <strong id="amount" dir="ltr"></strong>
+    <p id="explanation"></p>
+  </div>
+</div>
+<p class="method" data-en="The page displays values computed by the Lean rules at build time. The proofs check arithmetic properties. The official agencies determine eligibility and payment.">התוצאות חושבו באמצעות כללי Lean בעת בניית האתר. ההוכחות בודקות תכונות חשבוניות. את הזכאות והתשלום קובעות הרשויות המוסמכות.</p>
+<p><a href="https://github.com/matanpaul/lean-israel-law/blob/main/IlLaw/Rules.lean" data-en="Read the Lean rules and proofs">עיון בכללים ובהוכחות ב־Lean</a></p>
+<script type="application/json" id="rates">{"tax":[[9,6534],[11,7986]],"support":[[[2855,3115,3478],[3893,4516,5139]],[[3893,4516,5139],[3893,4516,5139]]],"pension":[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50],"children":[[0,0],[173,173],[392,392],[611,724],[830,1056],[1003,1229],[1176,1402],[1349,1575],[1522,1748],[1695,1921],[1868,2094],[2041,2267],[2214,2440],[2387,2613],[2560,2786],[2733,2959],[2906,3132],[3079,3305],[3252,3478],[3425,3651],[3598,3824],[3771,3997],[3944,4170],[4117,4343],[4290,4516],[4463,4689],[4636,4862],[4809,5035],[4982,5208],[5155,5381],[5328,5554]]}</script>
+</main>
+<footer><div class="wrap">
+  <span data-en="Corpus snapshot: Wikimedia dump of 2026-12-01. Code under the MIT licence; law text markup under CC BY-SA 4.0.">תמונת מצב של המאגר: dump של ויקימדיה מיום 2026-12-01. הקוד ברישיון MIT; קוד המקור של נוסחי החוק ברישיון CC BY-SA 4.0.</span>
+  <a href="https://github.com/matanpaul/lean-israel-law/blob/main/NOTICE.md" data-en="Licences and attribution">רישיונות וייחוס</a>
+</div></footer>
+<script src="app.js"></script>
+<script src="rules.js"></script>
+</body>
+</html>

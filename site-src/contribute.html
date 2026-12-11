@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contribute · Lean Israel Law</title>
+<meta name="description" content="Israeli legislation as Lean 4 data, with cross-references checked by the Lean kernel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html" data-en="Lean Israel Law">החקיקה הישראלית ב־Lean</a>
+  <nav>
+    <a href="index.html" data-en="Results">תוצאות</a>
+    <a href="rules.html" data-en="Calculators">מחשבונים</a>
+    <a href="findings.html" data-en="Findings">ממצאים</a>
+    <a href="laws.html" data-en="Instruments">דברי החקיקה</a>
+    <a href="contribute.html" aria-current="page" data-en="Contribute">השתתפות</a>
+    <a href="https://github.com/matanpaul/lean-israel-law">GitHub</a>
+  </nav>
+  <button class="lang" id="lang" type="button">English</button>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+  <h1 data-en="Contribute a rule or a check">הוספת כלל או בדיקה</h1>
+  <p class="lede" data-en="Choose a block, check for open claims and submit the prepared GitHub issue. A maintainer confirms the assignment.">בחרו משימה, בדקו אם כבר נפתחה בקשה והגישו את הטופס המוכן ב־GitHub. צוות התחזוקה יאשר את השיבוץ.</p>
+  <a href="https://github.com/matanpaul/lean-israel-law/blob/main/CONTRIBUTING.md" data-en="Read the contribution guide">מדריך לתורמים</a>
+</section>
+<h2 data-en="Claim desk">משימות ושיבוץ</h2>
+<div id="blocks"></div>
+<h2 data-en="Contributor leaderboard">טבלת תורמים</h2>
+<p data-en="Each completed block counts once. The links show the accepted changes.">כל משימה שהושלמה נספרת פעם אחת. הקישורים מציגים את השינויים שהתקבלו.</p>
+<ol id="leaders"></ol>
+<h2 data-en="Sponsor the work">תמיכה בפרויקט</h2>
+<p data-en="Offer in-kind support through a GitHub issue. Choose a scope to prepare a proposal.">אפשר לתמוך בפרויקט באמצעות עבודה או משאבים. בחרו היקף לתמיכה והגישו הצעה ב־GitHub.</p>
+<div class="sponsors">
+  <a data-scope="Source review" data-en="Source review · Check one provision against an official publication">סקירת מקור · השוואת סעיף אחד לפרסום רשמי</a>
+  <a data-scope="Rule partner" data-en="Rule partner · Supply examples and review one rule block">שותפות בכלל · אספקת דוגמאות וביקורת על משימה שלמה</a>
+  <a data-scope="Build partner" data-en="Build partner · Provide compute for a complete proof run">שותפות בתשתית · אספקת משאבי מחשוב לריצת הוכחות מלאה</a>
+</div>
+<script type="application/json" id="contributions">{{contributions}}</script>
+</main>
+<footer><div class="wrap">
+  <span data-en="Corpus snapshot: Wikimedia dump of {{dump_date}}. Code under the MIT licence; law text markup under CC BY-SA 4.0.">תמונת מצב של המאגר: dump של ויקימדיה מיום {{dump_date}}. הקוד ברישיון MIT; קוד המקור של נוסחי החוק ברישיון CC BY-SA 4.0.</span>
+  <a href="https://github.com/matanpaul/lean-israel-law/blob/main/NOTICE.md" data-en="Licences and attribution">רישיונות וייחוס</a>
+</div></footer>
+<script src="app.js"></script>
+<script src="contribute.js"></script>
+</body>
+</html>

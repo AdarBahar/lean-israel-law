@@ -15,8 +15,10 @@
   <a class="brand" href="index.html" data-en="Lean Israel Law">החקיקה הישראלית ב־Lean</a>
   <nav>
     <a href="index.html" data-en="Results">תוצאות</a>
+    <a href="rules.html" data-en="Calculators">מחשבונים</a>
     <a href="findings.html" data-en="Findings">ממצאים</a>
     <a href="laws.html" aria-current="page" data-en="Instruments">דברי החקיקה</a>
+    <a href="contribute.html" data-en="Contribute">השתתפות</a>
     <a href="https://github.com/matanpaul/lean-israel-law">GitHub</a>
   </nav>
   <button class="lang" id="lang" type="button">English</button>
@@ -25,35 +27,85 @@
 <main class="wrap">
 <section class="hero">
   <h1 data-en="Instruments">דברי החקיקה</h1>
-  <p class="lede" data-en="Every instrument in the corpus, with what was checked in it. Search by name.">כל דברי החקיקה שבמאגר, ומה נבדק בכל אחד מהם. אפשר לחפש לפי שם.</p>
+  <p class="lede" data-en="Search by name or Knesset ID. Open an instrument’s amendment notes to see section numbers and the source lines for each change.">חפשו לפי שם או מזהה כנסת. אפשר לפתוח את הערות התיקון כדי לראות את מספרי הסעיפים והשורות במקור.</p>
+  <a href="https://main.knesset.gov.il/EN/activity/Pages/BasicLaws.aspx" data-en="Knesset collection of unofficial English translations">תרגומים לא רשמיים לאנגלית באתר הכנסת</a>
 </section>
 <div class="filter"><input id="q" type="search" aria-label="Search"><span class="count" id="count"></span></div>
 <div class="tablebox"><table id="t"></table></div>
+<button type="button" id="more" class="more" hidden data-en="Show more">הצגת שורות נוספות</button>
 </main>
 
 <footer><div class="wrap">
   <span data-en="Corpus snapshot: Wikimedia dump of {{dump_date}}. Code under the MIT licence; law text markup under CC BY-SA 4.0.">תמונת מצב של המאגר: dump של ויקימדיה מיום {{dump_date}}. הקוד ברישיון MIT; קוד המקור של נוסחי החוק ברישיון CC BY-SA 4.0.</span>
+  <a href="https://github.com/matanpaul/lean-israel-law/blob/main/NOTICE.md" data-en="Licences and attribution">רישיונות וייחוס</a>
 </div></footer>
 <script src="app.js"></script>
 <script>
 
-var LAWS = null;
+var LAWS = null, limit = 100;
+const english = {273301: "TheKnesset", 273312: "TheGovernment", 273327: "TheJudiciary", 273911: "Occupation"};
+let notes;
+async function openNotes(details, row) {
+  if (!details.open || details.querySelector("ol")) return;
+  const state = details.querySelector("p");
+  state.textContent = L("טוען…", "Loading…");
+  try {
+    if (!notes) notes = fetch("data/history.json").then(response => response.json());
+    const rows = (await notes)[row[0]];
+    if (details.querySelector("ol")) return;
+    const list = document.createElement("ol");
+    for (const [section, changes, line, matches = []] of rows) {
+      const item = document.createElement("li");
+      item.textContent = "§ " + section + " · " + changes + " · " + L("שורה ", "line ") + line;
+      for (const [date, issue, page, id] of matches) {
+        const link = document.createElement("a");
+        link.href = "https://knesset.gov.il/Odata/ParliamentInfo.svc/KNS_Law?$format=json&$filter=LawID%20eq%20" + id;
+        link.textContent = date + " · " + L("קובץ תקנות ", "Gazette ") + issue + L(", עמ׳ ", ", p. ") + page;
+        item.append(document.createElement("br"), link);
+      }
+      list.append(item);
+    }
+    state.textContent = L("הערות העורכים בכותרות הסעיפים", "Editors’ amendment notes from section headings");
+    details.append(list);
+  } catch {
+    notes = null;
+    state.textContent = L("הטעינה נכשלה. סגרו ופתחו כדי לנסות שוב.", "Could not load notes. Close and reopen to retry.");
+  }
+}
 function L(he, en) { return LIL.lang() === "he" ? he : en; }
 function draw() {
   if (!LAWS) return;
   var q = document.getElementById("q").value.trim(); document.getElementById("q").placeholder = L("חיפוש לפי שם", "Search by name");
-  var rows = q ? LAWS.filter(function (r) { return r[1].indexOf(q) >= 0 || r[0].indexOf(q) >= 0; }) : LAWS;
-  var shown = rows.slice(0, 300);
+  var rows = q ? LAWS.filter(function (r) { return r[1].includes(q) || r[0].includes(q) || String(r[2]) === q; }) : LAWS;
+  var shown = rows.slice(0, limit);
+  document.getElementById("more").hidden = shown.length >= rows.length;
   document.getElementById("count").textContent = L("מוצגים ", "Showing ") + LIL.fmt(shown.length) + L(" מתוך ", " of ") + LIL.fmt(rows.length);
-  var h = "<tr><th>" + L("דבר חקיקה", "Instrument") + '</th><th class="n">' + L("סעיפים", "Sections") + '</th><th class="n">' + L("הפניות שנבדקו", "References checked") + '</th><th class="n">' + L("סעיף חסר", "Missing section") + '</th><th class="n">' + L("שם שלא במפתח", "Name not in index") + "</th><th>" + L("מקורות", "Sources") + "</th></tr>";
+  var h = "<tr><th>" + L("דבר חקיקה", "Instrument") + '</th><th class="n">' + L("סעיפים", "Sections") + '</th><th class="n">' + L("הפניות שנבדקו", "References checked") + '</th><th class="n">' + L("סעיף חסר", "Missing section") + '</th><th class="n">' + L("שם שלא זוהה", "Unresolved title") + "</th><th>" + L("מקורות", "Sources") + "</th></tr>";
   h += shown.map(function (r) {
     var ws = "https://he.wikisource.org/wiki/" + encodeURIComponent(r[0].replace(/ /g, "_"));
+    const revision = ' · <a href="https://he.wikisource.org/w/index.php?oldid=' + r[7] + '">' + L("גרסת המקור", "Source revision") + '</a>';
+    const translated = english[r[9]] ? ' · <a href="https://main.knesset.gov.il/EN/activity/Documents/BasicLawsPDF/BasicLaw' + english[r[9]] + '.pdf">' + L("תרגום לא רשמי", "English (unofficial)") + '</a>' : "";
+    const changes = r[8] ? '<details><summary>' + L("הערות תיקון", "Amendment notes") + ' (' + r[8] + ')</summary><p></p></details>' : "";
+    let comparison = "";
+    if (r[10]) {
+      const [date, , hebrew, englishOnly] = r[10];
+      const difference = hebrew || englishOnly ?
+        L("רק בעברית ", "Hebrew only ") + (hebrew || "—") + " · " + L("רק באנגלית ", "English only ") + (englishOnly || "—") :
+        L("מספרי הסעיפים זהים", "Section labels match");
+      comparison = "<p>" + L("השוואת מספרי סעיפים לתרגום עד ", "Section labels compared with the translation through ") +
+        LIL.esc(date + " · " + difference) + "</p>";
+    }
     var kn = r[2] ? ' · <a href="https://main.knesset.gov.il/Activity/Legislation/Laws/Pages/LawPrimary.aspx?t=lawlaws&st=lawlaws&lawitemid=' + r[2] + '">' + L("כנסת", "Knesset") + "</a>" : "";
-    return "<tr" + (r[5] ? ' class="fault"' : "") + "><td>" + LIL.esc(r[1]) + '</td><td class="n">' + LIL.fmt(r[3]) + '</td><td class="n">' + LIL.fmt(r[4]) + '</td><td class="n">' + (r[5] || "") + '</td><td class="n">' + (r[6] || "") + '</td><td><a href="' + ws + '">' + L("ויקיטקסט", "Wikisource") + "</a>" + kn + "</td></tr>";
+    return "<tr" + (r[5] ? ' class="fault"' : "") + "><td>" + LIL.esc(r[1]) + changes + comparison + '</td><td class="n">' + LIL.fmt(r[3]) + '</td><td class="n">' + LIL.fmt(r[4]) + '</td><td class="n">' + (r[5] || "") + '</td><td class="n">' + (r[6] || "") + '</td><td><a href="' + ws + '">' + L("ויקיטקסט", "Wikisource") + "</a>" + revision + kn + translated + "</td></tr>";
   }).join("");
   document.getElementById("t").innerHTML = h;
+  document.querySelectorAll("#t details").forEach(details => {
+    const row = shown[details.closest("tr").rowIndex - 1];
+    details.addEventListener("toggle", () => openNotes(details, row));
+  });
 }
-document.getElementById("q").addEventListener("input", draw);
+document.getElementById("q").addEventListener("input", () => { limit = 100; draw(); });
+document.getElementById("more").addEventListener("click", () => { limit += 100; draw(); });
 document.addEventListener("langchange", draw);
 fetch("data/laws.json").then(function (r) { return r.json(); }).then(function (d) { d.sort(function (a, b) { return b[5] - a[5] || b[3] - a[3]; }); LAWS = d; draw(); });
 

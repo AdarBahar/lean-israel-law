@@ -1,0 +1,39 @@
+[
+  {
+    "id": "corpus-v1",
+    "en": "First corpus, reference checks and findings site",
+    "he": "המאגר הראשון, בדיקות ההפניות ואתר הממצאים",
+    "owner": "matanpaul",
+    "merged": "df6f2a8a0e4ae83bf78f9ff780e0a768d96adf30"
+  },
+  {
+    "id": "pension-deferral",
+    "en": "Model the pension deferral increment in §249, including the nine-month boundary",
+    "he": "מידול תוספת דחיית קצבה לפי סעיף 249, כולל גבול תשעת החודשים"
+  },
+  {
+    "id": "child-start",
+    "en": "Model the month child allowance starts for births before and after the 15th",
+    "he": "מידול חודש תחילת קצבת הילדים לפי תאריך הלידה ביחס ליום ה־15 בחודש"
+  },
+  {
+    "id": "support-single",
+    "en": "Extend standard income support rates to single adults and single parents",
+    "he": "הרחבת שיעורי הבטחת ההכנסה ליחידים ולהורים עצמאיים"
+  },
+  {
+    "id": "tax-youth",
+    "en": "Add the youth tax credit in §40ב and prove the age boundaries",
+    "he": "הוספת נקודת זיכוי לנער לפי סעיף 40ב והוכחת גבולות הגיל"
+  },
+  {
+    "id": "definition-scope",
+    "en": "Check section and chapter scope for quoted definitions",
+    "he": "בדיקת תחולת הגדרות במירכאות לפי סעיף ופרק"
+  },
+  {
+    "id": "reference-membership",
+    "en": "Prove target absence on a failed position lookup and distinguish ambiguous titles",
+    "he": "הוכחת היעדר יעד לאחר כשל בבדיקת מיקום והפרדת כותרות דו־משמעיות"
+  }
+]

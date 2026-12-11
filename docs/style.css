@@ -78,3 +78,51 @@ footer { margin-top: 72px; border-top: 1px solid var(--rule); padding: 24px 0 48
 ul.plain { padding-inline-start: 22px; max-width: 68ch; }
 ul.plain li { margin: 6px 0; }
 @media (prefers-reduced-motion: no-preference) { .tabs button, nav a { transition: color .15s, background .15s; } }
+
+.actions, .sponsors { display: flex; gap: 12px; flex-wrap: wrap; margin: 22px 0; }
+.actions a, .more, .sponsors a {
+  background: var(--surface); border: 1px solid var(--rule); padding: 10px 16px;
+  font: inherit; font-weight: 600; cursor: pointer; color: var(--accent);
+  border-radius: 6px; text-decoration: none;
+}
+.actions a:first-child, .tabs button[aria-pressed=true] {
+  color: var(--surface); background: var(--accent); border-color: var(--accent);
+}
+.actions a:hover, .sponsors a:hover, .more:hover { text-decoration: underline; }
+.calculator { display: grid; grid-template-columns: 3fr 2fr; border: 1px solid var(--rule); }
+.inputs, .answer { padding: clamp(18px, 4vw, 36px); }
+.inputs { background: var(--surface); }
+.inputs h2 { margin: 0 0 18px; padding: 0; border: 0; }
+.inputs label { display: block; font-weight: 600; margin: 14px 0 6px; }
+.inputs input[type=number], .inputs select {
+  font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--rule);
+  border-radius: 5px; width: 100%; max-width: 24rem; padding: 9px 12px;
+}
+.inputs input[type=checkbox] { width: 1rem; height: 1rem; accent-color: var(--accent); vertical-align: middle; }
+.inputs p, .method, details p { color: var(--muted); font-size: .93rem; }
+.method { margin-top: 22px; }
+.answer { background: var(--accent-soft); }
+.answer strong { font: 600 clamp(2rem, 5vw, 3.1rem)/1.5 var(--mono); color: var(--accent); unicode-bidi: isolate; }
+.block {
+  display: flex; align-items: baseline; gap: 8px 22px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule); padding: 18px 0;
+}
+.block strong { flex: 1 1 20rem; }
+.sponsors a { flex: 1 1 230px; }
+summary { color: var(--accent); cursor: pointer; font-size: .9rem; }
+details ol { list-style: none; padding: 0; max-height: 17rem; overflow: auto; min-width: 15rem; }
+details li { padding: 6px 0; border-top: 1px solid var(--rule); }
+footer a { margin-inline-start: 8px; }
+@media (max-width: 700px) {
+  .calculator { grid-template-columns: 1fr; }
+  .answer { grid-row: 1; }
+  .answer p { margin: 0; }
+  #choices { display: grid; grid-template-columns: 1fr 1fr; }
+  #choices button { padding-inline: 6px; }
+  header.top nav { order: 3; flex-basis: 100%; gap: 5px 14px; }
+  .lang { margin-inline-start: auto; }
+  .wrap { padding-inline: 15px; }
+  .hero { padding-top: 30px; }
+  .filter input { width: 100%; min-width: 0; }
+  .block strong { flex-basis: 100%; }
+}
