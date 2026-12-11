@@ -9,6 +9,10 @@ cross-references. Lean then checks the references. Where a reference
 points nowhere, the failure is proved, and the fault is listed in
 [results/](results/).
 
+A first [rules block](#rules-blocks-the-first-one-and-review-wanted)
+computes the old-age pension under the law and under a pending bill.
+It is an agent draft and needs review by a person.
+
 This is the Israeli counterpart of
 [Lean Canadian Law](https://github.com/richardsondx/lean-canadian-law),
 which did the same for Canadian federal law and credits Lexifina's
@@ -20,6 +24,50 @@ The source is a volunteer consolidation. A fault listed here may be an
 error in the law, an error in the transcription, or a limit of this
 project's reference decoder. Every finding is a candidate until a
 person reads the official text.
+
+## Rules blocks: the first one, and review wanted
+
+The corpus above is structure. A rules block goes one step further: it
+writes what a provision does as Lean definitions that compute an amount
+from stated facts, for the law in force and for a bill, and proves
+statements about every person in scope.
+
+The first block is the monthly old-age pension (National Insurance Law
+§244, §247א, §248 and §249) set against private bill 2246035, which would
+tie the pension to the average wage:
+[IlLaw/OldAge.lean](IlLaw/OldAge.lean), with its sources and open
+questions in [blocks/old-age-pension.md](blocks/old-age-pension.md).
+
+- It reproduces the eight monthly rates the National Insurance Institute
+  publishes for 1 January 2026.
+- It proves that no person in scope is paid less under the bill while
+  18.7% of the basic amount does not exceed 20% of the average wage, and
+  that a single person aged 80 is the first to lose if that fails.
+- Candidate finding: the bill changes the rate in §244(a) and leaves
+  §247א, which defines the age-80 supplement by that rate, without a meaning.
+
+**Status: drafted by an agent and read a second time by two other
+agents, one working blind from the statute and one looking for faults.
+No person has checked it.** The kernel checks that the theorems follow
+from the definitions. It cannot check that the definitions match the law.
+
+### Review wanted
+
+The block needs someone who knows National Insurance law to answer six
+questions against the official text. Each is a switch in the Lean, and
+[the block notes](blocks/old-age-pension.md#open-questions-for-a-human-check)
+give what each answer is worth in shekels.
+
+1. Does the seniority increment in §248 increase the spouse and child supplements?
+2. Does the deferral increment in §249 reach the age-80 supplement, or the dependants' supplement?
+3. Which basic amount do old-age pensions use?
+4. Which "השכר הממוצע" does the bill mean?
+5. How are amounts rounded once seniority or deferral applies?
+6. Is the Wikisource text of these sections the text in force?
+
+To answer, open an issue titled "Review: old-age-pension" and cite the
+official source for each answer. To draft another block, follow
+[blocks/TEMPLATE.md](blocks/TEMPLATE.md).
 
 ## What was formalized
 
