@@ -101,6 +101,11 @@ ul.plain li { margin: 6px 0; }
 .inputs input[type=checkbox] { width: 1rem; height: 1rem; accent-color: var(--accent); vertical-align: middle; }
 .inputs p, .method, details p { color: var(--muted); font-size: .93rem; }
 .method { margin-top: 22px; }
+.rule-proofs summary { font-size: 1rem; }
+.rule-proofs pre {
+  overflow: auto; max-height: 65vh; padding: 16px; text-align: left;
+  background: var(--surface); border: 1px solid var(--rule);
+}
 .answer { background: var(--accent-soft); }
 .answer strong { font: 600 clamp(2rem, 5vw, 3.1rem)/1.5 var(--mono); color: var(--accent); unicode-bidi: isolate; }
 .block {

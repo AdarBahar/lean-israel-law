@@ -77,7 +77,87 @@
   </div>
 </div>
 <p class="method" data-en="The page displays values computed by the Lean rules at build time. The proofs check arithmetic properties. The official agencies determine eligibility and payment.">התוצאות חושבו באמצעות כללי Lean בעת בניית האתר. ההוכחות בודקות תכונות חשבוניות. את הזכאות והתשלום קובעות הרשויות המוסמכות.</p>
-<p><a href="https://github.com/matanpaul/lean-israel-law/blob/main/IlLaw/Rules.lean" data-en="Read the Lean rules and proofs">עיון בכללים ובהוכחות ב־Lean</a></p>
+<details class="rule-proofs">
+  <summary data-en="Read the Lean rules and proofs">עיון בכללים ובהוכחות ב־Lean</summary>
+  <pre dir="ltr" tabindex="0"><code>/-!
+Arithmetic for selected 2026 rules, conditional on the supplied facts.
+Amounts are whole shekels. The sources and exclusions are in site-src/rules.html.
+-/
+namespace IlLaw.Rules
+
+/-- National Insurance Law §68(a),(c). The count is of eligible children.
+    The supplement flag represents prior qualification for the additional payment. -/
+def childAllowance (children : Nat) (supplement : Bool) : Nat :=
+  let middle := min (children - 1) 3
+  let extra := if supplement then 113 * min (children - 2) 2 else 0
+  173 * (children - middle) + 219 * middle + extra
+
+theorem childSupplementBound (n : Nat) :
+    childAllowance n false ≤ childAllowance n true ∧
+    childAllowance n true ≤ childAllowance n false + 226 := by
+  simp [childAllowance]
+  omega
+
+theorem childAfterFourth (n : Nat) (h : n ≥ 4) (extra : Bool) :
+    childAllowance (n + 1) extra = childAllowance n extra + 173 := by
+  cases extra &lt;;&gt; simp [childAllowance] &lt;;&gt; omega
+
+/-- National Insurance Law §248. Percentage of the base old-age pension. -/
+def seniorityPct (fullYears : Nat) : Nat := min (2 * fullYears) 50
+
+theorem seniorityCap (years : Nat) :
+    seniorityPct years = 50 ↔ 25 ≤ years := by
+  unfold seniorityPct
+  omega
+
+theorem seniorityMonotone {a b : Nat} (h : a ≤ b) :
+    seniorityPct a ≤ seniorityPct b := by
+  unfold seniorityPct
+  omega
+
+/-- Income Support Law §§5–6. Standard couple rates before income tests,
+    deductions and supplements. Each partner is 25 or older and below retirement. -/
+def coupleRate (olderBand : Bool) (children : Nat) : Nat :=
+  match olderBand, children with
+  | false, 0 =&gt; 2855
+  | false, 1 =&gt; 3115
+  | false, _ =&gt; 3478
+  | true, 0 =&gt; 3893
+  | true, 1 =&gt; 4516
+  | true, _ =&gt; 5139
+
+def coupleSupport (firstOlder secondOlder : Bool) (children : Nat) : Nat :=
+  max (coupleRate firstOlder children) (coupleRate secondOlder children)
+
+theorem coupleOrder (a b : Bool) (n : Nat) :
+    coupleSupport a b n = coupleSupport b a n := by
+  exact Nat.max_comm _ _
+
+theorem coupleChildCap (a b : Bool) (n : Nat) :
+    coupleSupport a b (n + 2) = coupleSupport a b 2 := by
+  cases a &lt;;&gt; cases b &lt;;&gt; rfl
+
+/-- Income Tax Ordinance §§33א, 34, 36 and 36א. Basic resident points in
+    quarters and their annual face value before applying the tax-liability limit. -/
+def residentQuarters (womanCredit : Bool) : Nat := if womanCredit then 11 else 9
+
+def annualCredit (womanCredit : Bool) : Nat := residentQuarters womanCredit * 2904 / 4
+
+theorem halfPointDifference : annualCredit true = annualCredit false + 1452 := by
+  decide +kernel
+
+example : childAllowance 0 true = 0 ∧ childAllowance 2 true = 392 ∧
+    childAllowance 3 true = 724 ∧ childAllowance 4 true = 1056 ∧
+    childAllowance 5 true = 1229 := by decide +kernel
+example : seniorityPct 24 = 48 ∧ seniorityPct 25 = 50 ∧ seniorityPct 26 = 50 := by
+  decide +kernel
+example : coupleSupport false false 0 = 2855 ∧ coupleSupport true false 1 = 4516 ∧
+    coupleSupport false true 3 = 5139 := by decide +kernel
+example : annualCredit false = 6534 ∧ annualCredit true = 7986 := by decide +kernel
+
+end IlLaw.Rules
+</code></pre>
+</details>
 <script type="application/json" id="rates">{"tax":[[9,6534],[11,7986]],"support":[[[2855,3115,3478],[3893,4516,5139]],[[3893,4516,5139],[3893,4516,5139]]],"pension":[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50],"children":[[0,0],[173,173],[392,392],[611,724],[830,1056],[1003,1229],[1176,1402],[1349,1575],[1522,1748],[1695,1921],[1868,2094],[2041,2267],[2214,2440],[2387,2613],[2560,2786],[2733,2959],[2906,3132],[3079,3305],[3252,3478],[3425,3651],[3598,3824],[3771,3997],[3944,4170],[4117,4343],[4290,4516],[4463,4689],[4636,4862],[4809,5035],[4982,5208],[5155,5381],[5328,5554]]}</script>
 </main>
 <footer><div class="wrap">

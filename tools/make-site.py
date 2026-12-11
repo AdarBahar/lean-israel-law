@@ -6,6 +6,7 @@ Pass --ui-only to reuse the committed snapshot and recompute the Lean rule table
 import argparse
 import collections
 import csv
+from html import escape
 import json
 import os
 import re
@@ -160,6 +161,7 @@ def main():
     special = {
         "contributions": contributions,
         "rules_data": rules,
+        "rules_source": escape(Path(ROOT, "IlLaw", "Rules.lean").read_text(encoding="utf-8")),
         "terms": f'{data["terms"]["total"]:,}',
         "plain": f'{data["plain"]["total"]:,}',
         "history": f'{data["history_count"]:,}',
