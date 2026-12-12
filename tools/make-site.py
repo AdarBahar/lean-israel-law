@@ -12,6 +12,7 @@ import tempfile
 
 from proof_inputs import record_matches, shards
 from refs import check_alignment
+from validation import progress
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
@@ -168,6 +169,7 @@ def write_site(out, counts, special, verified, laws):
     special.update({
         "title_groups": f'{data["external"]["total"]:,}',
         "review_data": review_data,
+        "validation": progress(laws),
         "rules_data": rules,
         "assets": assets.hexdigest()[:10],
         "coverage": f"{coverage:.1f}%",

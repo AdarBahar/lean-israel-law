@@ -164,7 +164,8 @@
     return "https://main.knesset.gov.il/Activity/Legislation/Laws/Pages/LawPrimary.aspx?t=lawlaws&st=lawlaws&lawitemid=" + encodeURIComponent(id);
   }
 
-  // Only record accepted human reviews and published rule models here.
+  const tracked = laws ? JSON.parse($("#validation").textContent) : {};
+  // Legacy calculators only have partial scope, without a section-level ledger.
   // Citation proofs, AI reports and open issues do not establish either status.
   const coverage = new Map([
     [2000198, {models: [["children","קצבת ילדים","Child allowance"], ["pension","אזרח ותיק","Old-age pension"]]}],
@@ -174,9 +175,16 @@
   function lawStatus(row) {
     const record = row[0].includes("/") ? null : coverage.get(row[2]);
     const status = el("small", null, "law-status");
-    status.append(record?.review
-      ? link(record.review, tr("בדיקה אנושית מלאה","Full human review"), "link")
-      : tr("טרם תועדה בדיקה אנושית מלאה","No full human review recorded"), el("br"));
+    const law = tracked[row[2]];
+    if (law?.title === row[0]) {
+      const count = n => el("bdi", n+"/"+law.total);
+      status.append(el("bdi",law.edition), el("br"),
+        tr("אישור אנושי ","Human approval "),count(law.human),el("br"),
+        tr("השוואת AI ","AI comparison "),count(law.compared),el("br"),
+        tr("סעיפים עם הוכחה ב־Lean ","Sections with a Lean proof "),count(law.modeled));
+      return status;
+    }
+    status.append(tr("טרם תועדה בדיקה אנושית מלאה","No full human review recorded"), el("br"));
     if (!record?.models) {
       status.append(tr("טרם תועד מודל ב־Lean","No Lean model recorded"));
     } else {

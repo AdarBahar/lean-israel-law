@@ -273,18 +273,90 @@
     url.searchParams.set("body",report());
     window.open(url.href,"_blank","noopener,noreferrer");
   };
+  const tracked = JSON.parse(el("validation").textContent);
   const title = el("law-title");
   const section = el("law-section");
   title.value = (params.get("law") || "").slice(0,240);
   el("law-work").open = !!title.value.trim();
+  section.value = (params.get("section") || "").slice(0,100);
+  function renderProgress(law) {
+    const list = el("progress-list");
+    const panel = el("law-progress");
+    list.replaceChildren();
+    panel.replaceChildren();
+    if (!law) {
+      for (const entry of Object.values(tracked)) {
+        const query = new URLSearchParams({law:entry.title,registry:entry.id});
+        const a = make("a",entry.title+" · "+tr("אישור אנושי ","Human approval ")+entry.human+"/"+entry.total);
+        a.className = "link";
+        a.href = "review.html?"+query+"#new-law";
+        list.append(a);
+      }
+      return;
+    }
+    panel.append(make("h3",tr("התקדמות לפי סעיף","Section progress")+" · "+law.edition));
+    const metrics = make("div","");
+    metrics.className = "law-metrics";
+    for (const [label,n] of [[tr("אישור אנושי","Human approval"),law.human],
+        [tr("השוואה למקור בעזרת AI","AI source comparison"),law.compared],
+        [tr("סעיפים עם הוכחה ב־Lean","Sections with a Lean proof"),law.modeled]]) {
+      const card = make("div","");
+      const bar = make("progress","");
+      bar.max = law.total;
+      bar.value = n;
+      bar.setAttribute("aria-label",label);
+      card.append(make("span",label),make("bdi",n+"/"+law.total+" · "+Math.floor(100*n/law.total)+"%"),bar);
+      metrics.append(card);
+    }
+    panel.append(metrics,make("p",tr(
+      "הספירה מתייחסת לגרסה המוצגת. לכל סעיף נספרת לכל היותר הוכחה אחת, גם אם היא מכסה רק חלק מהסעיף. נדרש אישור אנושי לפרשנות ולנאמנות למקור.",
+      "Counts apply to this edition. A proof can cover just one part of a section. Each section counts once. A person still needs to verify the reading against the source.")));
+    const refs = make("div","");
+    refs.className = "rv-actions";
+    refs.append(link(law.source,tr("פרסום רשמי","Official publication")),link(law.comparison,tr("גרסה להשוואה","Comparison text")));
+    if (law.ai) refs.append(make("span","AI · "+law.ai));
+    panel.append(refs);
+    for (const item of law.sections) {
+      const row = make("div","");
+      row.className = "section-row";
+      const detail = make("div","");
+      detail.append(make("strong","§"+item.id+" · "+tr(...item.label)),make("p",tr(...item.question)));
+      const state = make("small",item.accepted.length ? tr("אישור אנושי התקבל","Human approved") :
+        tr("ממתין לאישור אנושי","Awaiting human approval"));
+      if (item.aiReviewed) state.append(" · "+tr(...item.comparisonNote));
+      if (item.theorem) state.append(" · ",link(repo+"/blob/main/"+law.model+"#L"+item.line,"Lean ↗"));
+      for (const vote of item.accepted)
+        state.append(" · ",link(repo+"/issues/"+vote.issue,vote.credit || "#"+vote.issue));
+      detail.append(state);
+      const choose = make("button",tr("בדיקת הסעיף","Review section"));
+      choose.type = "button";
+      choose.className = "link";
+      choose.onclick = () => {
+        section.value = "§ "+item.id;
+        lawDraft();
+        el("law-actions").scrollIntoView({block:"center"});
+        el("law-issue").focus({preventScroll:true});
+      };
+      row.append(detail,choose);
+      panel.append(row);
+    }
+  }
   function lawDraft() {
     const name = title.value.trim();
     const links = el("law-links");
     links.replaceChildren();
     el("law-actions").hidden = !name;
+    const law = Object.values(tracked).find(l => l.title === name);
+    renderProgress(law);
     if (!name) return;
     const scope = section.value.trim() || tr("החוק כולו", "Whole law");
     const heading = name+" · "+scope;
+    const selected = law?.sections.find(s => s.id === scope.replace(/^§\s*/, ""));
+    const context = law ? [law.edition,law.source,law.comparison,
+      repo+"/blob/main/blocks/validation/"+law.id+".json",
+      selected ? tr(...selected.question)+" · "+selected.revision : "",
+      law.model ? repo+"/blob/main/"+law.model+(selected?.line ? "#L"+selected.line : "") : ""].filter(Boolean) : [];
+    el("law-issue").textContent = tr("פתיחת טיוטה ב־GitHub","Open GitHub draft")+" · "+scope;
     const wiki = "https://he.wikisource.org/wiki/"+encodeURIComponent(name.replaceAll(" ", "_"));
     const registry = params.get("registry");
     links.append(link(repo+"/issues?q="+encodeURIComponent('"'+name+'"'),tr("בדיקות קיימות","Check existing work")),
@@ -293,13 +365,20 @@
       links.append(link(knesset+registry,tr("רשומת החוק בכנסת","Knesset record")));
     for (const a of links.children) a.className = "link";
     const guide = repo+"/blob/main/blocks/TEMPLATE.md";
-    el("law-guide").href = fileUrl([heading, wiki, guide, tr(
+    const instructions = selected?.theorem ? tr(
+      "קראו את הסעיף בפרסום הרשמי והשוו אותו לגרסה המצורפת. נסחו את הכלל באופן עצמאי לפני קריאת קוד Lean. לאחר מכן בדקו כל הנחה בקוד מול המקור וחפשו דוגמה נגדית. תעדו את מגבלות ההוכחה ואת מה שנשאר לבדיקת אדם. אם מקור חסר, עצרו ובקשו אותו. אין לסמן את הסעיף כמאושר.",
+      "Read the official section and compare the pinned copy. Draft your own reading before opening Lean. Then check every assumption against the text and try a counterexample. Explain exactly what the proof leaves open for a human. Request inaccessible sources before continuing. Leave approval to a person."
+    ) : null;
+    el("law-guide").href = fileUrl([heading, wiki, ...context, guide, instructions || tr(
       "עבדו רק מהמקורות שאצרף. אם חסר מקור רשמי או תאריך תחולה, בקשו אותם. הכינו טבלה לכל סעיף עם ציטוט וקישור, הבדלים מהנוסח במאגר ומה שטרם נבדק. נסחו כלל אחד בכל פעם ב־Lean 4. תעדו תנאים וחריגים והציגו פרשנויות חלופיות בנפרד. כתבו בדיקות גבול והוכיחו טענה מפורשת לפי המדריך. הריצו lake env lean על הקובץ אם אפשר ודווחו מה הורץ ומה נכשל. השאירו שאלות פתוחות לבדיקת אדם.",
       "Use only sources I supply. Ask for missing official text or effective dates. For each section list a quote and link, differences from the corpus and unchecked items. Draft one rule at a time in Lean 4. Map conditions and exceptions to clauses. Keep alternative readings separate. Add boundary tests and prove a stated property following the guide. Run lake env lean on the file if available and report what ran or failed. List open questions for human review."
     )].join("\n\n"));
     const issue = new URL(repo+"/issues/new");
     issue.searchParams.set("title","[law] "+heading);
-    issue.searchParams.set("body",[heading, wiki, tr(
+    issue.searchParams.set("body",[heading, wiki, ...context, selected ? tr(
+      "מה בדקתי מול המקור (כולל ציטוט ומיקום)\n\nמה המודל מכסה ומה דורש שינוי\n\nמסקנה ונימוק (אישור / תיקון / שאלה פתוחה)\n\nסיוע AI ובדיקות שביצעתי בעצמי\n\nשם לקרדיט פומבי (רשות)",
+      "Source I checked personally, with location and short quote\n\nModel coverage and gaps\n\nDecision and reasons (accept / correct / unresolved)\n\nAI assistance and my independent checks\n\nOptional public credit"
+    ) : tr(
       "שלב (התחלת עבודה / בדיקת מקור / טיוטת Lean)\n\nמקור רשמי ותאריך תחולה\n\nסעיפים שבדקתי בעצמי, ציטוטים והבדלים\n\nהכלל והחריגים, קישור לקוד ותוצאות בדיקות\n\nמה נותר פתוח וסיוע AI שקיבלתי\n\nשם לקרדיט באתר (רשות, בהסכמה לפרסום)",
       "Stage (claim / source review / Lean draft)\n\nOfficial source and effective date\n\nSections I checked personally, quotes and discrepancies\n\nRule and exceptions, code link and test results\n\nRemaining work and any AI assistance\n\nOptional public credit name (leave blank to opt out)"
     )].join("\n\n"));

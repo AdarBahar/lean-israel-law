@@ -337,8 +337,8 @@ for (const language of ["he", "en"]) {
     await page.fill("#new-law input[name=q]","חוק הלאום");
     await page.click("#pick-law");
     const status = page.locator(".law-status").first();
-    assert.match(await status.innerText(), /No full human review recorded|טרם תועדה בדיקה אנושית מלאה/);
-    assert.match(await status.innerText(), /No Lean model recorded|טרם תועד מודל/);
+    assert.match(await status.innerText(), /Human approval|אישור אנושי/);
+    assert.match(await status.innerText(), /11\/11/);
     await page.locator(".start-law").first().click();
     await page.waitForSelector("#law-issue");
     assert.match(await page.inputValue("#law-title"), /מדינת הלאום/);
@@ -346,7 +346,14 @@ for (const language of ["he", "en"]) {
     assert.ok((await draft()).get("title").includes(language === "he" ? "החוק כולו" : "Whole law"));
     assert.match((await draft()).get("body"),/Lean/);
     assert.equal(await page.locator("#law-links a").count(),3);
-    await page.fill("#law-section","§ 4");
+    assert.equal(await page.locator(".section-row").count(),11);
+    assert.equal(await page.locator(".law-metrics progress").count(),3);
+    const stats = JSON.parse(await page.textContent("#validation"))["2073986"];
+    assert.deepEqual(await page.locator(".law-metrics progress").evaluateAll(nodes => nodes.map(n => n.value)),
+      [stats.sections.filter(s => s.accepted.length).length, 11, 11]);
+    await page.locator(".section-row button").nth(3).click();
+    assert.match((await draft()).get("body"), /20_lsr_504220/);
+    assert.match((await draft()).get("body"), /[a-f0-9]{64}/);
     assert.match((await draft()).get("title"),/§ 4/);
     const prompt = decodeURIComponent(await page.getAttribute("#law-guide","href"));
     assert.match(prompt,/§ 4/);

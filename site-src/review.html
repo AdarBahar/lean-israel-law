@@ -17,13 +17,15 @@
       <button type="submit" class="rv-btn" id="pick-law" data-en="Check law status">בדיקת מצב החוק</button>
     </form>
     <p data-en="Each result shows human review and Lean coverage separately. Select Validate &amp; formalize to start.">לכל תוצאה מוצגים בנפרד מצב הבדיקה האנושית והיקף המידול ב־Lean. להתחלה לחצו על ״בדיקה ומידול״.</p>
+    <div id="progress-list"></div>
     <details id="law-work">
-      <summary data-en="Enter a law manually or start with a missing law">הזנת שם ידנית או בדיקת חוק שחסר במאגר</summary>
+      <summary data-en="Law details and review instructions">פרטי החוק והנחיות לבדיקה</summary>
       <label for="law-title" data-en="Law title">שם החוק</label>
       <input id="law-title" dir="auto" maxlength="240">
       <div class="rv-actions" id="law-links"></div>
       <label for="law-section" data-en="Section or range (leave blank for the whole law)">סעיף או טווח סעיפים (השאירו ריק לבדיקת החוק כולו)</label>
       <input id="law-section" dir="auto" maxlength="100">
+      <div id="law-progress"></div>
       <ol>
         <li data-en="Check existing work on GitHub. Open a draft below to claim the scope or join an existing issue.">בדקו ב־GitHub מי כבר עובד על החוק. פתחו טיוטה למטה כדי לציין אילו סעיפים תבדקו או הצטרפו לבדיקה קיימת.</li>
         <li data-en="Compare each section with the official text in force on your chosen date. Record the link and quote the relevant wording. Mark anything you could not verify.">השוו כל סעיף לנוסח הרשמי שהיה בתוקף במועד שבחרתם. צרפו קישור וציטוט וסמנו מה נשאר לבדיקה.</li>
@@ -176,3 +178,4 @@
 </div>
 <script type="application/json" id="review-data">{{review_data}}</script>
 <script src="review.js?v={{assets}}" defer></script>
+<script type="application/json" id="validation">{{validation}}</script>
