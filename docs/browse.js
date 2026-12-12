@@ -573,7 +573,7 @@
   function draw() {
     if (!data) return;
     // Vocalized צַוָּאָה uses a single vav where unpointed צוואה uses two.
-    const query = normalize(laws ? q.value.replace(/צ[ַָּ]+ו[ָּ]+אה/g, "צוואה") : q.value);
+    const query = normalize(laws ? q.value.replace(/צ[ַָּ]+ו[ָּ]+א[ַָ]*ה/g, "צוואה") : q.value);
     const terms = query.split(" ").filter(Boolean);
     if (laws) $("#sort").options[0].textContent = query ? tr("לפי התאמה", "Best match") :
       tr("הכי הרבה הפניות", "Most references");
