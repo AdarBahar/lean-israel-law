@@ -5,6 +5,7 @@
   "source": "https://fs.knesset.gov.il/20/law/20_lsr_504220.pdf#page=2",
   "comparison": "https://he.wikisource.org/w/index.php?oldid=994741",
   "total": 11,
+  "notes": "blocks/nation-state.md",
   "model": "IlLaw/NationState.lean",
   "sections": [
     {

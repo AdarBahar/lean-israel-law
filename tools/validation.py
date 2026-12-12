@@ -62,7 +62,10 @@ def compile_law(record, total, code, check=verify):
         check(code, names)
     for review in record.get('reviews', []):
         require(review.get('kind') == 'human' and review.get('automated') is False
-                and review.get('issue', 0) > 0 and review.get('date') and review.get('evidence')
+                and type(review.get('issue')) is int and review['issue'] > 0
+                and re.fullmatch(r'[0-9a-f]{64}', review.get('revision', ''))
+                and re.fullmatch(r'\d{4}-\d{2}-\d{2}', review.get('date', ''))
+                and review.get('evidence', '').strip()
                 and review.get('decision') in ('accepted', 'reopen'), 'Invalid human review')
         section = sections[review['section']]
         if review['revision'] != section['revision']:
@@ -73,7 +76,7 @@ def compile_law(record, total, code, check=verify):
             section['accepted'].append({'issue': review['issue'], 'credit': review.get('publicCredit', '')})
     return dict(id=record['id'], title=record['title'], edition=record['edition'],
                 source=record['source'], comparison=record['comparison'], model=record.get('model'),
-                total=total, sections=list(sections.values()), ai=record.get('ai', {}).get('name'),
+                notes=record.get('notes'), total=total, sections=list(sections.values()), ai=record.get('ai', {}).get('name'),
                 human=sum(bool(s['accepted']) for s in sections.values()),
                 compared=sum(s['aiReviewed'] for s in sections.values()), modeled=len(names))
 

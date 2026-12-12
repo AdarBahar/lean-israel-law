@@ -314,6 +314,7 @@
     const refs = make("div","");
     refs.className = "rv-actions";
     refs.append(link(law.source,tr("פרסום רשמי","Official publication")),link(law.comparison,tr("גרסה להשוואה","Comparison text")));
+    if (law.notes) refs.append(link(repo+"/blob/main/"+law.notes,tr("היקף ההוכחות ומגבלותיהן","What each proof covers")));
     if (law.ai) refs.append(make("span","AI · "+law.ai));
     panel.append(refs);
     for (const item of law.sections) {
@@ -366,10 +367,12 @@
     for (const a of links.children) a.className = "link";
     const guide = repo+"/blob/main/blocks/TEMPLATE.md";
     const instructions = selected?.theorem ? tr(
-      "קראו את הסעיף בפרסום הרשמי והשוו אותו לגרסה המצורפת. נסחו את הכלל באופן עצמאי לפני קריאת קוד Lean. לאחר מכן בדקו כל הנחה בקוד מול המקור וחפשו דוגמה נגדית. תעדו את מגבלות ההוכחה ואת מה שנשאר לבדיקת אדם. אם מקור חסר, עצרו ובקשו אותו. אין לסמן את הסעיף כמאושר.",
-      "Read the official section and compare the pinned copy. Draft your own reading before opening Lean. Then check every assumption against the text and try a counterexample. Explain exactly what the proof leaves open for a human. Request inaccessible sources before continuing. Leave approval to a person."
+      "קראו את הסעיף בפרסום הרשמי והשוו אותו לגרסה המצורפת. נסחו את הכלל באופן עצמאי לפני קריאת קוד Lean 4. לאחר מכן בדקו כל הנחה בקוד מול המקור וחפשו דוגמה נגדית. תעדו את מגבלות ההוכחה ואת מה שנשאר לבדיקת אדם. אם מקור חסר, עצרו ובקשו אותו. אין לסמן את הסעיף כמאושר.",
+      "Read the official section and compare the pinned copy. Draft your own reading before opening Lean 4. Then check every assumption against the text and try a counterexample. Explain exactly what the proof leaves open for a human. Request inaccessible sources before continuing. Leave approval to a person."
     ) : null;
-    el("law-guide").href = fileUrl([heading, wiki, ...context, guide, instructions || tr(
+    el("law-guide").href = fileUrl([heading, wiki, ...context, guide,
+      ...(selected?.theorem ? ["Lean 4.23.0 · lake env lean -DwarningAsError=true "+law.model] : []),
+      instructions || tr(
       "עבדו רק מהמקורות שאצרף. אם חסר מקור רשמי או תאריך תחולה, בקשו אותם. הכינו טבלה לכל סעיף עם ציטוט וקישור, הבדלים מהנוסח במאגר ומה שטרם נבדק. נסחו כלל אחד בכל פעם ב־Lean 4. תעדו תנאים וחריגים והציגו פרשנויות חלופיות בנפרד. כתבו בדיקות גבול והוכיחו טענה מפורשת לפי המדריך. הריצו lake env lean על הקובץ אם אפשר ודווחו מה הורץ ומה נכשל. השאירו שאלות פתוחות לבדיקת אדם.",
       "Use only sources I supply. Ask for missing official text or effective dates. For each section list a quote and link, differences from the corpus and unchecked items. Draft one rule at a time in Lean 4. Map conditions and exceptions to clauses. Keep alternative readings separate. Add boundary tests and prove a stated property following the guide. Run lake env lean on the file if available and report what ran or failed. List open questions for human review."
     )].join("\n\n"));

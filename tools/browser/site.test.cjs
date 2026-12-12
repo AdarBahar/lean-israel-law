@@ -358,6 +358,7 @@ for (const language of ["he", "en"]) {
     const prompt = decodeURIComponent(await page.getAttribute("#law-guide","href"));
     assert.match(prompt,/§ 4/);
     assert.match(prompt,/Lean 4/);
+    assert.match(prompt,/lake env lean -DwarningAsError=true IlLaw\/NationState.lean/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.fill("#law-title","חוק לדוגמה");
     assert.equal(await page.locator("#law-links a").count(),2);

@@ -199,3 +199,43 @@ For an accepted finding contribution, use the same credit record with
 `description` set to the review title in [Hebrew, English] order. Use the
 snapshot date as the version. Leave `resolved` false. Attribution alone
 does not change the counts generated from the corpus.
+
+## Record a section review
+
+Start in the [review center](https://matanpaul.github.io/lean-israel-law/review.html#new-law).
+Choose a section, read the dated official publication and compare the linked
+copy. Explain your own reading before comparing it with the Lean assumptions.
+Use the prefilled issue to report omissions or counterexamples and identify any
+AI assistance. Keep the revision key in the draft. For a worked example see
+[Basic Law 2073986](blocks/nation-state.md).
+
+Maintainers review evidence before merging a decision. Append one entry
+per section to the law's `reviews` array under `blocks/validation/`.
+Use the real issue number and the revision key from the reviewed draft.
+For example, a fictional acceptance has this shape.
+
+```json
+{"section":"4","revision":"<64 hexadecimal characters from the draft>",
+ "kind":"human","automated":false,"issue":123,"date":"2026-12-12",
+ "decision":"accepted","evidence":"<source location and reviewer rationale>"}
+```
+
+Only include `publicCredit` with explicit consent. Use `reopen` to withdraw
+acceptance for that revision. The latest reopening clears earlier decisions
+for that section. Multiple reviewers count once. Preserve earlier entries.
+The human gate relies on maintainer review of the linked evidence. Opening
+an issue, claiming work or submitting AI output never grants approval.
+
+For another law, use a JSON file named by registry ID. Match its title and
+numbered section total to the catalog. List stable section IDs, bilingual
+labels and questions. Omit `theorem` until a proof exists. Link the model
+file and give each proof a unique qualified theorem name. Record AI
+comparisons only after reading the pinned sources. Update the edition and
+URLs together when the source changes, and revisit the comparison notes.
+A change to either source, the edition, the section evidence or the linked
+model file invalidates previous approvals. Model edits conservatively reopen
+every section that references that file.
+
+Run `python3 tools/make-site.py --ui-only` and commit the regenerated pages
+with the records. The build derives the counts, replays proofs and checks
+their axioms. CI independently rebuilds the pages and rejects stale output.
