@@ -6,7 +6,65 @@
   </div>
 </section>
 <div class="wrap review-wrap">
-  <div class="rv-head">
+  <section id="help">
+    <div class="rv-head">
+      <h2 data-en="Where we need help">איפה אנחנו צריכים עזרה?</h2>
+      <a class="link" href="#calculations" data-en="Go to calculations">מעבר לבדיקת חישובים</a>
+    </div>
+    <p data-en="Our biggest task is identifying which laws the citations refer to. Start with one citation. A mismatch can come from an old title or a gap in our data.">המשימה הגדולה ביותר היא לזהות לאיזה חוק מכוונת כל הפניה. אפשר להתחיל בהפניה אחת. לפעמים הסיבה לאי־התאמה היא שם ישן או מידע שחסר במאגר שלנו.</p>
+    <div class="help-grid">
+      <a href="findings.html?type=external">
+        <bdi>{{kernel_proved.external_faults}}</bdi>
+        <span><strong data-en="Unresolved citations">הפניות לשמות שלא זוהו</strong><span data-en="{{title_groups}} groups by name and likely cause. Check whether the title or year changed.">{{title_groups}} קבוצות לפי השם והסיבה המשוערת. בדקו אם שם החוק או שנת הפרסום השתנו.</span></span>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+
+      <a href="findings.html?type=ambiguous">
+        <bdi>{{executable.ambiguous_section_refs}}</bdi>
+        <span><strong data-en="Citations with two possible targets">הפניות עם שני יעדים אפשריים</strong><span data-en="Read the surrounding text. Does the number refer to the main text or a schedule?">קראו את ההקשר. האם המספר מפנה לגוף החוק או לתוספת?</span></span>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+
+      <a href="findings.html?type=notinforce">
+        <bdi>{{executable.refs_to_laws_not_in_force}}</bdi>
+        <span><strong data-en="Citations to laws no longer in force">הפניות לחוקים שאינם בתוקף</strong><span data-en="{{executable.pairs_citing_law_not_in_force}} pairs of laws. Check whether a transition rule explains the reference.">{{executable.pairs_citing_law_not_in_force}} צמדי חוקים. בדקו אם הוראת מעבר מסבירה את ההפניה.</span></span>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+
+      <a href="findings.html?type=subdivision">
+        <bdi>{{executable.subdivision_faults}}</bdi>
+        <span><strong data-en="Missing subdivisions">סעיפים קטנים שלא נמצאו</strong><span data-en="Look for a missing paragraph label or a change in numbering.">בדקו אם חסר סימון של פסקה או אם המספור השתנה.</span></span>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+
+      <a href="findings.html?type=duplicates">
+        <bdi>{{executable.duplicate_sections_same_heading}}</bdi>
+        <span><strong data-en="Repeated section numbers">מספרי סעיפים כפולים</strong><span data-en="Check whether the second version takes effect later.">בדקו אם הנוסח השני נכנס לתוקף במועד מאוחר יותר.</span></span>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+
+      <a href="findings.html?type=cross">
+        <bdi>{{executable.cross_section_faults}}</bdi>
+        <span><strong data-en="Sections missing in another law">סעיפים שלא נמצאו בחוק אחר</strong><span data-en="Check the section number in the cited law on the relevant date.">בדקו את מספר הסעיף בחוק המצוטט במועד הרלוונטי.</span></span>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+
+      <a href="findings.html?type=internal">
+        <bdi>{{kernel_proved.internal_faults}}</bdi>
+        <span><strong data-en="Sections missing in the same law">סעיפים שלא נמצאו באותו חוק</strong><span data-en="Check whether an amendment moved the target section.">בדקו אם תיקון לחוק שינה את מיקום הסעיף.</span></span>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+
+      <a href="findings.html?type=coverage">
+        <bdi>{{knesset_registry.in_force_without_text_here}}</bdi>
+        <span><strong data-en="Laws missing from the collection">חוקים שנוסחם חסר במאגר</strong><span data-en="Find a reliable source for the text of a law listed as in force.">אתרו מקור לנוסח של חוק שהכנסת מסמנת כתקף.</span></span>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </div>
+    <p class="help-note" data-en="Snapshot dated {{dump_date}}. Counts show what the checks flagged. Categories may overlap. We don’t yet track how many findings people have reviewed or confirmed as errors.">תמונת מצב מיום {{dump_date}}. המספרים מציגים את מה שהבדיקות סימנו. ייתכן שיש חפיפה בין הקבוצות. עדיין אין מעקב אחר מספר הממצאים שאנשים בדקו או אישרו כטעויות.</p>
+    <p data-en="Open a category, pick a row and compare it with the official text. Use Submit evidence on that row to open a GitHub draft with the finding already filled in.">פתחו קטגוריה, בחרו שורה והשוו את הממצא לנוסח הרשמי. לחצו על ״שליחת אסמכתה״ באותה שורה כדי לפתוח טיוטה ב־GitHub עם פרטי הממצא.</p>
+  </section>
+  <div class="rv-head" id="calculations">
     <h2 data-en="Choose a calculation">בחרו חישוב לבדיקה</h2>
     <a class="link" href="#credits" data-en="Contributor credits">קרדיט לתורמים</a>
   </div>
@@ -77,7 +135,6 @@
     </div>
   </section>
   <aside class="rv-head">
-    <a class="link" href="findings.html?type=ambiguous" data-en="Explore {{executable.ambiguous_section_refs}} ambiguous citations">עיון ב־{{executable.ambiguous_section_refs}} הפניות עם שני יעדים אפשריים</a>
     <a class="link" href="https://github.com/matanpaul/lean-israel-law/blob/main/CONTRIBUTING.md" data-en="Contribution guide">מדריך לתורמים</a>
   </aside>
   <section id="credits">

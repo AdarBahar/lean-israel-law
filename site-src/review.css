@@ -48,3 +48,18 @@
 #status { font-size:.9rem; font-weight:550; color:var(--body); margin-bottom:1rem }
 #by-task a { color:var(--link); text-decoration:underline }
 #roll p:target { background:var(--ice) }
+#help { border-bottom:1px solid var(--edge); padding-bottom:1.75rem; margin-bottom:2rem }
+.help-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; margin:1.35rem 0 }
+.help-grid a { display:flex; align-items:center; gap:1rem; padding:1.2rem; background:white; border:1px solid var(--line); border-radius:14px }
+.help-grid a:first-child { background:var(--ice); border-color:#a2baff }
+.help-grid a:hover { border-color:var(--link) }
+.help-grid bdi { min-width:4.3rem; font-size:1.6rem; font-weight:680; color:var(--link); font-variant-numeric:tabular-nums }
+.help-grid strong { font-size:1.05rem }
+.help-grid span span { display:block; font-size:.93rem; color:var(--body); margin-top:.25rem }
+.help-grid svg { margin-inline-start:auto; color:var(--link) }
+.help-note { font-size:.94rem; color:var(--muted); margin-bottom:.65rem }
+@media(max-width:920px) { .help-grid { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:520px) {
+  .help-grid a { display:grid; grid-template-columns:1fr auto; padding:1rem; gap:.25rem }
+  .help-grid a > span { grid-row:2; grid-column:1 / -1 }
+}

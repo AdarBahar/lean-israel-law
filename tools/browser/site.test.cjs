@@ -148,7 +148,7 @@ for (const language of ["he", "en"]) {
     const page = await open(t, language, "review.html");
     const ledger = JSON.parse(read("review.html").match(/id="review-data">(.*?)<\/script>/)[1]);
     const aiLabel = language === "en" ? "AI-only check" : "בדיקת AI בלבד";
-    for (const record of ledger.accepted.filter(c => c.automated && c.name)) {
+    for (const record of ledger.accepted.filter(c => c.automated && c.name && c.block !== "findings")) {
       const credit = page.locator("#credit-" + record.issue);
       assert.ok((await credit.innerText()).includes(aiLabel));
       assert.ok((await credit.innerText()).includes(record.name));
@@ -230,6 +230,13 @@ for (const language of ["he", "en"]) {
 
   test(language + " search and finding tables load from the snapshot", async t => {
     const page = await open(t, language, "");
+    await page.click(".invite-links .rv-btn");
+    await page.waitForSelector("#help");
+    assert.equal(await page.locator(".help-grid a").count(), 8);
+    const external = page.locator('.help-grid a[href="findings.html?type=external"]');
+    assert.ok((await external.innerText()).includes(results.external.total.toLocaleString("en-US")));
+    assert.ok((await external.innerText()).includes(results.counts.kernel_proved.external_faults.toLocaleString("en-US")));
+    await page.goto(base);
     await page.fill("#home-q", "חוק יסוד הכנסת");
     await page.press("#home-q", "Enter");
     await page.waitForSelector("tbody tr");
@@ -241,6 +248,15 @@ for (const language of ["he", "en"]) {
       await page.waitForSelector(".result-line");
       assert.equal(await page.inputValue("#type"), type);
       assert.equal(await page.locator("tbody tr").count(), Math.min(25, report.total));
+      if (report.total) {
+        const link = page.locator(".evidence-link").first();
+        const draft = new URL(await link.getAttribute("href"));
+        assert.equal(draft.pathname, "/matanpaul/lean-israel-law/issues/new");
+        assert.ok(draft.searchParams.get("title").startsWith("[finding-" + type + "]"));
+        assert.ok(draft.searchParams.get("body").includes(results.counts.latest_revision));
+        assert.ok(draft.searchParams.get("body").includes(String(report.rows[0][0])));
+        assert.match(await page.getAttribute("#raw-report", "href"), /[.]csv$/);
+      }
       if (type === "ambiguous") {
         await checkLayout(page);
         assert.equal(await page.textContent("#kind"), language === "en" ? "Human review" : "לבדיקה ידנית");

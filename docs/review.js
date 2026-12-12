@@ -207,7 +207,10 @@
     for (const c of published) {
       const line = make("p","");
       line.id = "credit-"+c.issue;
-      line.append(make("bdi",c.name), " · ",link("#"+c.task,tr(...tasks[c.task].ask)), " · ",
+      const reviewed = c.block === "findings"
+        ? link("findings.html?type="+encodeURIComponent(c.task),tr(...c.description))
+        : link("#"+c.task,tr(...tasks[c.task].ask));
+      line.append(make("bdi",c.name), " · ",reviewed, " · ",
         c.automated ? tr("בדיקת AI בלבד", "AI-only check") : c.ai ? tr("בסיוע AI","AI-assisted") : tr("בדיקה עצמאית","Independent review"),
         " · ", c.date, " · v"+c.version+" · ",link(repo+"/issues/"+c.issue,"#"+c.issue));
       el("roll").append(line);

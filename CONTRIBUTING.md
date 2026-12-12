@@ -185,3 +185,17 @@ AI-only source checks use `"automated": true`, `"ai": true` and
 `"resolved": false`. Credit the tool by name. This records evidence,
 without implying that a person has reviewed or approved it. Keep a separate
 record for the eventual human decision.
+
+## Review an existing finding
+
+Choose a [finding category](https://matanpaul.github.io/lean-israel-law/review.html#help).
+Use the source CSV under “How to review a finding” to locate a specific citation
+in a group. Compare it with the official version for that date. Choose “Submit
+evidence” in the row and complete the draft. State whether the citation is
+intentional, the source or parser needs correction, or the evidence is inconclusive.
+
+For an accepted finding contribution, use the same credit record with
+`block` set to `findings`, `task` set to the report type from the URL and
+`description` set to the review title in [Hebrew, English] order. Use the
+snapshot date as the version. Leave `resolved` false. Attribution alone
+does not change the counts generated from the corpus.

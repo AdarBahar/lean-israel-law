@@ -166,6 +166,7 @@ def write_site(out, counts, special, verified, laws):
     review_data = json.dumps(reviews, ensure_ascii=False).replace("<", "\\u003c")
     assets.update(review_data.encode("utf-8"))
     special.update({
+        "title_groups": f'{data["external"]["total"]:,}',
         "review_data": review_data,
         "rules_data": rules,
         "assets": assets.hexdigest()[:10],

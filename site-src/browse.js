@@ -253,6 +253,33 @@
     return value || "—";
   }
 
+  const reportFiles = {
+    internal: "internal-faults", external: "external-faults", ambiguous: "ambiguous-sections",
+    cross: "cross-faults", subdivision: "subdivision-faults", duplicates: "duplicates",
+    notinforce: "not-in-force-refs", coverage: "registry-in-force-without-text"
+  };
+
+  function evidenceLink(type, row) {
+    const report = data[type];
+    const issue = new URL("https://github.com/matanpaul/lean-israel-law/issues/new");
+    issue.searchParams.set("title", "[finding-" + type + "] " + String(row[0]).slice(0, 100));
+    const body = [
+      tr(...reports[type].title) + " · " + data.counts.latest_revision,
+      location.href,
+      $("#raw-report").href,
+      report.head.map((key, i) => key + ": " + row[i]).join("\n"),
+      tr("איזו הפניה בדקתי ומה מצאתי?", "Which citation did I check and what did I find?"),
+      tr("קישור למקור הרשמי, סעיף ותאריך תחולה", "Official source, section and effective date"),
+      tr("אם נעזרתי ב־AI, מה בדקתי בעצמי?", "If I used AI, what did I verify myself?"),
+      tr("קרדיט באתר (רשות): השאירו ריק כדי לוותר", "Optional site credit: leave blank to decline")
+    ];
+    issue.searchParams.set("body", body.join("\n\n"));
+    const action = link(issue.href, tr("שליחת אסמכתה", "Submit evidence"), "evidence-link");
+    action.target = "_blank";
+    action.rel = "noopener";
+    return action;
+  }
+
   function renderReports() {
     const group = $("#categories");
     const select = $("#type");
@@ -270,6 +297,7 @@
       group.append(item);
     }
     select.value = type;
+    $("#raw-report").href = "https://github.com/matanpaul/lean-israel-law/blob/main/results/" + reportFiles[type] + ".csv";
     const report = reports[type];
     $("#heading").textContent = tr(...report.title);
     $("#about").textContent = tr(...report.description);
@@ -389,6 +417,7 @@
         const value = col.value(row);
         const content = el("bdi");
         content.append(value);
+        if (!laws && col === columns[0]) content.append(evidenceLink($("#type").value, row));
         if (laws && col.cls === "instrument" && matchedAliases.has(row)) {
           const hint = el("small", tr("נמצא לפי ", "Matched on "));
           hint.append(el("bdi", matchedAliases.get(row)));

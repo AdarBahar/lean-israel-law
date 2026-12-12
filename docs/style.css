@@ -417,3 +417,6 @@ select:hover { border-color: var(--blue) }
   .invite { display:grid; gap:1rem }
   .invite-links { flex-direction:row; gap:1rem }
 }
+.help-instructions { margin-block:1rem; padding:.85rem 1rem; border:1px solid var(--edge); border-radius:10px; background:white }
+.help-instructions summary { color:var(--link); font-size:1rem }
+.tablebox a.evidence-link { display:block; margin-top:.5rem; font-size:.87rem; text-decoration:underline; text-underline-offset:3px }
