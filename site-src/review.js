@@ -32,9 +32,11 @@
       ask: ["האם תוספת הוותק חלה גם על התוספת לתלויים?", "Does seniority increase the dependants’ supplement?"],
       scope: ["בדקו את סעיפים 244(ב) ו־248 לחוק הביטוח הלאומי לשנת 2026. חשבו קצבה לזוג עם בן זוג תלוי, 25 שנות ביטוח, ללא ילדים, מתחת לגיל 80 וללא דחייה.",
         "Check National Insurance Law §§244(b) and 248 for 2026. Use a pensioner under 80 with a dependent spouse, 25 qualifying years, no children and no deferral."],
-      model: ["הטיוטה מחילה את הוותק על הקצבה הבסיסית בלבד בדוגמה זו. התוצאה לפני עיגול היא 3,680.419 ₪. החלה גם על התוספת לתלויים נותנת 4,142.418 ₪. הסכומים הם תוצאות המודל וההכרעה לגבי אופן התשלום עדיין פתוחה.",
-        "For this case the draft applies seniority to the base pension only. Before rounding, the model gives ₪3,680.419. Including the spouse supplement gives ₪4,142.418. The payment rule still needs specialist review."],
-      refs: [[age,"תוספת ותק","Seniority guidance"]]
+      model: ["הסימולטור מעגל תחילה את רכיבי הבסיס ומחיל ותק על תוספות לבני זוג ולילדים. לזוג מתקבלים 4,143 ₪ לעומת 3,681 ₪ אם הוותק חל רק על הקצבה האישית. סעיף 248 אינו מזכיר במפורש תוספות תלויים. הדוגמה הרשמית מתייחסת לזוג. נדרשת בדיקה נפרדת לילדים.",
+        "The simulator rounds base components first and applies seniority to spouse and child supplements. This couple gets ₪4,143 or ₪3,681 if only the personal amount earns seniority. Section 248 does not explicitly name dependants. The official example covers a spouse. Please check children separately."],
+      refs: [[age,"תוספת ותק","Seniority guidance"],
+        [btl+"Publications/booklet/hebrew_booklet/Documents/EzrahVatik.pdf#page=2","דוגמה לזוג, עמ׳ 2","Couple example, p. 2"],
+        ["https://www.kolzchut.org.il/he/תוספת_ותק_לקצבת_זיקנה","כל זכות","Kol Zchut"]]
     },
     deferral: {
       short: ["דחיית קצבה", "Deferral"],
@@ -58,8 +60,8 @@
       ask: ["לאיזה שכר ממוצע מתייחסת הצעת החוק?", "Which average wage does the bill refer to?"],
       scope: ["קראו את הצעת החוק 2246035 בנוסח שהונח ואת ההגדרות בסעיפים 1 ו־2 לחוק הביטוח הלאומי. בדקו אם אפשר לזהות את נתון השכר לשנת 2026.",
         "Read bill 2246035 as tabled and §§1–2 of the National Insurance Law. Can you identify which 2026 wage figure the proposal would use?"],
-      model: ["הטיוטה מציגה שתי חלופות, 13,566 ו־13,769 ₪. ההפרש בקצבה האישית לפי ההצעה הוא 40.60 ₪ בחודש.",
-        "The draft tests ₪13,566 and ₪13,769. The difference in the proposed individual pension is ₪40.60 a month."],
+      model: ["ברירת המחדל היא 13,769 ₪ והחלופה היא 13,566 ₪. ההפרש בקצבה האישית לפני עיגול הוא 40.60 ₪ בחודש.",
+        "The simulator defaults to ₪13,769 and offers ₪13,566. Before rounding, the proposed individual rates differ by ₪40.60 a month."],
       refs: [[bill,"הצעת החוק (Word)","Bill (Word)"],[wage,"טבלת השכר","Wage table"]]
     },
     rounding: {
@@ -67,9 +69,9 @@
       ask: ["באיזה שלב מעגלים את סכום הקצבה?", "When is the pension rounded?"],
       scope: ["חפשו הוראה רשמית לשנת 2026 לגבי עיגול רכיבי קצבת אזרח ותיק. נסו למצוא מקרה שבו שיטות העיגול נותנות סכומים שונים.",
         "Look for an official 2026 rounding instruction for old-age pensions. Find a case where rounding individual amounts changes the total."],
-      model: ["שתי שיטות העיגול מתאימות לשמונה הדוגמאות שפורסמו. המודל שומר את הערכים המדויקים עד לבירור.",
-        "Both rounding methods fit the eight published examples. The draft keeps exact amounts pending review."],
-      refs: [[btl+"benefits/old_age/Pages/default.aspx","ביטוח לאומי","National Insurance"]]
+      model: ["הסימולטור מעגל את רכיבי הבסיס לפני התוספות. לזוג עם ותק מרבי מתקבלים 4,143 ₪ לעומת 4,142 ₪ בעיגול בסוף בלבד.",
+        "The simulator rounds the base components first. A couple with maximum seniority gets ₪4,143 compared with ₪4,142 if rounded only at the end."],
+      refs: [[btl+"Laws1/02_0001_110690.pdf","תקנות העיגול","Rounding regulations"]]
     },
     currency: {
       short: ["עדכניות הנוסח", "Text currency"],

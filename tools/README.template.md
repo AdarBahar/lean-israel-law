@@ -28,8 +28,11 @@ from Calculators. Compare the January 2026 model with Live Knesset
 Links include household inputs in the URL fragment. Share hypothetical examples only.
 
 [Lean](IlLaw/PensionImpact.lean) proves a non-decrease for these bills under
-the default reading, two wage assumptions and two age-80 treatments.
-The [legal reading](blocks/old-age-pension.md) awaits human review.
+two wage choices and two age-80 treatments. The simulator rounds base
+components first and includes spouse and child supplements in seniority.
+**Section 248 is ambiguous about dependants.** The simulator also shows
+the alternative when it changes the amount. See [evidence and open questions](blocks/old-age-pension.md).
+The estimates assume deferral excludes dependants. Legal review is pending.
 The sandbox samples 2,232 scenarios without population weights or a general guarantee.
 
 ## Find a law by topic

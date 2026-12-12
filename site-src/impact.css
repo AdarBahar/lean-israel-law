@@ -49,3 +49,10 @@
   #facts:not(.editing) {display:none}
   #facts #done {background:var(--blue);color:white}
 }
+
+#readings {margin-top:1rem;padding-inline-start:1rem;border-inline-start:3px solid var(--blue)}
+#readings h2 {font-size:1rem}
+#readings p,#readings a,.alternative {font-size:.91rem;line-height:1.5}
+#readings a {display:inline;text-decoration:underline}
+#age-note {padding-top:.55rem;border-top:1px solid var(--line)}
+.alternative {display:block;margin-top:.25rem;color:var(--body)}
