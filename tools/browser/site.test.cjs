@@ -329,3 +329,35 @@ test("a consented review appears on its calculator and review page only", async 
   await page.click("#lang");
   assert.match(await page.innerText("#status"), /Reviewed for this version/);
 });
+
+for (const language of ["he", "en"]) {
+  test(language + " start a law review and Lean draft outside the calculation queue", async t => {
+    const page = await open(t, language, "review.html");
+    await page.setViewportSize({width:390,height:844});
+    await page.fill("#new-law input[name=q]","חוק הלאום");
+    await page.click("#pick-law");
+    const status = page.locator(".law-status").first();
+    assert.match(await status.innerText(), /No full human review recorded|טרם תועדה בדיקה אנושית מלאה/);
+    assert.match(await status.innerText(), /No Lean model recorded|טרם תועד מודל/);
+    await page.locator(".start-law").first().click();
+    await page.waitForSelector("#law-issue");
+    assert.match(await page.inputValue("#law-title"), /מדינת הלאום/);
+    const draft = async () => new URL(await page.getAttribute("#law-issue","href")).searchParams;
+    assert.ok((await draft()).get("title").includes(language === "he" ? "החוק כולו" : "Whole law"));
+    assert.match((await draft()).get("body"),/Lean/);
+    assert.equal(await page.locator("#law-links a").count(),3);
+    await page.fill("#law-section","§ 4");
+    assert.match((await draft()).get("title"),/§ 4/);
+    const prompt = decodeURIComponent(await page.getAttribute("#law-guide","href"));
+    assert.match(prompt,/§ 4/);
+    assert.match(prompt,/Lean 4/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.fill("#law-title","חוק לדוגמה");
+    assert.equal(await page.locator("#law-links a").count(),2);
+    await page.fill("#law-title","");
+    assert.ok(await page.isHidden("#law-issue"));
+    await page.goto(base+"laws.html?q="+encodeURIComponent("חוק הביטוח הלאומי"));
+    await page.waitForSelector('.law-status a[href="rules.html#children"]');
+    assert.match(await page.innerText(".law-status:has(a)"), /Partial Lean model|מידול חלקי/);
+  });
+}

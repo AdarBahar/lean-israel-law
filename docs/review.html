@@ -8,9 +8,9 @@
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=474659e156">
-<link rel="stylesheet" href="review.css?v=474659e156">
-  <script src="app.js?v=474659e156" defer></script>
+  <link rel="stylesheet" href="style.css?v=20b10834cc">
+<link rel="stylesheet" href="review.css?v=20b10834cc">
+  <script src="app.js?v=20b10834cc" defer></script>
 </head>
 <body class="review">
 <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -56,6 +56,37 @@
   </div>
 </section>
 <div class="wrap review-wrap">
+  <section class="panel rv-work" id="new-law">
+    <h2 data-en="Validate and formalize a law">בדיקת חוק ומידול ב־Lean</h2>
+    <p data-en="Start with any law, even if our checks flagged nothing. You can review the whole text or focus on one section.">אפשר לבחור כל חוק, גם אם הבדיקות לא העלו ממצאים. תוכלו לבדוק את החוק כולו או להתמקד בסעיף אחד.</p>
+    <form action="laws.html" class="rv-actions">
+      <label class="search">
+        <span class="sr" data-en="Search by Hebrew title">חיפוש לפי שם החוק</span>
+        <input type="search" name="q" dir="auto" placeholder="למשל חוק הלאום" data-placeholder="Try חוק הלאום">
+      </label>
+      <button type="submit" class="rv-btn" id="pick-law" data-en="Check law status">בדיקת מצב החוק</button>
+    </form>
+    <p data-en="Each result shows human review and Lean coverage separately. Select Validate &amp; formalize to start.">לכל תוצאה מוצגים בנפרד מצב הבדיקה האנושית והיקף המידול ב־Lean. להתחלה לחצו על ״בדיקה ומידול״.</p>
+    <details id="law-work">
+      <summary data-en="Enter a law manually or start with a missing law">הזנת שם ידנית או בדיקת חוק שחסר במאגר</summary>
+      <label for="law-title" data-en="Law title">שם החוק</label>
+      <input id="law-title" dir="auto" maxlength="240">
+      <div class="rv-actions" id="law-links"></div>
+      <label for="law-section" data-en="Section or range (leave blank for the whole law)">סעיף או טווח סעיפים (השאירו ריק לבדיקת החוק כולו)</label>
+      <input id="law-section" dir="auto" maxlength="100">
+      <ol>
+        <li data-en="Check existing work on GitHub. Open a draft below to claim the scope or join an existing issue.">בדקו ב־GitHub מי כבר עובד על החוק. פתחו טיוטה למטה כדי לציין אילו סעיפים תבדקו או הצטרפו לבדיקה קיימת.</li>
+        <li data-en="Compare each section with the official text in force on your chosen date. Record the link and quote the relevant wording. Mark anything you could not verify.">השוו כל סעיף לנוסח הרשמי שהיה בתוקף במועד שבחרתם. צרפו קישור וציטוט וסמנו מה נשאר לבדיקה.</li>
+        <li data-en="Describe one rule in plain language. For AI help, give the downloaded instructions and source text to your assistant. Compare its Lean draft with the text yourself. You can submit evidence even if you need help with the code.">נסחו כלל אחד במילים שלכם. לעזרה מבינה מלאכותית, העבירו לה את קובץ ההנחיות ואת נוסח המקור. השוו בעצמכם את טיוטת הקוד ב־Lean למקור. אפשר לשלוח אסמכתאות גם אם דרושה עזרה בכתיבת הקוד.</li>
+        <li data-en="Add your results to the issue and link any code in a pull request. A maintainer reviews the evidence before accepting it. GitHub drafts become public when you submit them.">הוסיפו את התוצאות לדיון וקשרו לבקשת השינוי עם הקוד. צוות הפרויקט יבדוק את האסמכתאות לפני אישורן. הטיוטה תתפרסם ב־GitHub רק כשתשלחו אותה.</li>
+      </ol>
+      <div class="rv-actions" id="law-actions" hidden>
+        <a class="rv-btn" id="law-issue" target="_blank" rel="noopener" data-en="Open GitHub draft">פתיחת טיוטה ב־GitHub</a>
+        <a class="link" download="law-review.md" id="law-guide" data-en="Download AI instructions">הורדת הנחיות לבינה מלאכותית</a>
+        <a class="link" href="https://github.com/matanpaul/lean-israel-law/blob/main/blocks/TEMPLATE.md" data-en="Lean modeling guide">מדריך למידול ב־Lean</a>
+      </div>
+    </details>
+  </section>
   <section id="help">
     <div class="rv-head">
       <h2 data-en="Where we need help">איפה אנחנו צריכים עזרה?</h2>
@@ -194,7 +225,7 @@
   </section>
 </div>
 <script type="application/json" id="review-data">{"version": "2026-12-12.1", "accepted": [{"issue": 2, "task": "children", "block": "children", "version": "2026-12-12.1", "date": "2026-12-12", "name": "OpenAI Codex", "ai": true, "automated": true, "resolved": false}, {"issue": 3, "task": "pension", "block": "pension", "version": "2026-12-12.1", "date": "2026-12-12", "name": "OpenAI Codex", "ai": true, "automated": true, "resolved": false}]}</script>
-<script src="review.js?v=474659e156" defer></script>
+<script src="review.js?v=20b10834cc" defer></script>
 
 </main>
 <footer>

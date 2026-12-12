@@ -1,4 +1,12 @@
+#new-law .search { flex:1 1 17rem; min-width:0; padding-inline:1rem }
 .review-wrap { padding-block:2rem 4rem; overflow-wrap:anywhere }
+#new-law { margin-bottom:2rem }
+#law-work { margin-top:1.25rem }
+#law-work summary { color:var(--link); cursor:pointer }
+#law-work label { display:block; margin:1rem 0 .35rem; font-weight:550 }
+#law-work input { box-sizing:border-box; width:100%; border:1px solid #7d8ca4; border-radius:8px; padding:.7rem; background:white }
+#law-work li { margin-block:.7rem }
+#law-actions[hidden] { display:none }
 .rv-head { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; justify-content:space-between; margin-block:.7rem }
 #queue { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; margin:1.45rem 0 }
 #queue a { display:flex; flex-direction:column; gap:.4rem; border:1px solid var(--edge); border-radius:14px; padding:1.25rem; background:white }

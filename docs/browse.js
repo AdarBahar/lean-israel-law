@@ -164,10 +164,36 @@
     return "https://main.knesset.gov.il/Activity/Legislation/Laws/Pages/LawPrimary.aspx?t=lawlaws&st=lawlaws&lawitemid=" + encodeURIComponent(id);
   }
 
+  // Only record accepted human reviews and published rule models here.
+  // Citation proofs, AI reports and open issues do not establish either status.
+  const coverage = new Map([
+    [2000198, {models: [["children","קצבת ילדים","Child allowance"], ["pension","אזרח ותיק","Old-age pension"]]}],
+    [2000193, {models: [["support","הבטחת הכנסה לזוג","Couple income support"]]}],
+    [2000944, {models: [["tax","נקודות זיכוי","Tax credits"]]}]
+  ]);
+  function lawStatus(row) {
+    const record = row[0].includes("/") ? null : coverage.get(row[2]);
+    const status = el("small", null, "law-status");
+    status.append(record?.review
+      ? link(record.review, tr("בדיקה אנושית מלאה","Full human review"), "link")
+      : tr("טרם תועדה בדיקה אנושית מלאה","No full human review recorded"), el("br"));
+    if (!record?.models) {
+      status.append(tr("טרם תועד מודל ב־Lean","No Lean model recorded"));
+    } else {
+      status.append(tr("מידול חלקי ב־Lean","Partial Lean model"));
+      for (const [id, he, en] of record.models)
+        status.append(" · ", link("rules.html#"+id,tr(he,en),"link"));
+    }
+    return status;
+  }
+
   function sources(row) {
     const links = el("span", null, "sources");
     links.append(link(wiki(row[0]), tr("ויקיטקסט", "Wikisource")));
     if (row[2]) links.append(link(knesset(row[2]), tr("כנסת", "Knesset")));
+    const query = new URLSearchParams({law: row[0]});
+    if (row[2]) query.set("registry", row[2]);
+    links.append(link("review.html?" + query + "#new-law", tr("בדיקה ומידול", "Validate & formalize"), "start-law"));
     return links;
   }
 
@@ -423,6 +449,7 @@
           hint.append(el("bdi", matchedAliases.get(row)));
           content.append(hint);
         }
+        if (laws && col.cls === "instrument") content.append(lawStatus(row));
         cell.append(el("span", col.title, "cell-label"), content);
       }
     }
