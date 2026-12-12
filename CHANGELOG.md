@@ -2,6 +2,9 @@
 
 ## 2026-12-12
 
+- [Live Knesset API v1](PENSION_API.md) adds read-only JSON reports and a local pension calculator for integrations.
+- ממשק לקריאה בלבד מאפשר להציג את השפעת הצעות החוק באתרי צד שלישי ולחשב קצבה בדפדפן.
+
 - [Pension simulator](https://matanpaul.github.io/lean-israel-law/impact.html) compares three proposals and tests custom terms against sample households.
 - סימולטור קצבת אזרח ותיק מאפשר להשוות שלוש הצעות חוק ולבדוק תיקון עצמאי על משקי בית לדוגמה.
 

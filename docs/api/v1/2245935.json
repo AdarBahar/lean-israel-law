@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "billId": 2245935,
+  "pr": 359,
+  "lawId": 2000198,
+  "section": "244",
+  "source": "https://github.com/sefer-hachukim/laws/pull/359",
+  "sourceHead": "5e4c18bb2c43b186dcd044fcfee83b34e4402c89",
+  "modelDate": "2026-01-01",
+  "review": "pending",
+  "scope": "Full pension assumed. No eligibility or income test. Default reading only.",
+  "basicILS": 10382,
+  "wageOptionsILS": [
+    13566,
+    13769
+  ],
+  "rateUnit": "per-thousand",
+  "capUnit": "percent",
+  "today": {
+    "pr": 0,
+    "bill": null,
+    "basis": "basic",
+    "own": 177,
+    "spouse": 89,
+    "child": 56,
+    "cap": 50
+  },
+  "proposed": {
+    "pr": 359,
+    "bill": 2245935,
+    "basis": "wage",
+    "own": 250,
+    "spouse": 89,
+    "child": 56,
+    "cap": 50
+  },
+  "guarantee": {
+    "theorem": "IlLaw.OldAge.Impact.bills2026",
+    "kind": "no-decrease",
+    "scope": "Exact monthly amount, default reading, either listed wage and either keep value."
+  },
+  "examples": [
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": false,
+        "partner": false,
+        "kids": 0,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 1838,
+      "proposedILS": 3392,
+      "deltaILS": 1554,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 18376140000,
+        "proposed": 33915000000,
+        "delta": 15538860000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": false,
+        "partner": false,
+        "kids": 1,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 2419,
+      "proposedILS": 4151,
+      "deltaILS": 1732,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 24190060000,
+        "proposed": 41511960000,
+        "delta": 17321900000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": false,
+        "partner": false,
+        "kids": 2,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 3000,
+      "proposedILS": 4911,
+      "deltaILS": 1911,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 30003980000,
+        "proposed": 49108920000,
+        "delta": 19104940000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": false,
+        "partner": true,
+        "kids": 0,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 2762,
+      "proposedILS": 4599,
+      "deltaILS": 1837,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 27616120000,
+        "proposed": 45988740000,
+        "delta": 18372620000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": false,
+        "partner": true,
+        "kids": 1,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 3343,
+      "proposedILS": 5359,
+      "deltaILS": 2016,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 33430040000,
+        "proposed": 53585700000,
+        "delta": 20155660000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": false,
+        "partner": true,
+        "kids": 2,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 3924,
+      "proposedILS": 6118,
+      "deltaILS": 2194,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 39243960000,
+        "proposed": 61182660000,
+        "delta": 21938700000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": true,
+        "partner": false,
+        "kids": 0,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 1941,
+      "proposedILS": 3392,
+      "deltaILS": 1451,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 19414340000,
+        "proposed": 33915000000,
+        "delta": 14500660000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": true,
+        "partner": false,
+        "kids": 1,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 2523,
+      "proposedILS": 4151,
+      "deltaILS": 1628,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 25228260000,
+        "proposed": 41511960000,
+        "delta": 16283700000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": true,
+        "partner": false,
+        "kids": 2,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 3104,
+      "proposedILS": 4911,
+      "deltaILS": 1807,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 31042180000,
+        "proposed": 49108920000,
+        "delta": 18066740000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": true,
+        "partner": true,
+        "kids": 0,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 2865,
+      "proposedILS": 4599,
+      "deltaILS": 1734,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 28654320000,
+        "proposed": 45988740000,
+        "delta": 17334420000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": true,
+        "partner": true,
+        "kids": 1,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 3447,
+      "proposedILS": 5359,
+      "deltaILS": 1912,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 34468240000,
+        "proposed": 53585700000,
+        "delta": 19117460000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2245935,
+      "pr": 359,
+      "review": "pending",
+      "wage": 13566,
+      "keep": false,
+      "household": {
+        "older": true,
+        "partner": true,
+        "kids": 2,
+        "years": 0,
+        "delay": 0
+      },
+      "todayILS": 4028,
+      "proposedILS": 6118,
+      "deltaILS": 2090,
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 40282160000,
+        "proposed": 61182660000,
+        "delta": 20900500000
+      }
+    }
+  ]
+}

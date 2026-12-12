@@ -18,6 +18,12 @@ and English. Most source texts are in Hebrew.
 Review findings against the official text. The calculators assume eligibility.
 Neither the site nor this repository provides legal advice.
 
+## Live Knesset API
+
+The [v1 pension API](PENSION_API.md) provides static comparison reports by
+Knesset bill ID and a browser module for local calculations. See the
+[JSON catalog](docs/api/v1/pensions.json) for supported amendments.
+
 ## Compare old-age pensions
 
 [Open the pension simulator](https://matanpaul.github.io/lean-israel-law/impact.html)

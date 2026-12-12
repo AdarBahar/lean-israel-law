@@ -461,3 +461,25 @@ for (const lang of ["he","en"]) {
     assert.ok(await p.isDisabled("#share"));
   });
 }
+
+test("Live Knesset API matches the rendered comparison and catalog", async t=>{
+  const page=await open(t,"en","impact.html");
+  await page.waitForSelector(".amount-row");
+  const estimates=await page.evaluate(async()=>{
+    const {compare}=await import("./api/v1/pension.js");
+    const root=new URL("./api/v1/",location.href);
+    const {bills}=await (await fetch(new URL("pensions.json",root))).json();
+    const results=[];
+    for (const bill of bills) {
+      const doc=await (await fetch(new URL(bill.href,root))).json();
+      const data=compare(bill.billId,{older:false,partner:true,kids:2,years:0,delay:0});
+      if (doc.pr!==data.pr || doc.billId!==bill.billId || !doc.examples.some(row=>
+        row.proposedILS===data.proposedILS && row.todayILS===data.todayILS))
+        throw new Error("API report and module disagree");
+      results.push(data.proposedILS);
+    }
+    return results;
+  });
+  assert.deepEqual(await page.locator(".amount-row .line:first-child bdi").allTextContents(),
+    [3924,...estimates].map(money));
+});
