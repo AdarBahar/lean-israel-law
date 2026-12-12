@@ -171,6 +171,12 @@ checks the site and calculators. The
 [reference workflow](https://github.com/matanpaul/lean-israel-law/actions/workflows/proofs.yml)
 reruns the full proof suite when its inputs change.
 
+## Use the MCP server
+
+The [read-only MCP server](mcp/README.md) lets MCP clients search Hebrew
+legislation, browse section structure, review citation findings and read
+snapshot totals. The guide covers local use and optional Cloudflare hosting.
+
 ## Help review the models
 
 The separate [old-age pension model](IlLaw/OldAge.lean) compares the

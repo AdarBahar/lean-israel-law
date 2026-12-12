@@ -4,7 +4,9 @@
 
 The project's own code and documentation are covered by the
 [MIT licence](LICENSE). This includes the hand-written Lean modules,
-Python tools, scripts and website code.
+Python tools, scripts, website code and MCP server source. The MCP bundle
+includes dependencies covered by its
+[third-party notices](mcp/THIRD_PARTY_NOTICES.txt).
 
 ## Legislative data
 
@@ -15,6 +17,8 @@ We share the resulting corpus in [the title index](IlLaw/Index.lean),
 [generated Lean files](Gen/), [reports](results/) and
 [site data](docs/data/) under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The MCP server repackages and indexes portions of the same corpus under
+the same licence.
 
 Registry names, identifiers and status come from the
 [Knesset national legislation database](https://main.knesset.gov.il/apps/legislation/main/laws).

@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+
+const endpoint = new URL(process.argv[2] ?? "http://127.0.0.1:8794/mcp");
+const headers = { Accept: "application/json, text/event-stream", "Content-Type": "application/json" };
+const snapshot = JSON.parse(await readFile(new URL("../assets/snapshot.json", import.meta.url), "utf8"));
+const methods = ["get_findings", "get_law", "project_stats", "search_laws"];
+
+function post(body, extraHeaders = {}) {
+  return fetch(endpoint, { method: "POST", headers: { ...headers, ...extraHeaders }, body });
+}
+
+const initialize = JSON.stringify({
+  jsonrpc: "2.0", id: 0, method: "initialize",
+  params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "raw-smoke", version: "1.0.0" } },
+});
+const initialized = await post(initialize);
+assert.equal(initialized.status, 200);
+assert.match(initialized.headers.get("content-type"), /^application\/json\b/);
+assert.equal(initialized.headers.get("mcp-session-id"), null);
+assert.equal((await initialized.json()).result.protocolVersion, "2025-11-25");
+for (const Origin of ["https://example.org", "null", endpoint.origin]) {
+  const rejected = await post(initialize, { Origin });
+  assert.equal(rejected.status, 403);
+  assert.equal(rejected.headers.has("access-control-allow-origin"), false);
+}
+// Fetch sets its own Host header. Use Node's HTTP client for this check.
+const hostStatus = await new Promise((resolve, reject) => {
+  const send = endpoint.protocol === "https:" ? httpsRequest : httpRequest;
+  const request = send(endpoint, {
+    method: "POST", headers: { ...headers, Host: "unexpected.example" },
+  }, response => {
+    response.resume();
+    resolve(response.statusCode);
+  });
+  request.on("error", reject);
+  request.end(initialize);
+});
+assert.equal(hostStatus, 403);
+assert.equal((await fetch(endpoint, { method: "OPTIONS", headers: { Origin: endpoint.origin } })).status, 403);
+const ping = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" });
+for (const body of [ping, initialize]) {
+  assert.equal((await post(body, { "MCP-Protocol-Version": "1900-01-01" })).status, 400);
+}
+const syntaxError = await post("{");
+assert.equal(syntaxError.status, 400);
+assert.equal((await syntaxError.json()).error.code, -32700);
+for (const body of ["[]", "[" + ping + "]", "null", "{}"]) {
+  const response = await post(body);
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error.code, -32600);
+}
+assert.equal((await post(ping, { Accept: "text/plain" })).status, 406);
+assert.equal((await post(ping, { "Content-Type": "text/plain" })).status, 415);
+assert.equal((await post(" ".repeat(17 * 1024))).status, 413);
+const unsupported = await fetch(endpoint, { headers: { Accept: "text/event-stream" } });
+assert.equal(unsupported.status, 405);
+assert.equal(unsupported.headers.get("allow"), "POST");
+assert.equal((await fetch(new URL("/snapshot.json", endpoint))).status, 404);
+const notification = await post(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }));
+assert.equal(notification.status, 202);
+assert.equal(await notification.text(), "");
+const unknownMethod = await post(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "unknown" }));
+assert.equal(unknownMethod.status, 200);
+assert.equal((await unknownMethod.json()).error.code, -32601);
+console.log("PASS JSON initialize, empty notification response, error codes, Origin/Host, private assets");
+
+const client = new Client({ name: "lean-israel-law-smoke", version: "1.0.0" });
+try {
+  await client.connect(new StreamableHTTPClientTransport(endpoint));
+  await client.ping();
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map(tool => tool.name).sort(), methods);
+  for (const tool of tools) assert.equal(tool.annotations?.readOnlyHint, true);
+  console.log("PASS SDK initialize, ping and tools/list");
+
+  for (const [name, args] of [
+    ["search_laws", { query: "חוק", limit: 26 }],
+    ["get_law", { id: "../snapshot", offset: -1 }],
+    ["get_findings", { kind: "unknown" }],
+    ["project_stats", { unexpected: true }],
+  ]) {
+    const result = await client.callTool({ name, arguments: args });
+    assert.equal(result.isError, true);
+    assert.match(result.content[0].text, /Input validation error/);
+  }
+  console.log("PASS strict argument validation for all four tools");
+
+  async function call(name, args = {}, isError = false) {
+    const result = await client.callTool({ name, arguments: args });
+    assert.equal(Boolean(result.isError), isError, JSON.stringify(result.content));
+    const value = result.structuredContent;
+    assert.ok(value, name);
+    assert.deepEqual(JSON.parse(result.content[0].text), value);
+    assert.equal(value.attribution.author, "Matan-Paul Shetrit");
+    assert.equal(value.attribution.data_license, "CC BY-SA 4.0");
+    assert.equal(value.snapshot.commit, snapshot.commit);
+    return value;
+  }
+
+  const query = "חוק הביטוח הלאומי";
+  const search = await call("search_laws", { query, limit: 1 });
+  const [insurance] = search.laws;
+  assert.equal(insurance.title, query);
+  assert.equal(insurance.matched_on, "title");
+  assert.match(insurance.wikisource_url, /^https:\/\/he\.wikisource\.org\/wiki\//);
+  assert.equal(search.next_offset, 1);
+  const next = await call("search_laws", { query, offset: 1, limit: 1 });
+  assert.notEqual(next.laws[0].id, insurance.id);
+  const vocalized = await call("search_laws", { query: "חוֹק הַבִּיטּוּחַ הַלְּאוּמִּי", limit: 1 });
+  assert.equal(vocalized.laws[0].id, insurance.id);
+  const fragment = await call("search_laws", {
+    query: "גמלאות זקנה ושאירים מיוחדות לתושבי ישראל",
+  });
+  assert.ok(fragment.laws.some(law => law.id === insurance.id && law.matched_on === "citation_excerpt"));
+  await call("search_laws", { query: "״״" }, true);
+  const pastSearchEnd = await call("search_laws", { query, offset: Number.MAX_SAFE_INTEGER });
+  assert.equal(pastSearchEnd.total, search.total);
+  assert.equal(pastSearchEnd.next_offset, null);
+  assert.deepEqual(pastSearchEnd.laws, []);
+  console.log("PASS search_laws title, niqqud, excerpt and pagination");
+
+  const law = await call("get_law", { id: insurance.id, limit: 1 });
+  assert.equal(law.sections[0].label, "1");
+  assert.equal(law.next_offset, 1);
+  const second = await call("get_law", { id: law.id, offset: 1, limit: 1 });
+  assert.notDeepEqual(second.sections, law.sections);
+  assert.match(law.lean_proofs.internal.url, /\/Gen\/shard-\d+\.lean#L\d+$/);
+  assert.equal(law.registry_status, null);
+  assert.equal(law.in_force, null);
+  const [repealed] = (await call("search_laws", { query: "חוק שירות נתוני אשראי", limit: 1 })).laws;
+  const status = await call("get_law", { id: repealed.id, limit: 1 });
+  assert.equal(status.registry_status, "בטל");
+  assert.equal(status.in_force, false);
+  await call("get_law", { id: "999999999999" }, true);
+  console.log("PASS get_law sections, proof, recorded and unavailable status, and unknown ID");
+
+  const findings = await call("get_findings", { law_id: law.id, kind: "external-faults", limit: 1 });
+  assert.equal(findings.total, law.lean_checks.external_faults);
+  assert.equal(findings.findings[0].fields.instrument, query);
+  assert.deepEqual(findings.findings[0].lean_proof, law.lean_proofs.external);
+  assert.match(findings.findings[0].source.url, /\/external-faults\.csv#L\d+$/);
+  const count = snapshot.finding_counts["external-faults"];
+  const chunkEdge = await call("get_findings", { offset: 99, limit: 2, kind: "external-faults" });
+  assert.equal(chunkEdge.findings.length, 2);
+  assert.equal(chunkEdge.findings[1].source.line, chunkEdge.findings[0].source.line + 1);
+  const kindEdge = await call("get_findings", { offset: count - 1, limit: 2 });
+  assert.deepEqual(kindEdge.findings.map(finding => finding.kind), ["external-faults", "internal-faults"]);
+  const coverage = await call("get_findings", { kind: "registry-in-force-without-text", limit: 1 });
+  assert.equal(coverage.findings[0].law_id, null);
+  assert.equal(coverage.findings[0].lean_proof, null);
+  console.log("PASS get_findings law and kind filters, proof links, and CSV and kind pagination");
+
+  const stats = await call("project_stats");
+  assert.deepEqual(stats.counts, snapshot.counts);
+  assert.equal(stats.lean_checks_total, stats.counts.kernel_proved.internal_refs_checked
+    + stats.counts.kernel_proved.external_refs_checked);
+  assert.deepEqual(stats.report_row_counts, snapshot.finding_counts);
+  console.log("PASS project_stats counts, revision and attribution");
+
+  if (process.argv.includes("--examples")) {
+    const examples = {
+      search_laws: { total: search.total, next_offset: search.next_offset, laws: search.laws },
+      get_law: { id: law.id, knesset_id: law.knesset_id, total: law.total, in_force: law.in_force,
+        next_offset: law.next_offset, sections: law.sections },
+      get_findings: { total: findings.total, next_offset: findings.next_offset, findings: findings.findings },
+      project_stats: { instruments: stats.counts.instruments, sections: stats.counts.sections,
+        lean_checks_total: stats.lean_checks_total, snapshot: stats.snapshot, attribution: stats.attribution },
+    };
+    console.log(JSON.stringify(examples, null, 2));
+  }
+} finally {
+  await client.close();
+}

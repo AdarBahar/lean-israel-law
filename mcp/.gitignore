@@ -1,0 +1,7 @@
+/assets/
+/.snapshot-*/
+/.cache/
+/.wrangler/
+/node_modules/
+/.dev.vars*
+/.env*
