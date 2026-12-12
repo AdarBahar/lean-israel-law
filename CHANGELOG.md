@@ -2,6 +2,9 @@
 
 ## 2026-12-12
 
+- [Pension simulator](https://matanpaul.github.io/lean-israel-law/impact.html) compares three proposals and tests custom terms against sample households.
+- סימולטור קצבת אזרח ותיק מאפשר להשוות שלוש הצעות חוק ולבדוק תיקון עצמאי על משקי בית לדוגמה.
+
 ### מה השתנה
 
 - אפשר לחפש מילים מתוך סעיפים. חיפוש [צוואה](https://matanpaul.github.io/lean-israel-law/laws.html?q=צוואה) מוביל לחוק הירושה.

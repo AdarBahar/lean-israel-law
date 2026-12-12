@@ -1,0 +1,50 @@
+<div class="wrap lab">
+  <a class="link" href="rules.html#pension" data-en="Calculators / Pension seniority">מחשבונים / תוספת ותק</a>
+  <h1 data-en="How would my pension change?">איך תשתנה קצבת האזרח הוותיק שלי?</h1>
+  <p data-en="January 2026 model · Assumes eligibility for the full pension. Draft awaiting human review.">מודל ינואר 2026 · החישוב מניח זכאות לקצבה מלאה. הטיוטה ממתינה לבדיקה אנושית.</p>
+  <div id="modes">
+    <button type="button" data-mode="today" data-en="Today">היום</button>
+    <button type="button" data-mode="bills" data-en="Proposed bills">הצעות חוק</button>
+    <button type="button" data-mode="sandbox" data-en="Sandbox">ניסוי עצמאי</button>
+  </div>
+  <noscript>JavaScript required · נדרש JavaScript</noscript>
+  <div class="lab-grid">
+    <form id="facts" autocomplete="off">
+      <h2 data-en="Your household">משק הבית שלכם</h2>
+      <label><input type="checkbox" name="older"><span data-en="Age 80 or older">גיל 80 ומעלה</span></label>
+      <label><input type="checkbox" name="partner" checked><span data-en="Eligible dependent spouse">בן או בת זוג הזכאים לתוספת</span></label>
+      <label><span data-en="Eligible children">ילדים זכאים</span><select name="kids"><option>0</option><option>1</option><option value="2" selected>2+</option></select></label>
+      <label><span data-en="Insurance years">שנות ביטוח מוכרות</span><input name="years" type="number" min="0" max="60" value="0" required></label>
+      <label><span data-en="Deferral years">שנות דחייה מוכרות</span><input name="delay" type="number" min="0" max="10" value="0" required></label>
+      <div id="assume">
+        <h2 data-en="Model assumptions">הנחות החישוב</h2>
+        <label><span data-en="Average wage (₪)">שכר ממוצע (₪)</span><select name="wage"><option value="13566">13,566</option><option value="13769">13,769</option></select></label>
+        <label><input name="keep" type="checkbox"><span data-en="Keep today's age-80 supplement">שמירת התוספת הקיימת מגיל 80</span></label>
+      </div>
+      <div id="custom" hidden>
+        <h2 data-en="Your amendment">התיקון שלכם</h2>
+        <label><span data-en="Start from">התחלה מתוך</span><select id="preset"><option value="0" data-en="Today">היום</option><option>359</option><option>402</option><option>601</option></select></label>
+        <label><span data-en="Index to">הצמדה</span><select name="basis"><option value="basic" data-en="Basic amount">סכום בסיסי</option><option value="wage" data-en="Average wage">שכר ממוצע</option></select></label>
+        <label><span data-en="Personal rate (%)">שיעור אישי (%)</span><input type="number" name="own" min="0" max="100" step="0.1" value="17.7" required></label>
+        <label><span data-en="Spouse (%)">בן או בת זוג (%)</span><input type="number" name="spouse" min="0" max="100" step="0.1" value="8.9" required></label>
+        <label><span data-en="Each child (%)">לכל ילד (%)</span><input type="number" name="child" min="0" max="100" step="0.1" value="5.6" required></label>
+        <label><span data-en="Seniority cap (%)">תקרת ותק (%)</span><input type="number" name="cap" min="0" max="100" value="50" required></label>
+      </div>
+      <button type="reset" data-en="Reset inputs">איפוס הנתונים</button>
+    </form>
+    <div>
+      <div id="answer" aria-live="polite"></div>
+      <div id="distribution"></div>
+      <button id="share" data-en="Copy scenario link">העתקת קישור לתרחיש</button>
+      <small data-en="The link includes your inputs. Calculations stay in your browser.">הקישור כולל את הנתונים שהזנתם. החישוב מתבצע בדפדפן בלבד.</small>
+      <details>
+        <summary data-en="Formula, sources and limits">נוסחה, מקורות ומגבלות</summary>
+        <p data-en="Section 244 uses a modeled basic amount of ₪10,382. The three drafts use the average wage. Both 2026 wage figures are options pending review. Rates appear in order for the pensioner, spouse and each of up to two children.">בסעיף 244 הנחנו סכום בסיסי של 10,382 ₪. ההצעות משתמשות בשכר הממוצע. שתי אפשרויות השכר לשנת 2026 ממתינות לבדיקה. האחוזים מוצגים בסדר הבא, מקבל הקצבה, בן או בת הזוג וכל אחד משני הילדים הראשונים.</p>
+        <p data-en="At 80 the model adds the positive gap to 18.7% of the selected base, or preserves 1% of the basic amount if selected. Seniority adds 2% per year up to the cap, then deferral adds 5% per year. Both apply to the personal amount including the age supplement. Dependent amounts are added last.">מגיל 80 המודל משלים את השיעור האישי עד 18.7% מבסיס החישוב שנבחר, או משמר 1% מהסכום הבסיסי לפי בחירתכם. לגמלה האישית כולל תוספת הגיל מתווספים 2% לשנת ותק עד התקרה ואחר כך 5% לשנת דחייה. תוספות התלויים מצטרפות בסוף.</p>
+        <p data-en="Totals round to the nearest shekel for display. Scenarios compare exact amounts. Income tests, partial pensions and other entitlements are outside this model. These are estimates for research.">הסכומים בתצוגה מעוגלים לשקל הקרוב. השוואת התרחישים נעשית לפני עיגול. המודל אינו כולל מבחני הכנסה, קצבה חלקית וזכאויות אחרות. ההערכות מיועדות למחקר.</p>
+        <a class="link" href="https://github.com/matanpaul/lean-israel-law/blob/main/blocks/old-age-pension.md" data-en="Read the assumptions and open questions">הנחות ושאלות פתוחות</a>
+      </details>
+    </div>
+  </div>
+</div>
+<script type="module" src="impact.js?v={{impact_version}}"></script>

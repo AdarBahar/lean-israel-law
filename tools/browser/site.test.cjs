@@ -407,3 +407,53 @@ test("missing text shards leave title and alias search available", async t => {
   await page.fill("#q","חוק הלאום");
   assert.match(await page.innerText("td.instrument"),/מדינת הלאום/);
 });
+
+for (const lang of ["he","en"]) {
+  test(lang + " pension comparisons, sandbox and share round trip", async t => {
+    const p = await open(t,lang,"rules.html");
+    await p.click('a[href="impact.html"]');
+    await p.waitForSelector(".amount-row");
+    const capture = async name => {
+      await p.evaluate(() => document.fonts.ready);
+      assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+      if (process.env.PENSION_PREVIEWS) await p.screenshot({
+        path: process.env.PENSION_PREVIEWS + "/" + lang + "-" + name + ".png", fullPage:true});
+    };
+    await p.setViewportSize({width:1360,height:920});
+    await capture("bills");
+    const totals = () => p.locator(".amount-row .line:first-child bdi").allTextContents();
+    assert.deepEqual(await totals(), [3924,6118,8411,5969].map(money));
+    await p.setViewportSize({width:390,height:844});
+    await capture("mobile");
+    await p.setViewportSize({width:1360,height:920});
+    await p.click('[data-mode="today"]');
+    await capture("today");
+    assert.deepEqual(await totals(), [money(3924)]);
+    await p.click('[data-mode="sandbox"]');
+    await p.fill('[name=own]',"16");
+    await p.fill('[name=child]',"8");
+    await capture("sandbox");
+    assert.match(await p.innerText("#loss-count"),/^[1-9]/);
+    await p.evaluate(()=>Object.defineProperty(navigator,"clipboard",{
+      value:{writeText:url=>{window.shared=url;}}}));
+    await p.click("#share");
+    const link = await p.evaluate(()=>window.shared);
+    assert.match(link, /#mode=sandbox/);
+    const amounts=await totals();
+    await p.goto(base+"rules.html");
+    await p.goto(link);
+    await p.waitForSelector("#loss-count");
+    assert.deepEqual(await totals(), amounts);
+    await p.selectOption("#preset","601");
+    assert.deepEqual(await totals(), [3924,5969].map(money));
+    await p.fill("[name=years]","10");
+    await p.fill("[name=delay]","1");
+    await p.check("[name=older]");
+    assert.deepEqual(await totals(), [4533,6674].map(money));
+    await p.check("[name=keep]");
+    assert.deepEqual(await totals(), [4533,6805].map(money));
+    await p.fill("[name=own]","101");
+    assert.deepEqual(await totals(), []);
+    assert.ok(await p.isDisabled("#share"));
+  });
+}

@@ -18,6 +18,20 @@ and English. Most source texts are in Hebrew.
 Review findings against the official text. The calculators assume eligibility.
 Neither the site nor this repository provides legal advice.
 
+## Compare old-age pensions
+
+[Open the pension simulator](https://matanpaul.github.io/lean-israel-law/impact.html)
+from Calculators. Compare the January 2026 model with Live Knesset
+[359](https://github.com/sefer-hachukim/laws/pull/359),
+[402](https://github.com/sefer-hachukim/laws/pull/402) and
+[601](https://github.com/sefer-hachukim/laws/pull/601), or edit rates and the seniority cap.
+Links include household inputs in the URL fragment. Share hypothetical examples only.
+
+[Lean](IlLaw/PensionImpact.lean) proves a non-decrease for these bills under
+the default reading, two wage assumptions and two age-80 treatments.
+The [legal reading](blocks/old-age-pension.md) awaits human review.
+The sandbox samples 2,232 scenarios without population weights or a general guarantee.
+
 ## Find a law by topic
 
 Try [צוואה](https://matanpaul.github.io/lean-israel-law/laws.html?q=צוואה)
