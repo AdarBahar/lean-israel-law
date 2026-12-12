@@ -1,0 +1,16 @@
+name: Search corpus availability
+on:
+  push:
+    branches: [fix/hebrew-content-search]
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify pinned source dump availability
+        run: |
+          for version in 20261201 latest; do
+            curl --max-time 30 -sSI "https://dumps.wikimedia.org/hewikisource/$version/hewikisource-$version-pages-articles.xml.bz2" | grep -Ei '^(HTTP/|content-length|last-modified)'
+          done
