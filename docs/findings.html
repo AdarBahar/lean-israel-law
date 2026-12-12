@@ -1,102 +1,91 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lean Israel Law findings</title>
-<meta name="description" content="Israeli legislation as Lean 4 data, with cross-references checked by the Lean kernel.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Findings · Lean Israel Law</title>
+  <meta name="description" content="Search Israeli legislation and explore cross-references checked by the Lean 4 proof assistant. חיפוש בחקיקה הישראלית ובדיקת הפניות בין סעיפים וחוקים.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=c4f2af8ffc">
+  <script src="app.js?v=c4f2af8ffc" defer></script>
 </head>
-<body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="index.html" data-en="Lean Israel Law">החקיקה הישראלית ב־Lean</a>
-  <nav>
-    <a href="index.html" data-en="Results">תוצאות</a>
-    <a href="findings.html" aria-current="page" data-en="Findings">ממצאים</a>
-    <a href="laws.html" data-en="Instruments">דברי החקיקה</a>
-    <a href="https://github.com/matanpaul/lean-israel-law">GitHub</a>
-  </nav>
-  <button class="lang" id="lang" type="button">English</button>
-</div></header>
-
-<main class="wrap">
-<section class="hero">
-  <h1 data-en="Findings">ממצאים</h1>
-  <p class="lede" data-en="Every row is a candidate. It may be an error in the law, an error in the transcription, or a limit of the decoder. Follow the link to the source text before relying on one.">כל שורה היא מועמד. ייתכן שזו טעות בחוק, טעות בהקלדה או מגבלה של המפענח. לפני שמסתמכים על ממצא, יש לעקוב אחר הקישור אל נוסח המקור.</p>
+<body class="findings">
+<svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5q8 9.5 0 19-8-9.5 0-19Z"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 .75a11.5 11.5 0 0 0-3.64 22.41c.57.11.78-.24.78-.55l-.01-2.14c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.24 3.35.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.12-3.04 0 0 .96-.31 3.16 1.18a11 11 0 0 1 5.77 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04a4.44 4.44 0 0 1 1.18 3.08c0 4.42-2.69 5.39-5.26 5.68.42.36.78 1.06.78 2.14l-.01 3.14c0 .31.21.67.79.55A11.5 11.5 0 0 0 12 .75Z"/>
+  </symbol>
+</svg>
+<a href="#main" class="skip" data-en="Skip to content">דילוג לתוכן</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><img src="mark.svg" width="36" height="36" alt="">Lean Israel Law</a>
+    <nav id="navigation">
+      <a href="index.html" data-nav data-en="Overview">סקירה</a>
+      <a href="laws.html" data-nav data-en="Legislation">מאגר החקיקה</a>
+      <a href="findings.html" aria-current="page" data-nav data-en="Findings">ממצאים</a>
+      <a href="index.html#method" data-en="Methodology">שיטת הבדיקה</a>
+      <a class="mobile-repo" href="https://github.com/matanpaul/lean-israel-law"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+    </nav>
+    <div class="actions">
+      <a class="repo" href="https://github.com/matanpaul/lean-israel-law" dir="ltr" aria-label="GitHub">
+        <svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg class="small" aria-hidden="true"><use href="#out"/></svg>
+      </a>
+      <button id="lang" type="button"><svg aria-hidden="true"><use href="#globe"/></svg><span data-en="עברית">English</span></button>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="navigation">
+        <span class="sr" data-en="Menu">תפריט</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="page-heading">
+  <div class="wrap">
+    <h1 data-en="Findings">ממצאים</h1>
+    <p data-en="Each finding needs review. Check the official text for gaps in transcription or a misread citation before drawing conclusions.">כל ממצא דורש בדיקה מול הנוסח הרשמי. טעות בהקלדה או בפענוח ההפניה עשויה להסביר מדוע לא נמצאה התאמה.</p>
+  </div>
 </section>
-<div class="tabs" id="tabs" role="tablist"></div>
-<p id="about"></p>
-<div class="filter"><input id="q" type="search" aria-label="Filter"><span class="count" id="count"></span></div>
-<div class="tablebox"><table id="t"></table></div>
+<div class="wrap browse reports">
+  <aside>
+    <label class="control">
+      <span class="sr" data-en="Select a check">בחירת בדיקה</span>
+      <select id="type"></select>
+    </label>
+    <div id="categories"></div>
+  </aside>
+  <section>
+    <div class="report-head"><h2 id="heading"></h2><span id="kind"></span></div>
+    <p id="about"></p>
+    <label class="search">
+      <svg aria-hidden="true"><use href="#search"/></svg>
+      <span class="sr" data-en="Filter this report">סינון ממצאים בדוח הנוכחי</span>
+      <input type="search" id="q" placeholder="חיפוש בממצאים…" data-placeholder="Filter these findings…" autocomplete="off">
+    </label>
+    <div id="results" tabindex="-1"></div>
+    <noscript>יש להפעיל JavaScript כדי לסנן ממצאים. <a href="data/results.json">Download JSON</a></noscript>
+  </section>
+</div>
+<script src="browse.js?v=c4f2af8ffc" defer></script>
+
 </main>
-
-<footer><div class="wrap">
-  <span data-en="Corpus snapshot: Wikimedia dump of 2026-12-01. Code under the MIT licence; law text markup under CC BY-SA 4.0.">תמונת מצב של המאגר: dump של ויקימדיה מיום 2026-12-01. הקוד ברישיון MIT; קוד המקור של נוסחי החוק ברישיון CC BY-SA 4.0.</span>
-</div></footer>
-<script src="app.js"></script>
-<script>
-
-var SETS = [
-  { k: "internal", he: "סעיף שאינו קיים", en: "Missing section", proved: true,
-    ahe: "הפניה לסעיף באותו דבר חקיקה, שאין בו סעיף כזה. הוכח בליבת Lean.", aen: "A reference to a section of the same instrument, which has no such section. Proved by the Lean kernel." },
-  { k: "cross", he: "סעיף חסר בחוק אחר", en: "Missing section, other law",
-    ahe: "הפניה לסעיף בדבר חקיקה אחר שבמאגר, שאין בו סעיף כזה. בדיקת תוכנה.", aen: "A reference to a section of another instrument in the corpus, which has no such section. Executable check." },
-  { k: "subdivision", he: "סעיף קטן חסר", en: "Missing subdivision",
-    ahe: "הסעיף קיים, אך הסעיף הקטן או הפסקה שצוטטו אינם מופיעים בו. בדיקת תוכנה.", aen: "The section exists, but the cited subsection or paragraph does not appear in it. Executable check." },
-  { k: "duplicates", he: "מספר סעיף כפול", en: "Duplicate number",
-    ahe: "אותו מספר סעיף מופיע יותר מפעם אחת תחת אותה כותרת. לעיתים זהו נוסח עתידי של אותו סעיף. בדיקת תוכנה.", aen: "The same section number appears more than once under one heading. Sometimes this is a future-dated version of the same section. Executable check." },
-  { k: "notinforce", he: "הפניה לחוק שאינו תקף", en: "Cites a law not in force",
-    ahe: "דבר חקיקה תקף מפנה לחוק שמאגר הכנסת מסמן כבטל, שפקע או נושן. לא כל הפניה כזו שגויה: הוראות מעבר מפנות לחוקים שבוטלו במכוון.", aen: "A live instrument cites a law the Knesset registry marks repealed, expired or obsolete. Not every such reference is wrong: transitional provisions cite repealed laws on purpose." },
-  { k: "external", he: "שם שלא נמצא במפתח", en: "Name not in the index", proved: true,
-    ahe: "שמות דברי חקיקה שצוטטו ואינם במפתח הכותרות, מקובצים לפי שם. רובם אינם טעות: המאגר אינו כולל את כל חקיקת המשנה. הוכח בליבת Lean.", aen: "Cited instrument names that are not in the title index, grouped by name. Most are not errors: the corpus does not hold all secondary legislation. Proved by the Lean kernel." },
-  { k: "coverage", he: "חוקים תקפים ללא נוסח", en: "In force, no text",
-    ahe: "חוקים שמאגר הכנסת מסמן כתקפים ואין להם נוסח במאגר זה.", aen: "Laws the Knesset registry marks in force that have no text in this corpus." }
-];
-var COLS = { instrument: ["דבר חקיקה", "Instrument"], site: ["מקום", "Site"], cited_section: ["סעיף מצוטט", "Cited section"],
-  reference_text: ["לשון ההפניה", "Reference text"], source_line: ["שורה", "Line"], cited_instrument: ["דבר החקיקה המצוטט", "Cited instrument"],
-  attribution: ["שיוך", "Attribution"], cited_subdivision: ["חלוקה מצוטטת", "Cited subdivision"], context: ["הקשר", "Context"],
-  section: ["סעיף", "Section"], times: ["פעמים", "Times"], where: ["היכן", "Where"], cited_law: ["החוק המצוטט", "Cited law"],
-  registry_status: ["מעמד במאגר הכנסת", "Registry status"], references: ["הפניות", "References"], cited_name: ["השם שצוטט", "Cited name"],
-  "class": ["סיווג", "Class"], citing_instruments: ["דברי חקיקה מצטטים", "Citing instruments"], knesset_id: ["מזהה כנסת", "Knesset id"],
-  name: ["שם", "Name"], status: ["מעמד", "Status"] };
-var LINKED = { instrument: 1, cited_instrument: 1, cited_law: 1 };
-var DATA = null, cur = "internal";
-function L(he, en) { return LIL.lang() === "he" ? he : en; }
-function draw() {
-  if (!DATA) return;
-  var tabs = document.getElementById("tabs"); tabs.innerHTML = "";
-  SETS.forEach(function (s) {
-    var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab");
-    b.setAttribute("aria-selected", s.k === cur ? "true" : "false");
-    b.innerHTML = LIL.esc(L(s.he, s.en)) + '<span class="c">' + LIL.fmt(DATA[s.k].rows.length) + "</span>";
-    b.onclick = function () { cur = s.k; document.getElementById("q").value = ""; draw(); };
-    tabs.appendChild(b);
-  });
-  var set = SETS.filter(function (s) { return s.k === cur; })[0], d = DATA[cur];
-  document.getElementById("about").innerHTML = (set.proved ? '<span class="pill">' + L("הוכח בליבה", "kernel-proved") + "</span> " : '<span class="pill f">' + L("בדיקת תוכנה", "executable") + "</span> ") + LIL.esc(L(set.ahe, set.aen));
-  var q = document.getElementById("q").value.trim(); document.getElementById("q").placeholder = L("סינון לפי טקסט", "Filter by text");
-  var rows = q ? d.rows.filter(function (r) { return r.join(" ").indexOf(q) >= 0; }) : d.rows;
-  var shown = rows.slice(0, 400);
-  document.getElementById("count").textContent = L("מוצגות ", "Showing ") + LIL.fmt(shown.length) + L(" מתוך ", " of ") + LIL.fmt(rows.length);
-  var h = "<tr>" + d.head.map(function (c) { var n = COLS[c] || [c, c]; return "<th>" + LIL.esc(L(n[0], n[1])) + "</th>"; }).join("") + "</tr>";
-  h += shown.map(function (r) {
-    return "<tr>" + r.map(function (v, i) {
-      var c = d.head[i];
-      if (LINKED[c] && v) return '<td><a href="https://he.wikisource.org/wiki/' + encodeURIComponent(String(v).replace(/ /g, "_")) + '">' + LIL.esc(v) + "</a></td>";
-      if (/^(source_line|times|references|citing_instruments|knesset_id)$/.test(c)) return '<td class="n">' + LIL.esc(v) + "</td>";
-      if (/^(site|cited_section|cited_subdivision|context|section)$/.test(c)) return '<td><span class="mono">' + LIL.esc(v) + "</span></td>";
-      return "<td>" + LIL.esc(v) + "</td>";
-    }).join("") + "</tr>";
-  }).join("");
-  document.getElementById("t").innerHTML = h;
-}
-document.getElementById("q").addEventListener("input", draw);
-document.addEventListener("langchange", draw);
-fetch("data/results.json").then(function (r) { return r.json(); }).then(function (d) { DATA = d; draw(); });
-
-</script>
+<footer>
+  <div class="wrap footer-row">
+    <div>
+      <a class="brand" href="index.html"><img src="mark.svg" width="26" height="26" alt="">Lean Israel Law</a>
+      <p data-en="Independent research. Consult the official text before relying on any finding.">מחקר עצמאי. יש לעיין בנוסח הרשמי לפני שמסתמכים על ממצא.</p>
+    </div>
+    <div>
+      <p><span data-en="Wikisource snapshot">תמונת מצב מוויקיטקסט</span> <bdi>2026-12-01</bdi></p>
+      <p><a href="https://github.com/matanpaul/lean-israel-law/blob/main/LICENSE" data-en="Code under MIT">קוד ברישיון MIT</a>
+      · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-en="Markup under CC BY-SA 4.0">סימון הטקסט ברישיון CC BY-SA 4.0</a></p>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

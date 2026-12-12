@@ -5,8 +5,10 @@ Every number on the site is read from results/counts.json. Nothing is
 typed by hand. Usage: python3 tools/make-site.py
 """
 import csv
+import hashlib
 import json
 import os
+import re
 import shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,10 +18,10 @@ SITE = os.path.join(ROOT, "docs")  # served by GitHub Pages from /docs
 SRC = os.path.join(ROOT, "site-src")
 
 
-def rows(name, limit=None):
+def rows(name):
     with open(os.path.join(RES, name), encoding="utf-8") as f:
         r = list(csv.reader(f))
-    return {"head": r[0], "rows": r[1:limit + 1] if limit else r[1:], "total": len(r) - 1}
+    return {"head": r[0], "rows": r[1:], "total": len(r) - 1}
 
 
 def main():
@@ -27,7 +29,14 @@ def main():
     insts = json.load(open(os.path.join(B, "instruments.json"), encoding="utf-8"))
     refs = json.load(open(os.path.join(B, "refs.json"), encoding="utf-8"))
     lean = json.load(open(os.path.join(B, "lean-faults.json"), encoding="utf-8"))
-    verified = os.path.exists(os.path.join(RES, "build-log.txt"))
+    shards = len([f for f in os.listdir(os.path.join(ROOT, "Gen")) if f.endswith(".lean")])
+    log = os.path.join(RES, "build-log.txt")
+    report = ""
+    if os.path.exists(log):
+        with open(log, encoding="utf-8") as f:
+            report = f.read()
+    verified = (shards > 0 and f"BUILD-ALL DONE: {shards} of {shards} shards passed" in report
+                and "exit status: 0" in report)
 
     # external faults, grouped by the cited name
     ext = rows("external-faults.csv")
@@ -38,18 +47,20 @@ def main():
         g[1].add(r[0])
     ext_grouped = sorted(([n, c, v[0], len(v[1])] for (n, c), v in grouped.items()), key=lambda x: -x[2])
 
+    duplicates = rows("duplicates.csv")
+    duplicates["rows"] = [r for r in duplicates["rows"] if r[1] == "body" and r[4] == "same heading"]
+    duplicates["total"] = len(duplicates["rows"])
     data = {
         "counts": counts,
         "verified": verified,
         "internal": rows("internal-faults.csv"),
         "cross": rows("cross-faults.csv"),
         "subdivision": rows("subdivision-faults.csv"),
-        "duplicates": {**rows("duplicates.csv"),
-                       "rows": [r for r in rows("duplicates.csv")["rows"] if r[1] == "body" and r[4] == "same heading"]},
+        "duplicates": duplicates,
         "notinforce": rows("not-in-force-refs.csv"),
         "coverage": rows("registry-in-force-without-text.csv"),
         "external": {"head": ["cited_name", "class", "references", "citing_instruments"],
-                     "rows": ext_grouped[:1500], "total": len(ext_grouped)},
+                     "rows": ext_grouped, "total": len(ext_grouped)},
     }
     laws = []
     for k, (i, rec) in enumerate(zip(insts, refs["refs"])):
@@ -61,12 +72,11 @@ def main():
 
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
-    shutil.copytree(SRC, SITE)
+    shutil.copytree(SRC, SITE, ignore=shutil.ignore_patterns("layout.html"))
     open(os.path.join(SITE, ".nojekyll"), "w").close()
     os.makedirs(os.path.join(SITE, "data"), exist_ok=True)
 
     # fill {{tokens}} in the pages from counts.json
-    import re
     k = counts["kernel_proved"]
     he = {"same name as a corpus instrument, different year": "אותו שם כמו דבר חקיקה במאגר, שנה אחרת",
           "short name, not resolved": "שם מקוצר שלא פוענח",
@@ -77,13 +87,26 @@ def main():
         f'<tr class="sub"><td data-en="{c}">{he.get(c, c)}</td><td class="n">{n:,}</td></tr>'
         for c, n in k["external_fault_classes"].items())
     manifest = json.load(open(os.path.join(ROOT, "source", "wikisource", "manifest.json"), encoding="utf-8"))
+    registry = counts["knesset_registry"]
+    coverage = 100 * registry["in_force_with_text_here"] / registry["by_status"]["תקף"]
+    assets = hashlib.sha256()
+    for name in ("style.css", "app.js", "browse.js"):
+        with open(os.path.join(SRC, name), "rb") as f:
+            assets.update(f.read())
     special = {
+        "assets": assets.hexdigest()[:10],
+        "coverage": f"{coverage:.1f}%",
+        "shards": str(shards),
         "refs_checked": f'{k["internal_refs_checked"] + k["external_refs_checked"]:,}',
         "external_classes": ext_rows,
         "dump_date": max(m["timestamp"] for m in manifest)[:10],
-        "badge": ('<span class="badge ok" data-en="All 64 shards pass: every theorem is accepted by the Lean kernel">כל 64 הקבצים עוברים: ליבת Lean קיבלה כל משפט</span>'
-                  if verified else
-                  '<span class="badge warn" data-en="Proof run not recorded for this build">ריצת ההוכחות לא תועדה בגרסה זו</span>'),
+        "badge": (
+            '<a class="verification" href="https://github.com/matanpaul/lean-israel-law/blob/main/results/build-log.txt">'
+            f'<span class="badge" data-en="All {shards} proof files passed">כל {shards} קובצי ההוכחות עברו את הבדיקה</span>'
+            '<svg class="small" aria-hidden="true"><use href="#out"/></svg></a>'
+            if verified else
+            '<span class="badge warn" data-en="Proof run unconfirmed">ריצת ההוכחות טרם אומתה</span>'
+        ),
     }
 
     def fill(m):
@@ -95,23 +118,27 @@ def main():
             v = v[part]
         return f"{v:,}"
     special["external_classes_md"] = "\n".join(f"  - {c}: {n:,}" for c, n in k["external_fault_classes"].items())
-    special["shards"] = str(len([f for f in os.listdir(os.path.join(ROOT, "Gen")) if f.endswith(".lean")]))
-    log = os.path.join(RES, "build-log.txt")
-    special["build_minutes"] = "?"
-    if verified:
-        m = re.search(r"wall-clock minutes: (\d+)", open(log, encoding="utf-8").read())
-        special["build_minutes"] = m.group(1) if m else "?"
+    minutes = re.search(r"wall-clock minutes: (\d+)", report)
+    special["build_minutes"] = minutes.group(1) if verified and minutes else "?"
     tmpl = open(os.path.join(ROOT, "tools", "README.template.md"), encoding="utf-8").read()
     open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8").write(re.sub(r"\{\{([^{}]+)\}\}", fill, tmpl))
 
+    layout_path = os.path.join(SRC, "layout.html")
+    with open(layout_path, encoding="utf-8") as f:
+        layout = f.read()
     for name in os.listdir(SITE):
         if name.endswith(".html"):
             path = os.path.join(SITE, name)
-            html = open(path, encoding="utf-8").read()
+            with open(path, encoding="utf-8") as f:
+                content = f.read()
+            page = os.path.splitext(name)[0]
+            special["title"] = {"index": "", "findings": "Findings · ", "laws": "Legislation · "}[page] + "Lean Israel Law"
+            html = layout.replace("{{content}}", content).replace("{{page}}", page)
+            html = html.replace(f'<a href="{name}" data-nav', f'<a href="{name}" aria-current="page" data-nav')
             open(path, "w", encoding="utf-8").write(re.sub(r"\{\{([^{}]+)\}\}", fill, html))
     json.dump(data, open(os.path.join(SITE, "data", "results.json"), "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(laws, open(os.path.join(SITE, "data", "laws.json"), "w", encoding="utf-8"), ensure_ascii=False)
-    print(f"site written: {SITE}  (verified build log present: {verified})")
+    print(f"site written: {SITE}  (proof run confirmed: {verified})")
 
 
 if __name__ == "__main__":

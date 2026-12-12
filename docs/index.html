@@ -1,106 +1,209 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lean Israel Law</title>
-<meta name="description" content="Israeli legislation as Lean 4 data, with cross-references checked by the Lean kernel.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lean Israel Law</title>
+  <meta name="description" content="Search Israeli legislation and explore cross-references checked by the Lean 4 proof assistant. חיפוש בחקיקה הישראלית ובדיקת הפניות בין סעיפים וחוקים.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=c4f2af8ffc">
+  <script src="app.js?v=c4f2af8ffc" defer></script>
 </head>
-<body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="index.html" data-en="Lean Israel Law">החקיקה הישראלית ב־Lean</a>
-  <nav>
-    <a href="index.html" aria-current="page" data-en="Results">תוצאות</a>
-    <a href="findings.html" data-en="Findings">ממצאים</a>
-    <a href="laws.html" data-en="Instruments">דברי החקיקה</a>
-    <a href="https://github.com/matanpaul/lean-israel-law">GitHub</a>
-  </nav>
-  <button class="lang" id="lang" type="button">English</button>
-</div></header>
-
-<main class="wrap">
+<body class="index">
+<svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5q8 9.5 0 19-8-9.5 0-19Z"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 .75a11.5 11.5 0 0 0-3.64 22.41c.57.11.78-.24.78-.55l-.01-2.14c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.24 3.35.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.12-3.04 0 0 .96-.31 3.16 1.18a11 11 0 0 1 5.77 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04a4.44 4.44 0 0 1 1.18 3.08c0 4.42-2.69 5.39-5.26 5.68.42.36.78 1.06.78 2.14l-.01 3.14c0 .31.21.67.79.55A11.5 11.5 0 0 0 12 .75Z"/>
+  </symbol>
+</svg>
+<a href="#main" class="skip" data-en="Skip to content">דילוג לתוכן</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><img src="mark.svg" width="36" height="36" alt="">Lean Israel Law</a>
+    <nav id="navigation">
+      <a href="index.html" aria-current="page" data-nav data-en="Overview">סקירה</a>
+      <a href="laws.html" data-nav data-en="Legislation">מאגר החקיקה</a>
+      <a href="findings.html" data-nav data-en="Findings">ממצאים</a>
+      <a href="index.html#method" data-en="Methodology">שיטת הבדיקה</a>
+      <a class="mobile-repo" href="https://github.com/matanpaul/lean-israel-law"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+    </nav>
+    <div class="actions">
+      <a class="repo" href="https://github.com/matanpaul/lean-israel-law" dir="ltr" aria-label="GitHub">
+        <svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg class="small" aria-hidden="true"><use href="#out"/></svg>
+      </a>
+      <button id="lang" type="button"><svg aria-hidden="true"><use href="#globe"/></svg><span data-en="עברית">English</span></button>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="navigation">
+        <span class="sr" data-en="Menu">תפריט</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
 <section class="hero">
-  <h1 data-en="Israeli law, written in Lean 4, so a proof checker can test what the law says about itself.">החקיקה הישראלית, כתובה ב־Lean 4, כדי שבודק הוכחות יבחן מה החוק אומר על עצמו.</h1>
-  <p class="lede" data-en="6,239 laws, ordinances, regulations and orders turned into structural data: sections, subdivisions and cross-references. Lean then checks every reference, and where one points nowhere, the failure is proved and listed.">6,239 חוקים, פקודות, תקנות וצווים הומרו לנתונים מבניים: סעיפים, סעיפים קטנים והפניות. Lean בודק כל הפניה, ובמקום שהפניה אינה מובילה לשום מקום, הכשל מוכח ומפורסם.</p>
-  <span class="badge ok" data-en="All 64 shards pass: every theorem is accepted by the Lean kernel">כל 64 הקבצים עוברים: ליבת Lean קיבלה כל משפט</span>
+  <div class="wrap stage">
+    <div class="intro">
+      <a class="verification" href="https://github.com/matanpaul/lean-israel-law/blob/main/results/build-log.txt"><span class="badge" data-en="All 64 proof files passed">כל 64 קובצי ההוכחות עברו את הבדיקה</span><svg class="small" aria-hidden="true"><use href="#out"/></svg></a>
+      <h1><span data-en="Israeli law,">חוקי ישראל,</span><br><span class="ink" data-en="section by section.">סעיף אחר סעיף.</span></h1>
+      <p data-en="Explore Israeli legislation and see how Lean 4 checks references between laws and sections.">חפשו חוקים ותקנות וגלו איך מערכת Lean 4 בודקת הפניות בין סעיפים ובין דברי חקיקה.</p>
+      <form class="search primary" action="laws.html" role="search">
+        <svg aria-hidden="true"><use href="#search"/></svg>
+        <label for="home-q" class="sr" data-en="Search legislation by Hebrew title">חיפוש לפי שם דבר החקיקה</label>
+        <input type="search" id="home-q" name="q" placeholder="שם חוק, תקנה או צו…" data-placeholder="Hebrew title…" enterkeyhint="search">
+        <button type="submit"><span data-en="Search">חיפוש</span><svg class="forward" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </form>
+      <div class="examples">
+        <span data-en="Try">לדוגמה</span>
+        <a href="laws.html?q=חוק-יסוד" data-en="Basic Laws">חוקי יסוד</a>
+        <a href="laws.html?q=חוק+העונשין" data-en="Penal Law">חוק העונשין</a>
+        <a href="laws.html?q=חוק+הגנת+הצרכן" data-en="Consumer Protection">חוק הגנת הצרכן</a>
+      </div>
+    </div>
+    <img class="art" src="knesset.webp" width="1536" height="1024" fetchpriority="high" alt="">
+  </div>
 </section>
-
-<div class="tiles">
-  <div class="tile"><b>6,239</b><span data-en="instruments">דברי חקיקה</span></div>
-  <div class="tile"><b>130,628</b><span data-en="numbered sections">סעיפים ממוספרים</span></div>
-  <div class="tile"><b>335,251</b><span data-en="subdivisions">סעיפים קטנים ופסקאות</span></div>
-  <div class="tile"><b>185,546</b><span data-en="references checked by the kernel">הפניות שנבדקו בליבת Lean</span></div>
-  <div class="tile"><b>12,478</b><span data-en="theorems proved">משפטים שהוכחו</span></div>
+<div class="summary">
+  <div class="wrap metrics">
+    <a href="laws.html">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2.5-10-1v14q5-2.5 10 0 5-2.5 10 0V5c-4-1.5-7-1-10 1Zm0 0v13"/></svg>
+      <strong>6,239</strong><span data-en="Legal instruments">דברי חקיקה</span>
+    </a>
+    <a href="laws.html?sort=sections">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-7-7Zm0 0v7h7M8 13h8m-8 4h6"/></svg>
+      <strong>130,628</strong><span data-en="Numbered sections">סעיפים ממוספרים</span>
+    </a>
+    <a href="#checks">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3"/></svg>
+      <strong>185,546</strong><span data-en="References checked">הפניות שנבדקו</span>
+    </a>
+    <a href="#method">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2c3 2 6 3 8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5c2 0 5-1 8-3ZM8.4 12l2.4 2.4 5-5"/></svg>
+      <strong>12,478</strong><span data-en="Theorems proved">משפטים שהוכחו</span>
+    </a>
+  </div>
 </div>
 
-<div class="note">
-  <p data-en="<strong>This is not an official publication.</strong> The text comes from the Hebrew Wikisource open law book, a volunteer consolidation. A fault listed here may be an error in the law, an error in the transcription, or a limit of this project's decoder. Every finding is a candidate until a person reads the official text."><strong>זה אינו פרסום רשמי.</strong> הנוסח לקוח מספר החוקים הפתוח בוויקיטקסט, נוסח משולב שעורכים מתנדבים. כשל המופיע כאן עשוי להיות טעות בחוק, טעות בהקלדה, או מגבלה של המפענח בפרויקט זה. כל ממצא הוא מועמד עד שאדם קורא את הנוסח הרשמי.</p>
+<div class="wrap overview" id="checks">
+  <section>
+    <div class="section-head">
+      <h2 data-en="Reference checks">בדיקת הפניות</h2>
+      <a class="link" href="findings.html"><span data-en="All findings">לכל הממצאים</span><svg class="forward" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="panel checks">
+      <div class="check labels"><span data-en="Check">סוג הבדיקה</span><span data-en="Checked">נבדקו</span><span data-en="Flagged">ממצאים</span></div>
+      <a class="check" href="findings.html?type=internal">
+        <span data-en="Sections in the same instrument">סעיפים באותו דבר חקיקה</span>
+        <bdi>89,089</bdi><bdi>106</bdi>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a class="check" href="findings.html?type=external">
+        <span data-en="Titles of other instruments">שמות דברי חקיקה אחרים</span>
+        <bdi>96,457</bdi><bdi>4,610</bdi>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a class="check" href="findings.html?type=cross">
+        <span data-en="Sections in other instruments">סעיפים בדברי חקיקה אחרים</span>
+        <bdi>57,547</bdi><bdi>121</bdi>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a class="check" href="findings.html?type=subdivision">
+        <span data-en="Subsections and paragraphs">סעיפים קטנים ופסקאות</span>
+        <bdi>47,738</bdi><bdi>211</bdi>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a class="check" href="findings.html?type=duplicates">
+        <span data-en="Duplicate section numbers">מספרי סעיפים כפולים</span>
+        <bdi>130,628</bdi><bdi>138</bdi>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a class="check" href="findings.html?type=notinforce">
+        <span data-en="Citations to laws no longer in force">הפניות לחוקים שאינם בתוקף</span>
+        <bdi>96,457</bdi><bdi>1,061</bdi>
+        <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </div>
+    <p class="caption" data-en="Each finding needs review. A gap in the source text or the way we read a citation can explain a missing match.">כל ממצא דורש בדיקה. ייתכן שהנוסח במאגר חסר או שמערכת הפענוח פירשה את ההפניה באופן שגוי.</p>
+  </section>
+  <section>
+    <div class="section-head"><h2 data-en="Registry coverage">כיסוי מאגר הכנסת</h2></div>
+    <div class="panel coverage">
+      <strong class="ink" dir="ltr">98.9%</strong>
+      <p data-en="This collection includes the text of 1,074 of the 1,086 laws marked in force by the Knesset.">המאגר כולל נוסחים של 1,074 מתוך 1,086 החוקים שמאגר הכנסת מסמן כתקפים.</p>
+      <div class="track" aria-hidden="true"><div style="width: 98.9%"></div></div>
+      <dl>
+        <div><dt data-en="Laws in the registry">חוקים במאגר הכנסת</dt><dd>2,024</dd></div>
+        <div><dt data-en="In force with text">תקפים עם נוסח</dt><dd>1,074</dd></div>
+        <div><dt data-en="In force without text">תקפים ללא נוסח</dt><dd>12</dd></div>
+      </dl>
+      <a class="link" href="findings.html?type=coverage"><span data-en="View missing laws">לחוקים החסרים</span><svg class="forward" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </section>
 </div>
 
-<h2 data-en="How the checking works">איך הבדיקה עובדת</h2>
-<ol class="steps">
-  <li><strong data-en="Structure.">מבנה.</strong> <span data-en="A parser reads each instrument's source markup and writes one Lean value for it: its sections, their subdivisions, and its references.">מנתח קורא את קוד המקור של כל דבר חקיקה וכותב עבורו ערך Lean אחד: סעיפיו, חלוקות המשנה שלהם וההפניות שבו.</span></li>
-  <li><strong data-en="Reference proofs.">הוכחות הפניה.</strong> <span data-en="For each instrument two theorems state the exact list of faults: references to a section the instrument does not have, and references to an instrument that is not in the title index. Each is closed by <code>decide +kernel</code>, so the Lean kernel has evaluated the check and confirmed the list.">לכל דבר חקיקה שני משפטים קובעים את רשימת הכשלים המדויקת: הפניות לסעיף שאינו קיים בו, והפניות לדבר חקיקה שאינו במפתח הכותרות. כל משפט נסגר ב־<code>decide +kernel</code>, כלומר ליבת Lean חישבה את הבדיקה ואישרה את הרשימה.</span></li>
-  <li><strong data-en="Executable checks.">בדיקות תוכנה.</strong> <span data-en="Further checks run as ordinary code and are labelled as such: sections cited in another instrument, cited subdivisions, duplicate section numbers, and references to laws the Knesset registry marks as no longer in force.">בדיקות נוספות רצות כקוד רגיל ומסומנות כך: סעיפים שמצוטטים בדבר חקיקה אחר, סעיפים קטנים מצוטטים, מספרי סעיפים כפולים, והפניות לחוקים שמאגר החקיקה של הכנסת מסמן כלא תקפים.</span></li>
-</ol>
-
-<h2 data-en="Results">תוצאות</h2>
-<h3 data-en="Proved by the Lean kernel">הוכח בליבת Lean</h3>
-<div class="tablebox"><table>
-  <tr><th data-en="Check">בדיקה</th><th class="n" data-en="Count">מספר</th></tr>
-  <tr><td data-en="References to a section of the same instrument">הפניות לסעיף באותו דבר חקיקה</td><td class="n">89,089</td></tr>
-  <tr class="fault"><td data-en="&nbsp;&nbsp;of these, pointing at no section">&nbsp;&nbsp;מתוכן, מצביעות על סעיף שאינו קיים</td><td class="n">106</td></tr>
-  <tr><td data-en="References naming another instrument">הפניות הנוקבות בשם דבר חקיקה אחר</td><td class="n">96,457</td></tr>
-  <tr class="fault"><td data-en="&nbsp;&nbsp;of these, not resolving to the title index">&nbsp;&nbsp;מתוכן, אינן נמצאות במפתח הכותרות</td><td class="n">4,610</td></tr>
-  <tr class="sub"><td data-en="same name as a corpus instrument, different year">אותו שם כמו דבר חקיקה במאגר, שנה אחרת</td><td class="n">2,480</td></tr>
+<section class="method" id="method">
+  <div class="wrap">
+    <h2 data-en="What does Lean prove?">מה בדיוק מוכיחים ב־Lean?</h2>
+    <div class="steps">
+      <div>
+        <h3 data-en="Reading the text">פענוח הטקסט</h3>
+        <p data-en="We use the structure of Hebrew Wikisource to identify sections, 335,251 subdivisions and the links between them. Each instrument becomes a record in Lean.">מתוך הסימון בוויקיטקסט זיהינו סעיפים, 335,251 סעיפים קטנים ופסקאות ואת ההפניות ביניהם. כל דבר חקיקה מיוצג כרשומה ב־Lean.</p>
+      </div>
+      <div>
+        <h3 data-en="Checking references">אימות ההפניות</h3>
+        <p data-en="Lean checks each reference at the position assigned by our parser. It proves exactly which section numbers and titles fail to match at those positions. A match could exist elsewhere.">ליבת Lean בודקת כל הפניה במקום שהמפענח בחר עבורה. היא מוכיחה בדיוק אילו מספרי סעיפים ושמות לא התאימו במיקום הזה. ייתכן שיש התאמה במקום אחר.</p>
+      </div>
+      <div>
+        <h3 data-en="Additional checks">בדיקות נוספות</h3>
+        <p data-en="Separate programs check sections in other laws, subdivisions, duplicate numbers and legal status. These results have no Lean proof. A person still needs to compare every finding with the official text.">תוכנות נפרדות בודקות סעיפים בחוקים אחרים, חלוקות משנה, כפילויות ותוקף. לבדיקות האלה אין הוכחה ב־Lean. כל ממצא דורש השוואה לנוסח הרשמי.</p>
+      </div>
+    </div>
+    <details>
+      <summary data-en="Why do some references have no match?">למה לא נמצאה התאמה לחלק מההפניות?</summary>
+      <p data-en="A citation can refer to an earlier law with the same name or to regulations absent from Wikisource. The following breakdown groups the 4,610 unresolved references by likely cause.">הפניה יכולה להוביל לחוק מוקדם יותר בעל אותו שם או לתקנות שאינן מופיעות בוויקיטקסט. בטבלה מפורטות הסיבות האפשריות לכך שלא נמצאה התאמה ל־4,610 הפניות.</p>
+      <table><tr class="sub"><td data-en="same name as a corpus instrument, different year">אותו שם כמו דבר חקיקה במאגר, שנה אחרת</td><td class="n">2,480</td></tr>
   <tr class="sub"><td data-en="short name, not resolved">שם מקוצר שלא פוענח</td><td class="n">1,500</td></tr>
   <tr class="sub"><td data-en="full citation, instrument not in the corpus">ציטוט מלא, דבר החקיקה אינו במאגר</td><td class="n">596</td></tr>
   <tr class="sub"><td data-en="name fits more than one corpus instrument">השם מתאים ליותר מדבר חקיקה אחד</td><td class="n">21</td></tr>
-  <tr class="sub"><td data-en="in the Knesset registry, no text in the corpus">מופיע במאגר הכנסת, ללא נוסח במאגר זה</td><td class="n">13</td></tr>
-</table></div>
-<div class="note"><p data-en="Read the breakdown before quoting the second number. Most of it is not an error in the law. The corpus holds 6,239 instruments, far fewer than all the secondary legislation ever made, so a correct citation of an instrument that nobody has transcribed fails this check. A citation of an earlier law of the same name (the 1953 National Insurance Law, say) fails it too, by design.">יש לקרוא את הפירוט לפני שמצטטים את המספר השני. רובו אינו טעות בחוק. המאגר כולל 6,239 דברי חקיקה, הרבה פחות מכלל חקיקת המשנה שהותקנה אי־פעם, ולכן ציטוט נכון של דבר חקיקה שאיש לא הקליד נכשל בבדיקה. גם ציטוט של חוק קודם בעל אותו שם (למשל חוק הביטוח הלאומי משנת 1953) נכשל בה, במכוון.</p></div>
+  <tr class="sub"><td data-en="in the Knesset registry, no text in the corpus">מופיע במאגר הכנסת, ללא נוסח במאגר זה</td><td class="n">13</td></tr></table>
+      <p data-en="We report 12 internal references in texts without numbered sections separately.">בנפרד נספרו 12 הפניות פנימיות במסמכים ללא סעיפים ממוספרים.</p>
+    </details>
+    <details>
+      <summary data-en="Sources, proofs and licenses">מקורות, הוכחות ורישיונות</summary>
+      <p data-en="The text comes from the volunteer-edited Open Law Book on Hebrew Wikisource. The Knesset database supplies registry status. The proof files use decide +kernel. The method draws on Lean Canadian Law and Lean US Law.">מקור הטקסט הוא ספר החוקים הפתוח בוויקיטקסט בעריכת מתנדבים. נתוני התוקף לקוחים ממאגר החקיקה הלאומי של הכנסת. ההוכחות משתמשות בפקודה ⁦decide +kernel⁩. השיטה מבוססת על פרויקטים מקבילים בקנדה ובארה״ב.</p>
+      <div class="sources">
+        <a href="https://he.wikisource.org/wiki/ספר_החוקים_הפתוח" data-en="Hebrew Wikisource">ויקיטקסט</a>
+        <a href="https://main.knesset.gov.il/apps/legislation/main/laws" data-en="Knesset registry">מאגר החקיקה הלאומי</a>
+        <a href="https://github.com/matanpaul/lean-israel-law/tree/main/Gen" data-en="Lean proofs">הוכחות ב־Lean</a>
+        <a href="https://github.com/richardsondx/lean-canadian-law">Lean Canadian Law</a>
+        <a href="https://github.com/lexifina/lean-us-law">Lean US Law</a>
+      </div>
+    </details>
+    <details>
+      <summary data-en="Contribute to the project">השתתפות בפרויקט</summary>
+      <p data-en="Our first executable rules model compares old-age pensions under two sets of rules. This draft needs human review. We also plan to check defined terms and build tools for contributors.">המודל הראשון משווה בין שתי שיטות לחישוב קצבת אזרח ותיק. זו טיוטה הממתינה לביקורת אנושית. בהמשך מתוכננות בדיקות למונחים מוגדרים ופיתוח כלים לתורמים.</p>
+      <a href="https://github.com/matanpaul/lean-israel-law/blob/main/blocks/old-age-pension.md" data-en="Read the draft and review questions">לעיון בטיוטה ובשאלות לבדיקה</a>
+    </details>
+  </div>
+</section>
 
-<h3 data-en="Found by executable checks">נמצא בבדיקות תוכנה</h3>
-<div class="tablebox"><table>
-  <tr><th data-en="Check">בדיקה</th><th class="n" data-en="Checked">נבדקו</th><th class="n" data-en="Candidates">מועמדים</th></tr>
-  <tr class="fault"><td data-en="A section cited in another instrument that has no such section">סעיף שמצוטט בדבר חקיקה אחר, ואינו קיים בו</td><td class="n">57,547</td><td class="n">121</td></tr>
-  <tr class="fault"><td data-en="A cited subdivision that the cited section does not have">סעיף קטן או פסקה שצוטטו ואינם קיימים בסעיף</td><td class="n">47,738</td><td class="n">211</td></tr>
-  <tr class="fault"><td data-en="The same section number twice under one heading">אותו מספר סעיף פעמיים תחת אותה כותרת</td><td class="n">130,628</td><td class="n">138</td></tr>
-  <tr class="fault"><td data-en="References from live instruments to laws the Knesset registry marks repealed, expired or obsolete">הפניות מדברי חקיקה תקפים לחוקים שמאגר הכנסת מסמן כבטלים, שפקעו או נושנים</td><td class="n">96,457</td><td class="n">1,061</td></tr>
-</table></div>
-
-<h3 data-en="Coverage against the Knesset registry">כיסוי מול מאגר החקיקה של הכנסת</h3>
-<div class="tablebox"><table>
-  <tr><th data-en="Measure">מדד</th><th class="n" data-en="Count">מספר</th></tr>
-  <tr><td data-en="Laws in the Knesset registry">חוקים במאגר הכנסת</td><td class="n">2,024</td></tr>
-  <tr><td data-en="&nbsp;&nbsp;marked in force">&nbsp;&nbsp;מסומנים כתקפים</td><td class="n">1,086</td></tr>
-  <tr><td data-en="&nbsp;&nbsp;in force, with text in this corpus">&nbsp;&nbsp;תקפים, שנוסחם נמצא במאגר זה</td><td class="n">1,074</td></tr>
-  <tr class="fault"><td data-en="&nbsp;&nbsp;in force, with no text in this corpus">&nbsp;&nbsp;תקפים, ללא נוסח במאגר זה</td><td class="n">12</td></tr>
-</table></div>
-<p><a href="findings.html" data-en="Browse every finding">לעיון בכל הממצאים</a></p>
-
-<h2 data-en="Sources">מקורות</h2>
-<ul class="plain">
-  <li data-en="<strong>Text and structure:</strong> the <a href='https://he.wikisource.org/wiki/ספר_החוקים_הפתוח'>open law book</a> on Hebrew Wikisource, from the official Wikimedia dump. Its markup is licensed CC BY-SA 4.0."><strong>נוסח ומבנה:</strong> <a href="https://he.wikisource.org/wiki/ספר_החוקים_הפתוח">ספר החוקים הפתוח</a> בוויקיטקסט, מתוך ה־dump הרשמי של ויקימדיה. קוד המקור ברישיון CC BY-SA 4.0.</li>
-  <li data-en="<strong>Registry and status:</strong> the Knesset's <a href='https://main.knesset.gov.il/apps/legislation/main/laws'>national legislation database</a>, through its open data API."><strong>מרשם ותוקף:</strong> <a href="https://main.knesset.gov.il/apps/legislation/main/laws">מאגר החקיקה הלאומי</a> של הכנסת, דרך ממשק הנתונים הפתוח.</li>
-  <li data-en="<strong>Method:</strong> <a href='https://github.com/richardsondx/lean-canadian-law'>Lean Canadian Law</a>, which follows Lexifina's work on United States law. This project is independent work from the Israeli sources."><strong>שיטה:</strong> <a href="https://github.com/richardsondx/lean-canadian-law">Lean Canadian Law</a>, ההולך בעקבות עבודתה של Lexifina על החקיקה האמריקנית. פרויקט זה הוא עבודה עצמאית מן המקורות הישראליים.</li>
-</ul>
-
-<h2 data-en="Not yet done">מה עוד לא נעשה</h2>
-<ul class="plain">
-  <li data-en="A rules layer: executable rules written from specific laws, such as National Insurance benefits and tax credit points, with properties proved about them.">שכבת כללים: כללים הניתנים להרצה שנכתבים מתוך חוקים מסוימים, כגון קצבאות הביטוח הלאומי ונקודות זיכוי במס, עם תכונות מוכחות.</li>
-  <li data-en="Contributor tools: a claim desk, a leaderboard and sponsors.">כלים לתורמים: דלפק שיבוץ, טבלת מובילים ונותני חסות.</li>
-  <li data-en="Checks on defined terms: uses of a quoted term that no definition covers.">בדיקת מונחים מוגדרים: שימוש במונח במירכאות שאין לו הגדרה.</li>
-</ul>
 </main>
-
-<footer><div class="wrap">
-  <span data-en="Corpus snapshot: Wikimedia dump of 2026-12-01. Code under the MIT licence; law text markup under CC BY-SA 4.0.">תמונת מצב של המאגר: dump של ויקימדיה מיום 2026-12-01. הקוד ברישיון MIT; קוד המקור של נוסחי החוק ברישיון CC BY-SA 4.0.</span>
-</div></footer>
-<script src="app.js"></script>
+<footer>
+  <div class="wrap footer-row">
+    <div>
+      <a class="brand" href="index.html"><img src="mark.svg" width="26" height="26" alt="">Lean Israel Law</a>
+      <p data-en="Independent research. Consult the official text before relying on any finding.">מחקר עצמאי. יש לעיין בנוסח הרשמי לפני שמסתמכים על ממצא.</p>
+    </div>
+    <div>
+      <p><span data-en="Wikisource snapshot">תמונת מצב מוויקיטקסט</span> <bdi>2026-12-01</bdi></p>
+      <p><a href="https://github.com/matanpaul/lean-israel-law/blob/main/LICENSE" data-en="Code under MIT">קוד ברישיון MIT</a>
+      · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-en="Markup under CC BY-SA 4.0">סימון הטקסט ברישיון CC BY-SA 4.0</a></p>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

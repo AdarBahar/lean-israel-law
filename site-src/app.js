@@ -1,28 +1,43 @@
-// Language toggle: Hebrew is the page as written; English lives in data-en.
-(function () {
-  var KEY = "lil-lang";
-  function apply(lang) {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
-    document.querySelectorAll("[data-en]").forEach(function (el) {
-      if (!el.dataset.he) el.dataset.he = el.innerHTML;
-      el.innerHTML = lang === "he" ? el.dataset.he : el.dataset.en;
+(() => {
+  const root = document.documentElement;
+  const toggle = document.querySelector("#lang");
+  const menu = document.querySelector("#menu");
+  const bar = document.querySelector(".bar");
+
+  function language(lang) {
+    root.lang = lang;
+    root.dir = lang === "he" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-en]").forEach(el => {
+      if (!el.dataset.he) el.dataset.he = el.textContent;
+      el.textContent = el.dataset[lang];
     });
-    var b = document.getElementById("lang");
-    if (b) b.textContent = lang === "he" ? "English" : "עברית";
-    try { localStorage.setItem(KEY, lang); } catch (e) {}
-    document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
+    document.querySelectorAll("[data-placeholder]").forEach(el => {
+      if (!el.dataset.original) el.dataset.original = el.placeholder;
+      el.placeholder = lang === "en" ? el.dataset.placeholder : el.dataset.original;
+    });
+    document.dispatchEvent(new Event("langchange"));
   }
-  window.LIL = {
-    lang: function () { return document.documentElement.lang || "he"; },
-    fmt: function (n) { return Number(n).toLocaleString("en-US"); },
-    esc: function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  };
-  document.addEventListener("DOMContentLoaded", function () {
-    var saved = "he";
-    try { saved = localStorage.getItem(KEY) || "he"; } catch (e) {}
-    var b = document.getElementById("lang");
-    if (b) b.addEventListener("click", function () { apply(LIL.lang() === "he" ? "en" : "he"); });
-    if (saved !== "he") apply(saved);
+
+  toggle.addEventListener("click", () => {
+    language(root.lang === "he" ? "en" : "he");
+    try { localStorage.setItem("lil-lang", root.lang); } catch {}
+  });
+  try {
+    if (localStorage.getItem("lil-lang") === "en") language("en");
+  } catch {}
+
+  function showMenu(show) {
+    menu.setAttribute("aria-expanded", String(show));
+    bar.classList.toggle("open", show);
+  }
+  menu.addEventListener("click", () => showMenu(!bar.classList.contains("open")));
+  document.addEventListener("click", e => {
+    if (!bar.contains(e.target) || e.target.closest("a")) showMenu(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && bar.classList.contains("open")) {
+      showMenu(false);
+      menu.focus();
+    }
   });
 })();
