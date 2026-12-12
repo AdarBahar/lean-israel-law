@@ -159,8 +159,8 @@ for (const language of ["he", "en"]) {
         assert.match(await page.innerText("#status"), /Awaiting human review|ממתין לבדיקה אנושית/);
       }
       if (record.task === "pension") {
-        assert.match(await page.textContent("#model"), /3,680[.]419/);
-        assert.match(await page.textContent("#model"), /4,142[.]418/);
+        assert.match(await page.textContent("#model"), /3,681/);
+        assert.match(await page.textContent("#model"), /4,143/);
       }
       await page.goto(base + "rules.html#" + record.block);
       assert.ok((await page.innerText("#rule-credits")).includes(aiLabel));
@@ -298,6 +298,121 @@ test("Hebrew law aliases resolve to parent laws and preserve ambiguous names", a
   assert.equal(await titles.count(), 25);
 });
 
+test("Hebrew spelling variants preserve the law, source and results across filters", async t => {
+  const page = await open(t, "he", "laws.html?q=" + encodeURIComponent("פקודת המיסים"));
+  const title = "פקודת המסים (גביה)";
+  const first = page.locator("td.instrument").first();
+  const titleText = () => first.evaluate(cell => cell.querySelector("bdi").firstChild.textContent);
+  const source = page.locator("td.source").first().locator("a").first();
+  const status = page.locator(".result-line [role=status]");
+  const settled = () => page.waitForFunction(() =>
+    !document.querySelector(".result-line [role=status]")?.textContent.includes("מחפשים") &&
+    document.querySelector("tbody tr .body-match"));
+  await settled();
+  assert.equal(await titleText(), title);
+  const total = await status.textContent();
+  const url = await source.getAttribute("href");
+  assert.equal(decodeURIComponent(url).split("/").pop(), "פקודת_המסים_(גביה)");
+  await page.fill("#q", "פקודת המסים");
+  await settled();
+  assert.equal(await status.textContent(), total);
+  assert.equal(await titleText(), title);
+  for (const q of [title, "פקודת המיסים (גביה)", "פקודת המסים (גבייה)", "פקודת המיסים (גבייה)"]) {
+    await page.fill("#q", q);
+    assert.equal(await page.locator("tbody tr").count(), 1);
+    assert.equal(await titleText(), title);
+    assert.equal(await source.getAttribute("href"), url);
+    assert.equal(new URL(page.url()).searchParams.get("q"), q);
+  }
+  await page.fill("#q", "חוק קיזוז מיסים");
+  assert.equal(await titleText(), "חוק קיזוז מסים, תש״ם–1980");
+  await page.fill("#q", "פקודת המיסים (גבייה).*");
+  assert.equal(await page.locator("tbody tr").count(), 0);
+  await page.goto(base + "findings.html?type=external&q=" + encodeURIComponent("המיסים"));
+  await page.waitForSelector("td.cited_name");
+  const names = page.locator("td.cited_name");
+  const rows = await names.allTextContents();
+  assert.ok(rows.some(name => name.includes("חוק המסים")));
+  await page.fill("#q", "המסים");
+  assert.deepEqual(await names.allTextContents(), rows);
+});
+
+test("spelling variants retain exact title precedence and distinct Hebrew words", async t => {
+  const page = await open(t, "en", "laws.html");
+  await page.route("**/data/laws.json*", route => route.fulfill({json: [
+    ["חוק המסים", "חוק המסים", 0, 1, 10, 0, 0],
+    ["חוק המיסים", "חוק המיסים", 0, 1, 1, 0, 0],
+    ["חוק צוואה", "חוק צוואה", 0, 1, 1, 0, 0],
+    ["חוק צואה", "חוק צואה", 0, 1, 1, 0, 0]
+  ]}));
+  await page.reload();
+  await page.waitForSelector("td.instrument");
+  const titles = () => page.locator("td.instrument > bdi").evaluateAll(
+    cells => cells.map(cell => cell.firstChild.textContent));
+  await page.fill("#q", "חוק המיסים");
+  assert.deepEqual(await titles(), ["חוק המיסים", "חוק המסים"]);
+  await page.fill("#q", "חוק המסים");
+  assert.deepEqual(await titles(), ["חוק המסים", "חוק המיסים"]);
+  await page.fill("#q", "חוק צוואה");
+  assert.deepEqual(await titles(), ["חוק צוואה"]);
+  await page.fill("#q", "חוק צואה");
+  assert.deepEqual(await titles(), ["חוק צואה"]);
+});
+
+for (const language of ["he", "en"]) {
+  test(language + " learned spellings, unseen queries and exact-only mode", async t => {
+    const page = await open(t, language, "laws.html");
+    const titles = page.locator("td.instrument > bdi");
+    await page.waitForSelector("td.instrument");
+    for (const [query, expected] of [
+      ["חוק פקוח על בתי ספר", "חוק פיקוח על בתי ספר"],
+      ["חוק שרות התעסוקה", "חוק שירות התעסוקה"],
+      ["חוק חנוך ממלכתי", "חוק חינוך ממלכתי"],
+      ["חוק מסוי מיקרקעין", "חוק מיסוי מקרקעין"]
+    ]) {
+      await page.fill("#q", query);
+      assert.ok((await titles.first().textContent()).includes(expected), query);
+      assert.ok(await page.isVisible(".spelling-options"));
+    }
+    const toggle = page.locator(".spelling-options button");
+    await page.fill("#q", "פקודת המיסים (גבייה)");
+    await checkLayout(page);
+    assert.match(await page.innerText(".spelling-options"), /המסים/);
+    await toggle.click();
+    assert.equal(await titles.count(), 0);
+    assert.equal(new URL(page.url()).searchParams.get("exact"), "1");
+    await page.reload();
+    await page.waitForSelector(".message");
+    assert.equal(await titles.count(), 0);
+    await toggle.click();
+    assert.equal(await titles.count(), 1);
+    assert.match(await titles.first().innerText(), /פקודת המסים/);
+    assert.equal(new URL(page.url()).searchParams.has("exact"), false);
+
+    // The generated vocabulary contains both forms, with no evidence for a merge.
+    for (const word of ["צואה", "פטורים", "פיטורים", "שכר", "שכיר", "שוכר", "קלות", "קולות"]) {
+      await page.fill("#q", word);
+      assert.ok(await page.isHidden(".spelling-options"), word);
+    }
+    await page.goto(base + "findings.html?type=external&q=" + encodeURIComponent("המיסים"));
+    await page.waitForSelector("td.cited_name");
+    await toggle.click();
+    assert.equal(await page.locator("td.cited_name").count(), 0);
+    await toggle.click();
+    assert.match(await page.locator("td.cited_name").first().textContent(), /חוק המסים/);
+  });
+}
+
+test("an unavailable spelling index leaves the literal catalog usable", async t => {
+  const page = await open(t, "he", "laws.html");
+  await page.route("**/data/search/spelling.json*", route => route.abort());
+  await page.goto(base + "laws.html?q=" + encodeURIComponent("פקודת המסים (גביה)"));
+  await page.waitForSelector("td.instrument");
+  assert.match(await page.innerText("td.instrument"), /פקודת המסים/);
+  await page.fill("#q", "חוק הלאום");
+  assert.match(await page.innerText("td.instrument"), /מדינת הלאום/);
+});
+
 test("a corrupted answer clears verification and recovers after a valid choice", async t => {
   const page = await open(t, "en", "rules.html", true);
   await rejects(page);
@@ -421,8 +536,11 @@ for (const lang of ["he","en"]) {
     };
     await p.setViewportSize({width:1360,height:920});
     await capture("bills");
+    assert.equal(await p.inputValue("[name=wage]"),"13769");
+    assert.match(await p.innerText("#readings"),lang==="he" ? /אינו מזכיר/ : /does not explicitly name/);
+    assert.match(await p.innerText("#age-note"),/18[.]7%/);
     const totals = () => p.locator(".amount-row .line:first-child bdi").allTextContents();
-    assert.deepEqual(await totals(), [3924,6118,8411,5969].map(money));
+    assert.deepEqual(await totals(), [3924,6209,8536,6059].map(money));
     await p.setViewportSize({width:390,height:844});
     await capture("mobile");
     await p.click("#edit");
@@ -444,18 +562,42 @@ for (const lang of ["he","en"]) {
     const link = await p.evaluate(()=>window.shared);
     assert.match(link, /#mode=sandbox/);
     const amounts=await totals();
-    await p.goto(base+"rules.html");
+    // Exercise fragment-only navigation as well as a fresh page load.
+    await p.goto(base+"impact.html#mode=today&years=25&kids=0");
+    await p.waitForSelector(".alternative");
+    assert.deepEqual(await totals(),[money(4143)]);
+    assert.equal(await p.innerText(".alternative bdi"),money(3681));
+    await capture("spouse");
+    await p.goto(base+"impact.html#mode=today&years=25&partner=0&kids=1");
+    await p.waitForFunction(()=>document.querySelector("[name=kids]").value==="1");
+    assert.deepEqual(await totals(),[money(3629)]);
+    assert.equal(await p.innerText(".alternative bdi"),money(3338));
+    await p.goto(base+"impact.html#mode=bills&older=1&partner=0&kids=0");
+    await p.waitForSelector("#age-note");
+    assert.deepEqual(await totals(),[1941,3442,3442,2754].map(money));
+    await capture("age80");
+    assert.deepEqual(await p.locator(".alternative bdi").allTextContents(),[3546,3546,2858].map(money));
+    await p.check("[name=keep]");
+    assert.deepEqual(await totals(),[1941,3546,3546,2858].map(money));
+    await p.goto(base+"impact.html#mode=bills&wage=9999");
+    await p.waitForSelector("#share:disabled");
+    assert.deepEqual(await totals(),[]);
+    await p.click("[type=reset]");
+    assert.deepEqual(await totals(),[3924,6209,8536,6059].map(money));
     await p.goto(link);
     await p.waitForSelector("#loss-count");
     assert.deepEqual(await totals(), amounts);
+    await p.reload();
+    await p.waitForSelector("#loss-count");
+    assert.deepEqual(await totals(), amounts);
     await p.selectOption("#preset","601");
-    assert.deepEqual(await totals(), [3924,5969].map(money));
+    assert.deepEqual(await totals(), [3924,6059].map(money));
     await p.fill("[name=years]","10");
     await p.fill("[name=delay]","1");
     await p.check("[name=older]");
-    assert.deepEqual(await totals(), [4533,6674].map(money));
+    assert.deepEqual(await totals(), [4949,7436].map(money));
     await p.check("[name=keep]");
-    assert.deepEqual(await totals(), [4533,6805].map(money));
+    assert.deepEqual(await totals(), [4949,7567].map(money));
     await p.fill("[name=own]","101");
     assert.deepEqual(await totals(), []);
     assert.ok(await p.isDisabled("#share"));
@@ -473,7 +615,9 @@ test("Live Knesset API matches the rendered comparison and catalog", async t=>{
     for (const bill of bills) {
       const doc=await (await fetch(new URL(bill.href,root))).json();
       const data=compare(bill.billId,{older:false,partner:true,kids:2,years:0,delay:0});
-      if (doc.pr!==data.pr || doc.billId!==bill.billId || !doc.examples.some(row=>
+      if (doc.pr!==data.pr || doc.billId!==bill.billId || doc.sourceHead!==data.sourceHead ||
+          doc.modelRevision!==data.modelRevision || data.wage!==13769 ||
+          !data.assumptions.seniorityOnChildren || !doc.examples.some(row=>
         row.proposedILS===data.proposedILS && row.todayILS===data.todayILS))
         throw new Error("API report and module disagree");
       results.push(data.proposedILS);
@@ -482,4 +626,14 @@ test("Live Knesset API matches the rendered comparison and catalog", async t=>{
   });
   assert.deepEqual(await page.locator(".amount-row .line:first-child bdi").allTextContents(),
     [3924,...estimates].map(money));
+  await page.fill("[name=years]","25");
+  await page.selectOption("[name=kids]","0");
+  const couple=await page.evaluate(async()=>{
+    const {compare}=await import("./api/v1/pension.js");
+    return compare(2246035,{older:false,partner:true,kids:0,years:25,delay:0});
+  });
+  const today=page.locator(".amount-row").first();
+  assert.equal(await today.locator(".line:first-child bdi").innerText(),money(couple.todayILS));
+  assert.equal(await today.locator(".alternative bdi").innerText(),
+    money(couple.alternatives.withoutSeniorityOnDependants.todayILS));
 });

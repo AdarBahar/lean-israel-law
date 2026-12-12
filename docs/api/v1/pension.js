@@ -1,25 +1,66 @@
 // Public, dependency-free consumer interface. No network or storage calls.
-import {basic, monthly, policies, unit, wages} from "../../pension-model.js";
+import {basic, defaultWage, modelRevision, monthly, policies, unit, wages}
+  from "../../pension-model.js?v=2026-01-01.2";
 
-const ids = [2245935,2246155,2246035];
-const revisions = [
-  "5e4c18bb2c43b186dcd044fcfee83b34e4402c89",
-  "a1dce0bdb39176dab71c0e20dba84d498ea1eea7",
-  "9534e87c738e45aa7e2be9e409d871214e87d35c"
-];
+// Reject a differently cached model instead of attaching this revision's proof to it.
+if (modelRevision !== "2026-01-01.2") throw new Error("Pension model revision mismatch");
 
-function scenario(billId, household, wage, keep) {
-  const plan=policies.find(p=>p.bill===billId);
-  const before=monthly(policies[0],household,wage,keep);
-  const after=monthly(plan,household,wage,keep);
-  const todayILS=Math.round(before/unit), proposedILS=Math.round(after/unit);
-  return {version:1,billId,pr:plan.pr,review:"pending",wage,keep,household:{...household},
-    todayILS,proposedILS,deltaILS:proposedILS-todayILS,
-    exact:{unitsPerILS:unit,today:before,proposed:after,delta:after-before}};
+const sources = new Map([
+  [2245935,"5e4c18bb2c43b186dcd044fcfee83b34e4402c89"],
+  [2246155,"a1dce0bdb39176dab71c0e20dba84d498ea1eea7"],
+  [2246035,"9534e87c738e45aa7e2be9e409d871214e87d35c"]
+]);
+
+const assumptions = Object.freeze({
+  seniorityOnSpouse: true,
+  seniorityOnChildren: true,
+  seniorityNote: "Section 248 does not explicitly name dependant supplements. Kol Zchut includes both. The official worked example covers a spouse. We found no equivalent official child example.",
+  deferralOnAge80: true,
+  deferralOnDependants: false,
+  deferralNote: "Excluding dependants from deferral is provisional.",
+  age80Note: "The bills raise the personal rate above 18.7% but leave §247א unchanged. Zero and retaining 1% of the basic amount are alternative readings.",
+  rounding: "Round the personal amount including age, spouse and each child separately before increments. Round final totals for display. All ties round up."
+});
+
+function policy(billId) {
+  if (!sources.has(billId)) throw new RangeError("Unsupported Knesset bill ID");
+  return policies.find(p=>p.bill===billId);
 }
 
-export function compare(billId, household, wage=13566, keep=false) {
-  if (!ids.includes(billId)) throw new RangeError("Unsupported Knesset bill ID");
+function context(plan) {
+  return {
+    version:1, billId:plan.bill, pr:plan.pr, modelRevision, modelDate:"2026-01-01",
+    source:"https://github.com/sefer-hachukim/laws/pull/"+plan.pr,
+    sourceHead:sources.get(plan.bill), review:"pending",
+    scope:"Gross monthly amount assuming full eligibility. No income or eligibility test.",
+    assumptions
+  };
+}
+
+function scenario(plan, household, wage=defaultWage, keep=false) {
+  const today=monthly(policies[0],household,wage,keep);
+  const proposed=monthly(plan,household,wage,keep);
+  const round=n=>Math.round(n/unit);
+  const todayILS=round(today), proposedILS=round(proposed);
+  const alternatives={};
+  if (household.years && (household.partner || household.kids)) {
+    alternatives.withoutSeniorityOnDependants={
+      todayILS:round(monthly(policies[0],household,wage,keep,false)),
+      proposedILS:round(monthly(plan,household,wage,keep,false))
+    };
+  }
+  if (household.older) {
+    alternatives.otherAge80Reading={
+      keep:!keep, proposedILS:round(monthly(plan,household,wage,!keep))
+    };
+  }
+  return {version:1,billId:plan.bill,pr:plan.pr,review:"pending",wage,keep,household:{...household},
+    todayILS,proposedILS,deltaILS:proposedILS-todayILS,alternatives,
+    exact:{unitsPerILS:unit,today,proposed,delta:proposed-today}};
+}
+
+export function compare(billId, household, wage=defaultWage, keep=false) {
+  const plan=policy(billId);
   if (!wages.includes(wage) || typeof keep!=="boolean") throw new RangeError("Invalid wage or age treatment");
   if (!household || typeof household!=="object" || Array.isArray(household) ||
       Object.keys(household).sort().join(",")!=="delay,kids,older,partner,years" ||
@@ -29,29 +70,36 @@ export function compare(billId, household, wage=13566, keep=false) {
     const n=household[name];
     if (!Number.isInteger(n) || n<0 || n>max) throw new RangeError(name);
   }
-  return scenario(billId,household,wage,keep);
+  return {...context(plan), ...scenario(plan,household,wage,keep)};
 }
 
 export function report(billId) {
-  const index=ids.indexOf(billId);
-  if (index<0) throw new RangeError("Unsupported Knesset bill ID");
-  const q=policies.find(p=>p.bill===billId);
+  const plan=policy(billId);
   const examples=[];
   for (const older of [false,true]) for (const partner of [false,true])
     for (let kids=0;kids<=2;kids++)
-      examples.push(compare(billId,{older,partner,kids,years:0,delay:0}));
-  return {version:1,billId,pr:q.pr,lawId:2000198,section:"244",
-    source:"https://github.com/sefer-hachukim/laws/pull/"+q.pr,
-    sourceHead:revisions[index],modelDate:"2026-01-01",review:"pending",
-    scope:"Full pension assumed. No eligibility or income test. Default reading only.",
-    basicILS:basic,wageOptionsILS:[...wages],rateUnit:"per-thousand",capUnit:"percent",
-    today:{...policies[0]},proposed:{...q},
+      examples.push(scenario(plan,{older,partner,kids,years:0,delay:0}));
+  return {...context(plan),lawId:2000198,section:"244",
+    basicILS:basic,defaultWageILS:defaultWage,wageOptionsILS:[...wages],
+    rateUnit:"per-thousand",capUnit:"percent",
+    today:{...policies[0]},proposed:{...plan},
+    evidence:{
+      spouseExample:"https://www.btl.gov.il/Publications/booklet/hebrew_booklet/Documents/EzrahVatik.pdf#page=2",
+      spouseAndChildrenGuidance:"https://www.kolzchut.org.il/he/תוספת_ותק_לקצבת_זיקנה",
+      statute:"https://www.btl.gov.il/Laws1/00_0001_000000.pdf#page=165"
+    },
     guarantee:{theorem:"IlLaw.OldAge.Impact.bills2026",kind:"no-decrease",
-      scope:"Exact monthly amount, default reading, either listed wage and either keep value."},
-    examples};
+      scope:"After component rounding and before final display rounding, with seniority on both dependant supplements, either wage and either keep value. The legal interpretation is pending review."},
+    examples,
+    seniorityExamples:[
+      scenario(plan,{older:false,partner:true,kids:0,years:25,delay:0}),
+      scenario(plan,{older:false,partner:false,kids:1,years:25,delay:0})
+    ]};
 }
 
 export function catalog() {
-  return {version:1,resource:"old-age-pension",review:"pending",
-    bills:ids.map(billId=>({billId,pr:policies.find(p=>p.bill===billId).pr,href:billId+".json"}))};
+  return {version:1,resource:"old-age-pension",review:"pending",modelRevision,
+    bills:Array.from(sources,([billId,sourceHead])=>({
+      billId,pr:policy(billId).pr,sourceHead,href:billId+".json"
+    }))};
 }

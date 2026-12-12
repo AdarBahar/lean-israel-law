@@ -13,13 +13,34 @@ Match on Knesset bill ID. 2245935, 2246155 and 2246035 correspond to
 Live Knesset PRs 359, 402 and 601 respectively. GET `2246035.json` for example.
 Each response includes a pinned sourceHead, both sets of rates, the scope of the
 Lean result and 12 example households at zero insurance and deferral years.
-Each example uses the lower wage and keep=false. Rates are thousandths (200 = 20%).
+The examples use the §2 wage (₪13,769) and keep=false. Two additional
+`seniorityExamples` show a spouse and one child separately at 25 years.
+Rates are thousandths (200 = 20%).
 The seniority cap is a percentage. The examples assume full eligibility.
 
-For an integration, compare sourceHead with the proposal revision you display.
+## Interpretation and revision checks
+
+**Seniority on dependants is an assumption.** Section 248 does not explicitly
+name spouse or child supplements. The model includes both. [Kol Zchut](https://www.kolzchut.org.il/he/תוספת_ותק_לקצבת_זיקנה)
+supports both, while the [official example](https://www.btl.gov.il/Publications/booklet/hebrew_booklet/Documents/EzrahVatik.pdf#page=2)
+covers a spouse. We found no equivalent official child example. Deferral
+includes seniority and the age-80 supplement but provisionally excludes
+dependants. The age-80 treatment under each draft also remains open.
+
+Read `assumptions` on the report or `compare()` result. Keep this context
+with any example you extract. For households with dependants and seniority,
+`alternatives.withoutSeniorityOnDependants` gives both monthly totals under
+the narrower interpretation. For age 80+, `alternatives.otherAge80Reading`
+shows the other keep value and proposed total. Each alternative changes one
+assumption. The Lean guarantee covers the primary seniority reading only.
+
+Match `modelRevision` across the catalog, report and local results. The model
+date identifies the rate period, while the revision identifies the calculation.
+Compare `sourceHead` with the proposal revision you display.
 Hide stale or absent comparisons and handle non-200 or non-JSON responses.
 Show the pending review label, assumptions and source with every estimate.
-The reports are pinned snapshots. The twice-daily scanner does not rewrite them.
+The twice-daily scanner flags changed or missing proposals in its report.
+It leaves the pinned snapshots intact pending review.
 
 ## Calculate locally
 
@@ -30,20 +51,23 @@ query parameters. No account, server-side execution or household data transfer i
 import { compare } from "./api/v1/pension.js"; // from the root of the preview
 const result = compare(2246035, {
   older: true, partner: true, kids: 2, years: 10, delay: 1
-}, 13566, false);
-console.log(result.todayILS, result.proposedILS, result.deltaILS); // 4533 6674 2141
+}, 13769, false);
+console.log(result.todayILS, result.proposedILS, result.deltaILS); // 4949 7436 2487
 ```
 
 Use integer bill IDs. Supply exactly five fields. older means age 80 or above,
 partner means an eligible dependent spouse, kids is 0, 1 or 2 (2 includes more),
 years is 0–60 insurance years, delay is 0–10 credited deferral years. Both flags
-are booleans and counts are integers. The optional wage is 13566 or 13769 ILS.
+are booleans and counts are integers. The optional wage defaults to 13769 ILS. The alternative is 13566 ILS.
 The fourth argument preserves the existing age supplement if true. By default
 the bill's age supplement is floored at zero. Invalid shapes raise TypeError,
 unsupported ranges or IDs raise RangeError.
 
 Money values ending in ILS are whole monthly shekels. deltaILS compares rounded
-totals. exact uses integers in ten-millionths of a shekel before rounding.
+totals. First round the combined personal and age amount, spouse amount and
+each child amount separately to whole shekels, halves up. Then apply the
+increments. `exact` uses integers in ten-millionths of a shekel after these
+steps and before final display rounding.
 See [model limits](blocks/old-age-pension.md) and [proof](IlLaw/PensionImpact.lean).
 The proof concerns formulas under explicit assumptions. Human source review is pending.
 Run `node tools/pension-api.mjs --write` to regenerate and

@@ -1,6 +1,6 @@
 import unittest
 
-from live_knesset import compare_pull, markdown, totals, body_citations
+from live_knesset import compare_pull, markdown, totals, body_citations, pension_rechecks
 
 
 BILL = '---\nproposed_applied: "1/1"\nproposed_not_applied: []\n---\n'
@@ -14,6 +14,16 @@ def fixture(new, bill=BILL, old=BASE):
 
 
 class LiveKnesset(unittest.TestCase):
+    def test_pension_revision_changes_and_scan_scope(self):
+        catalog = dict(bills=[dict(pr=601, billId=2246035, sourceHead='pinned')])
+        self.assertEqual(pension_rechecks([], False, catalog), [])
+        self.assertEqual(pension_rechecks([dict(number=601, head='pinned')], True, catalog), [])
+        missing = pension_rechecks([], True, catalog)
+        self.assertIsNone(missing[0]['observed'])
+        changed = pension_rechecks([dict(number=601, head='new')], False, catalog)
+        self.assertEqual(changed[0]['observed'], 'new')
+        self.assertIn('2246035', markdown(dict(pulls=[], pension_rechecks=changed)))
+
     def test_target_deleted_and_restored(self):
         deleted = BASE.split('### 2')[0]
         pr = fixture(deleted)

@@ -2,14 +2,26 @@
   "version": 1,
   "billId": 2246035,
   "pr": 601,
-  "lawId": 2000198,
-  "section": "244",
+  "modelRevision": "2026-01-01.2",
+  "modelDate": "2026-01-01",
   "source": "https://github.com/sefer-hachukim/laws/pull/601",
   "sourceHead": "9534e87c738e45aa7e2be9e409d871214e87d35c",
-  "modelDate": "2026-01-01",
   "review": "pending",
-  "scope": "Full pension assumed. No eligibility or income test. Default reading only.",
+  "scope": "Gross monthly amount assuming full eligibility. No income or eligibility test.",
+  "assumptions": {
+    "seniorityOnSpouse": true,
+    "seniorityOnChildren": true,
+    "seniorityNote": "Section 248 does not explicitly name dependant supplements. Kol Zchut includes both. The official worked example covers a spouse. We found no equivalent official child example.",
+    "deferralOnAge80": true,
+    "deferralOnDependants": false,
+    "deferralNote": "Excluding dependants from deferral is provisional.",
+    "age80Note": "The bills raise the personal rate above 18.7% but leave §247א unchanged. Zero and retaining 1% of the basic amount are alternative readings.",
+    "rounding": "Round the personal amount including age, spouse and each child separately before increments. Round final totals for display. All ties round up."
+  },
+  "lawId": 2000198,
+  "section": "244",
   "basicILS": 10382,
+  "defaultWageILS": 13769,
   "wageOptionsILS": [
     13566,
     13769
@@ -34,10 +46,15 @@
     "child": 70,
     "cap": 50
   },
+  "evidence": {
+    "spouseExample": "https://www.btl.gov.il/Publications/booklet/hebrew_booklet/Documents/EzrahVatik.pdf#page=2",
+    "spouseAndChildrenGuidance": "https://www.kolzchut.org.il/he/תוספת_ותק_לקצבת_זיקנה",
+    "statute": "https://www.btl.gov.il/Laws1/00_0001_000000.pdf#page=165"
+  },
   "guarantee": {
     "theorem": "IlLaw.OldAge.Impact.bills2026",
     "kind": "no-decrease",
-    "scope": "Exact monthly amount, default reading, either listed wage and either keep value."
+    "scope": "After component rounding and before final display rounding, with seniority on both dependant supplements, either wage and either keep value. The legal interpretation is pending review."
   },
   "examples": [
     {
@@ -45,7 +62,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": false,
@@ -55,13 +72,14 @@
         "delay": 0
       },
       "todayILS": 1838,
-      "proposedILS": 2713,
-      "deltaILS": 875,
+      "proposedILS": 2754,
+      "deltaILS": 916,
+      "alternatives": {},
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 18376140000,
-        "proposed": 27132000000,
-        "delta": 8755860000
+        "today": 18380000000,
+        "proposed": 27540000000,
+        "delta": 9160000000
       }
     },
     {
@@ -69,7 +87,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": false,
@@ -79,13 +97,14 @@
         "delay": 0
       },
       "todayILS": 2419,
-      "proposedILS": 3663,
-      "deltaILS": 1244,
+      "proposedILS": 3718,
+      "deltaILS": 1299,
+      "alternatives": {},
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 24190060000,
-        "proposed": 36628200000,
-        "delta": 12438140000
+        "today": 24190000000,
+        "proposed": 37180000000,
+        "delta": 12990000000
       }
     },
     {
@@ -93,7 +112,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": false,
@@ -103,13 +122,14 @@
         "delay": 0
       },
       "todayILS": 3000,
-      "proposedILS": 4612,
-      "deltaILS": 1612,
+      "proposedILS": 4682,
+      "deltaILS": 1682,
+      "alternatives": {},
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 30003980000,
-        "proposed": 46124400000,
-        "delta": 16120420000
+        "today": 30000000000,
+        "proposed": 46820000000,
+        "delta": 16820000000
       }
     },
     {
@@ -117,7 +137,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": false,
@@ -127,13 +147,14 @@
         "delay": 0
       },
       "todayILS": 2762,
-      "proposedILS": 4070,
-      "deltaILS": 1308,
+      "proposedILS": 4131,
+      "deltaILS": 1369,
+      "alternatives": {},
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 27616120000,
-        "proposed": 40698000000,
-        "delta": 13081880000
+        "today": 27620000000,
+        "proposed": 41310000000,
+        "delta": 13690000000
       }
     },
     {
@@ -141,7 +162,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": false,
@@ -151,13 +172,14 @@
         "delay": 0
       },
       "todayILS": 3343,
-      "proposedILS": 5019,
-      "deltaILS": 1676,
+      "proposedILS": 5095,
+      "deltaILS": 1752,
+      "alternatives": {},
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 33430040000,
-        "proposed": 50194200000,
-        "delta": 16764160000
+        "today": 33430000000,
+        "proposed": 50950000000,
+        "delta": 17520000000
       }
     },
     {
@@ -165,7 +187,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": false,
@@ -175,13 +197,14 @@
         "delay": 0
       },
       "todayILS": 3924,
-      "proposedILS": 5969,
-      "deltaILS": 2045,
+      "proposedILS": 6059,
+      "deltaILS": 2135,
+      "alternatives": {},
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 39243960000,
-        "proposed": 59690400000,
-        "delta": 20446440000
+        "today": 39240000000,
+        "proposed": 60590000000,
+        "delta": 21350000000
       }
     },
     {
@@ -189,7 +212,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": true,
@@ -199,13 +222,19 @@
         "delay": 0
       },
       "todayILS": 1941,
-      "proposedILS": 2713,
-      "deltaILS": 772,
+      "proposedILS": 2754,
+      "deltaILS": 813,
+      "alternatives": {
+        "otherAge80Reading": {
+          "keep": true,
+          "proposedILS": 2858
+        }
+      },
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 19414340000,
-        "proposed": 27132000000,
-        "delta": 7717660000
+        "today": 19410000000,
+        "proposed": 27540000000,
+        "delta": 8130000000
       }
     },
     {
@@ -213,7 +242,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": true,
@@ -222,14 +251,20 @@
         "years": 0,
         "delay": 0
       },
-      "todayILS": 2523,
-      "proposedILS": 3663,
-      "deltaILS": 1140,
+      "todayILS": 2522,
+      "proposedILS": 3718,
+      "deltaILS": 1196,
+      "alternatives": {
+        "otherAge80Reading": {
+          "keep": true,
+          "proposedILS": 3822
+        }
+      },
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 25228260000,
-        "proposed": 36628200000,
-        "delta": 11399940000
+        "today": 25220000000,
+        "proposed": 37180000000,
+        "delta": 11960000000
       }
     },
     {
@@ -237,7 +272,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": true,
@@ -246,14 +281,20 @@
         "years": 0,
         "delay": 0
       },
-      "todayILS": 3104,
-      "proposedILS": 4612,
-      "deltaILS": 1508,
+      "todayILS": 3103,
+      "proposedILS": 4682,
+      "deltaILS": 1579,
+      "alternatives": {
+        "otherAge80Reading": {
+          "keep": true,
+          "proposedILS": 4786
+        }
+      },
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 31042180000,
-        "proposed": 46124400000,
-        "delta": 15082220000
+        "today": 31030000000,
+        "proposed": 46820000000,
+        "delta": 15790000000
       }
     },
     {
@@ -261,7 +302,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": true,
@@ -271,13 +312,19 @@
         "delay": 0
       },
       "todayILS": 2865,
-      "proposedILS": 4070,
-      "deltaILS": 1205,
+      "proposedILS": 4131,
+      "deltaILS": 1266,
+      "alternatives": {
+        "otherAge80Reading": {
+          "keep": true,
+          "proposedILS": 4235
+        }
+      },
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 28654320000,
-        "proposed": 40698000000,
-        "delta": 12043680000
+        "today": 28650000000,
+        "proposed": 41310000000,
+        "delta": 12660000000
       }
     },
     {
@@ -285,7 +332,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": true,
@@ -294,14 +341,20 @@
         "years": 0,
         "delay": 0
       },
-      "todayILS": 3447,
-      "proposedILS": 5019,
-      "deltaILS": 1572,
+      "todayILS": 3446,
+      "proposedILS": 5095,
+      "deltaILS": 1649,
+      "alternatives": {
+        "otherAge80Reading": {
+          "keep": true,
+          "proposedILS": 5199
+        }
+      },
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 34468240000,
-        "proposed": 50194200000,
-        "delta": 15725960000
+        "today": 34460000000,
+        "proposed": 50950000000,
+        "delta": 16490000000
       }
     },
     {
@@ -309,7 +362,7 @@
       "billId": 2246035,
       "pr": 601,
       "review": "pending",
-      "wage": 13566,
+      "wage": 13769,
       "keep": false,
       "household": {
         "older": true,
@@ -318,14 +371,82 @@
         "years": 0,
         "delay": 0
       },
-      "todayILS": 4028,
-      "proposedILS": 5969,
-      "deltaILS": 1941,
+      "todayILS": 4027,
+      "proposedILS": 6059,
+      "deltaILS": 2032,
+      "alternatives": {
+        "otherAge80Reading": {
+          "keep": true,
+          "proposedILS": 6163
+        }
+      },
       "exact": {
         "unitsPerILS": 10000000,
-        "today": 40282160000,
-        "proposed": 59690400000,
-        "delta": 19408240000
+        "today": 40270000000,
+        "proposed": 60590000000,
+        "delta": 20320000000
+      }
+    }
+  ],
+  "seniorityExamples": [
+    {
+      "version": 1,
+      "billId": 2246035,
+      "pr": 601,
+      "review": "pending",
+      "wage": 13769,
+      "keep": false,
+      "household": {
+        "older": false,
+        "partner": true,
+        "kids": 0,
+        "years": 25,
+        "delay": 0
+      },
+      "todayILS": 4143,
+      "proposedILS": 6197,
+      "deltaILS": 2054,
+      "alternatives": {
+        "withoutSeniorityOnDependants": {
+          "todayILS": 3681,
+          "proposedILS": 5508
+        }
+      },
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 41430000000,
+        "proposed": 61965000000,
+        "delta": 20535000000
+      }
+    },
+    {
+      "version": 1,
+      "billId": 2246035,
+      "pr": 601,
+      "review": "pending",
+      "wage": 13769,
+      "keep": false,
+      "household": {
+        "older": false,
+        "partner": false,
+        "kids": 1,
+        "years": 25,
+        "delay": 0
+      },
+      "todayILS": 3629,
+      "proposedILS": 5577,
+      "deltaILS": 1948,
+      "alternatives": {
+        "withoutSeniorityOnDependants": {
+          "todayILS": 3338,
+          "proposedILS": 5095
+        }
+      },
+      "exact": {
+        "unitsPerILS": 10000000,
+        "today": 36285000000,
+        "proposed": 55770000000,
+        "delta": 19485000000
       }
     }
   ]

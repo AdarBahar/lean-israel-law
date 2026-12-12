@@ -1,5 +1,7 @@
 // Same units as IlLaw/PensionImpact.lean. All arithmetic before display is
 // integral and stays below Number.MAX_SAFE_INTEGER within these bounds.
+export const modelRevision = "2026-01-01.2";
+export const defaultWage = 13769;
 export const unit = 10000000;
 export const basic = 10382;
 export const wages = [13566,13769];
@@ -9,12 +11,20 @@ export const policies = [
   {pr:402, bill:2246155, basis:"wage", own:250, spouse:130, child:120, cap:50},
   {pr:601, bill:2246035, basis:"wage", own:200, spouse:100, child:70, cap:50},
 ];
-export function monthly(q, f, wage, keep) {
+// Starting components are in thousandths of a shekel, rounded half up.
+// Combine personal and age-80 rates first to reproduce the published ₪1,941.
+const roundBase = x => Math.floor((x + 500) / 1000);
+
+export function monthly(q, f, wage, keep, seniorityOnDependants = true) {
   const base = q.basis === "basic" ? basic : wage;
   const extra = keep ? 10 * basic : Math.max(187 - q.own, 0) * base;
-  const personal = q.own * base + (f.older ? extra : 0);
-  return personal * (100 + Math.min(2 * f.years, q.cap)) * (100 + 5 * f.delay)
-    + ((f.partner ? q.spouse : 0) + Math.min(2, f.kids) * q.child) * base * 10000;
+  const personal = roundBase(q.own * base + (f.older ? extra : 0));
+  const spouse = f.partner ? roundBase(q.spouse * base) : 0;
+  const children = Math.min(2, f.kids) * roundBase(q.child * base);
+  const seniority = 100 + Math.min(2 * f.years, q.cap);
+  // §248 is ambiguous about dependants. Deferral provisionally excludes them.
+  const dependants = (spouse + children) * (seniorityOnDependants ? seniority : 100);
+  return (personal * seniority * (100 + 5 * f.delay) + dependants * 100) * 1000;
 }
 
 // Representative scenarios, equally counted. This is not population data.

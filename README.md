@@ -34,8 +34,11 @@ from Calculators. Compare the January 2026 model with Live Knesset
 Links include household inputs in the URL fragment. Share hypothetical examples only.
 
 [Lean](IlLaw/PensionImpact.lean) proves a non-decrease for these bills under
-the default reading, two wage assumptions and two age-80 treatments.
-The [legal reading](blocks/old-age-pension.md) awaits human review.
+two wage choices and two age-80 treatments. The simulator rounds base
+components first and includes spouse and child supplements in seniority.
+**Section 248 is ambiguous about dependants.** The simulator also shows
+the alternative when it changes the amount. See [evidence and open questions](blocks/old-age-pension.md).
+The estimates assume deferral excludes dependants. Legal review is pending.
 The sandbox samples 2,232 scenarios without population weights or a general guarantee.
 
 ## Find a law by topic
@@ -49,6 +52,20 @@ words can occur in different sections of one law. A match shows an indexed
 spelling and its occurrence count. The source link opens the pinned
 Wikisource revision. This is a word search with common prefixes and
 selected variants, so synonyms can still yield different results.
+
+**Hebrew spelling.** Try [פקודת המיסים](https://matanpaul.github.io/lean-israel-law/laws.html?q=פקודת+המיסים)
+or [חוק חנוך ממלכתי](https://matanpaul.github.io/lean-israel-law/laws.html?q=חוק+חנוך+ממלכתי).
+The catalog, findings filter and MCP search use an [index learned from the
+snapshot](tools/hebrew_spelling.py). It compares Wikisource redirects with
+law titles and looks for spelling differences in recurring phrases.
+For an unfamiliar word of at least four letters, search can also try
+adding or removing one internal י or ו when there is a single plausible
+match in the indexed vocabulary.
+
+The site shows the extra spellings it searches. Choose **Use exact spelling**
+to disable expansion. Some variants may be missed and different words can
+share a spelling. Results keep the original text, and expansion never
+changes citation targets or Lean proofs.
 
 The [index builder](tools/search_index.py) splits the text index into 256
 files so a query only needs the relevant ones. A UI-only rebuild checks and

@@ -1,4 +1,5 @@
 // Shared navigation, search and pagination for the two data pages.
+
 (() => {
   const $ = selector => document.querySelector(selector);
   const laws = document.body.classList.contains("laws");
@@ -7,12 +8,49 @@
   const params = new URLSearchParams(location.search);
   const pageSize = 25;
   let page = Number(params.get("page")) || 1;
-  let data, rows, columns;
+  let data, rows, columns, spelling;
+  let exactSpelling = params.get("exact") === "1";
+  const spellingOptions = el("div", null, "spelling-options");
+  spellingOptions.hidden = true;
+  const spellingHint = el("span");
+  const spellingToggle = el("button", null, "link");
+  spellingToggle.type = "button";
+  spellingToggle.onclick = () => {
+    exactSpelling = !exactSpelling;
+    page = 1;
+    draw();
+  };
+  spellingOptions.append(spellingHint, spellingToggle);
+  results.before(spellingOptions);
   const tr = (he, en) => document.documentElement.lang === "he" ? he : en;
   const fmt = n => n.toLocaleString("en-US");
   const normalize = text => text.toLowerCase().replace(/["'\u05f3\u05f4“”]/g, "")
     .replace(/[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
     .replace(/[:־–—-]/g, " ").replace(/\s+/g, " ").trim();
+
+  function searchTest(text, exact = false) {
+    const pattern = !exactSpelling && spelling.spellingPattern(text);
+    if (!pattern) return exact ? value => value === text : value => value.includes(text);
+    const re = new RegExp(exact ? "^" + pattern + "$" : pattern);
+    return value => re.test(value);
+  }
+
+  function showSpellings(query) {
+    const words = new Set(query.match(/[א-ת]+/g) || []);
+    const others = new Set();
+    for (const word of words) {
+      for (const form of spelling.spellings(word).slice(1)) others.add(form);
+    }
+    spellingOptions.hidden = !query || (!others.size && !exactSpelling);
+    if (spellingOptions.hidden) return;
+    spellingHint.textContent = exactSpelling
+      ? tr("החיפוש מוגבל לכתיב שהוקלד", "Using the spelling you entered")
+      : tr("החיפוש כולל גם ", "Also searching for ");
+    if (!exactSpelling) spellingHint.append(el("bdi", [...others].join(", ")));
+    spellingToggle.textContent = exactSpelling
+      ? tr("חיפוש גם בכתיב חלופי", "Include spelling variants")
+      : tr("כתיב מדויק בלבד", "Use exact spelling");
+  }
 
   // Search hints only. Nicknames may describe past amendments or multiple laws.
   // Keys are Knesset IDs. Keep the source titles and proof inputs unchanged.
@@ -139,7 +177,8 @@
   // handles other topics, with prefixes such as ב, ל and ה.
   const wills = ["צוואה", "צוואות", "צוואת", "צוואתו", "צוואתה", "צוואותיהם", "צוואותיהן"];
   function variants(term) {
-    return /^(?:ו?[הבכלמש]?)?צווא(?:ה|ות|ת|תו|תה|ותיהם|ותיהן)$/.test(term) ? wills : [term];
+    if (exactSpelling) return [term];
+    return /^(?:ו?[הבכלמש]?)?צווא(?:ה|ות|ת|תו|תה|ותיהם|ותיהן)$/.test(term) ? wills : spelling.spellings(term);
   }
   function readSearchFile(key) {
     if (!files.has(key)) {
@@ -176,23 +215,24 @@
     return matches;
   }
 
-  function updateTextSearch(query, terms) {
-    if (searchKey === query) return;
-    searchKey = query;
+  function updateTextSearch(query, terms, sameTitle) {
+    const key = JSON.stringify([query, exactSpelling]);
+    if (searchKey === key) return;
+    searchKey = key;
     clearTimeout(timer);
     matchedText.clear();
     pending = "";
     // Keep known titles and aliases precise. For topics, intersect the
     // posting lists so every word must occur in the same instrument.
     if (!terms.length || !terms.every(t => /^[א-ת]{3,}$/.test(t)) ||
-        [...lawIndex.values()].some(v => v.titles.includes(query) ||
-          v.aliases.some(alias => alias.key === query))) return;
+        [...lawIndex.values()].some(v => v.titles.some(sameTitle) ||
+          v.aliases.some(alias => sameTitle(alias.key)))) return;
     pending = "loading";
     timer = setTimeout(async () => {
       try {
         const [metadata,...lists] = await Promise.all([readSearchFile("manifest"),
           ...[...new Set(terms)].map(postings)]);
-        if (searchKey !== query) return;
+        if (searchKey !== key) return;
         if (metadata.revisions.length !== data.length) throw Error("Index mismatch");
         lists.sort((a,b) => a.size-b.size);
         for (const [id, first] of lists[0]) {
@@ -202,7 +242,7 @@
         }
         pending = "";
       } catch {
-        if (searchKey !== query) return;
+        if (searchKey !== key) return;
         pending = "error";
       }
       draw();
@@ -219,25 +259,33 @@
     return node;
   }
 
-  function searchLaws(query, terms) {
-    updateTextSearch(query, terms);
+  function searchLaws(query, terms, tests) {
+    const sameTitle = searchTest(query, true);
+    updateTextSearch(query, terms, sameTitle);
     matchedAliases.clear();
     if (!terms.length) return rows;
-    const official = [], exact = [], partial = [];
+    const official = [], alternate = [], exactAlias = [], partial = [];
     for (const row of rows) {
       const { titles, aliases } = lawIndex.get(row);
-      const missing = terms.filter(term => !titles.some(title => title.includes(term)));
-      const direct = aliases.find(alias => alias.key === query);
+      if (titles.includes(query)) {
+        official.push(row);
+        continue;
+      }
+      if (titles.some(sameTitle)) {
+        alternate.push(row);
+        continue;
+      }
+      const missing = tests.filter(test => !titles.some(test));
+      const direct = aliases.find(alias => sameTitle(alias.key));
       // Require one alias to cover all terms missing from the official title.
       const match = direct || (missing.length && aliases.find(alias =>
-        missing.every(term => alias.key.includes(term))));
+        missing.every(test => test(alias.key))));
       if (missing.length && !match) continue;
-      if (match && !titles.includes(query)) matchedAliases.set(row, match.name);
-      if (titles.includes(query)) official.push(row);
-      else if (direct) exact.push(row);
+      if (match) matchedAliases.set(row, match.name);
+      if (direct) exactAlias.push(row);
       else partial.push(row);
     }
-    const titles = official.concat(exact, partial);
+    const titles = official.concat(alternate, exactAlias, partial);
     const seen = new Set(titles);
     const body = rows.filter(row => matchedText.has(row) && !seen.has(row));
     if (!$("#sort").value) body.sort((a,b) => matchedText.get(b).score - matchedText.get(a).score);
@@ -501,6 +549,8 @@
       if (input.value) url.searchParams.set(input.id, input.value);
       else url.searchParams.delete(input.id);
     }
+    if (exactSpelling) url.searchParams.set("exact", "1");
+    else url.searchParams.delete("exact");
     if (n > 1) url.searchParams.set("page", n);
     else url.searchParams.delete("page");
     return url;
@@ -575,11 +625,13 @@
     // Vocalized צַוָּאָה uses a single vav where unpointed צוואה uses two.
     const query = normalize(laws ? q.value.replace(/צ[ַָּ]+ו[ָּ]+א[ַָ]*ה/g, "צוואה") : q.value);
     const terms = query.split(" ").filter(Boolean);
+    showSpellings(query);
     if (laws) $("#sort").options[0].textContent = query ? tr("לפי התאמה", "Best match") :
       tr("הכי הרבה הפניות", "Most references");
-    const filtered = laws ? searchLaws(query, terms) : !terms.length ? rows : rows.filter(row => {
+    const tests = terms.map(term => searchTest(term));
+    const filtered = laws ? searchLaws(query, terms, tests) : !terms.length ? rows : rows.filter(row => {
       const index = normalize(row.join(" ") + " " + row.map(label).join(" "));
-      return terms.every(term => index.includes(term));
+      return tests.every(test => test(index));
     });
     const pages = Math.ceil(filtered.length / pageSize);
     if (!laws || pending !== "loading") page = Math.max(1, Math.min(pages, Math.trunc(page)));
@@ -598,6 +650,7 @@
       const clear = el("button", tr("ניקוי סינון", "Clear filters"), "link");
       clear.onclick = () => {
         q.value = "";
+        exactSpelling = false;
         if (laws) $("#filter").value = "";
         reset();
         q.focus();
@@ -634,27 +687,38 @@
     refresh();
   }
   q.value = params.get("q") || "";
-  q.addEventListener("input", () => { page = 1; draw(); });
+  q.addEventListener("input", () => {
+    if (!q.value.trim()) exactSpelling = false;
+    page = 1;
+    draw();
+  });
   document.querySelectorAll(".browse select").forEach(input => {
     if (laws && params.has(input.id)) {
       input.value = params.get(input.id);
       if (input.selectedIndex < 0) input.selectedIndex = 0;
     }
     input.addEventListener("change", () => {
-      if (!laws) q.value = "";
+      if (!laws) { q.value = ""; exactSpelling = false; }
       reset();
     });
   });
   results.textContent = tr("טוען נתונים…", "Loading…");
   document.addEventListener("langchange", refresh);
-  const version = new URL(document.currentScript.src).search;
-  fetch((laws ? "data/laws.json" : "data/results.json") + version)
+  const version = new URL(import.meta.url).search;
+  const records = fetch((laws ? "data/laws.json" : "data/results.json") + version)
     .then(response => {
       if (!response.ok) throw Error(response.status);
       return response.json();
-    })
-    .then(payload => {
+    });
+  // A missing spelling file must leave literal titles, aliases and reports usable.
+  const spellingIndex = Promise.all([
+    import("./hebrew-spelling.js" + version), readSearchFile("spelling")
+  ]).then(([module, index]) => module.createSpellingSearch(index))
+    .catch(() => ({spellings: word => [word], spellingPattern: () => null}));
+  Promise.all([records, spellingIndex])
+    .then(([payload, index]) => {
       data = payload;
+      spelling = index;
       if (laws) indexLaws();
       refresh();
     })

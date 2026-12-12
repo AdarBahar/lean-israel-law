@@ -1,4 +1,4 @@
-import {monthly, policies, scan, unit} from "./pension-model.js";
+import {monthly, policies, scan, unit} from "./pension-model.js?v=2026-01-01.2";
 
 const $ = id => document.getElementById(id);
 const form = $("facts");
@@ -6,15 +6,31 @@ const fields = form.elements;
 const tr = (he,en) => document.documentElement.lang === "he" ? he : en;
 const fmt = n => n.toLocaleString("en-US");
 const cash = n => "₪" + fmt(Math.round(n/unit));
-const params = new URLSearchParams(location.hash.slice(1));
 const tabs = [...document.querySelectorAll("#modes button")];
-let mode = tabs.find(b=>b.dataset.mode===params.get("mode"))?.dataset.mode || "bills";
 const inputs = [...fields].filter(el=>el.name);
-for (const el of inputs) {
-  if (!params.has(el.name)) continue;
-  const value = params.get(el.name);
-  if (el.type==="checkbox") el.checked = value==="1";
-  else if (el.type==="number" || [...el.options].some(opt=>opt.value===value)) el.value=value;
+let mode, invalidLink;
+
+function restoreScenario() {
+  if (mode && location.hash === "#main") return; // Site-wide skip link.
+  const params = new URLSearchParams(location.hash.slice(1));
+  form.reset();
+  mode = params.get("mode") ?? "bills";
+  invalidLink = params.getAll("mode").length > 1 || !tabs.some(tab => tab.dataset.mode === mode);
+  if (invalidLink) mode = "bills";
+  for (const el of inputs) {
+    if (!params.has(el.name)) continue;
+    const value = params.get(el.name);
+    if (params.getAll(el.name).length !== 1) invalidLink = true;
+    if (el.type === "checkbox") {
+      if (value !== "0" && value !== "1") invalidLink = true;
+      el.checked = value === "1";
+    } else {
+      el.value = value;
+      if (!el.value) invalidLink = true;
+    }
+  }
+  expand(invalidLink || inputs.some(el => !el.validity.valid));
+  render();
 }
 const number = name => Number(fields[name].value);
 const checked = name => fields[name].checked;
@@ -40,7 +56,13 @@ function render() {
   $("custom").querySelectorAll("input,select").forEach(el=>el.disabled=mode!=="sandbox");
   $("share").textContent=tr("העתקת קישור לתרחיש","Copy scenario link");
   $("distribution").replaceChildren();
-  $("share").disabled=!form.checkValidity();
+  $("readings").hidden = true;
+  $("share").disabled=invalidLink || !form.checkValidity();
+  if (invalidLink) {
+    $("answer").textContent=tr("הקישור מכיל ערכים לא תקינים. אפסו את הנתונים כדי להתחיל מחדש.",
+      "This scenario link contains invalid inputs. Reset the inputs to start again.");
+    return;
+  }
   if ($("share").disabled) {
     $("answer").textContent=tr("בדקו את השדות המסומנים ואת טווחי הערכים.","Check the highlighted values and their allowed ranges.");
     return;
@@ -48,6 +70,8 @@ function render() {
   const f={older:checked("older"),partner:checked("partner"),kids:number("kids"),
     years:number("years"),delay:number("delay")};
   const wage=number("wage"), keep=checked("keep");
+  $("readings").hidden = false;
+  $("age-note").hidden = mode !== "bills";
   const custom={basis:fields.basis.value,cap:number("cap")};
   for (const name of rates) custom[name]=Math.round(number(name)*10);
   const [law]=policies;
@@ -59,15 +83,31 @@ function render() {
   const rows=list.map((q,i)=>{
     const delta=Math.round(amounts[i]/unit)-Math.round(amounts[0]/unit);
     const change=delta===0?"±₪0":(delta>0?"+":"−")+"₪"+fmt(Math.abs(delta));
+    const alternatives=[];
+    const alternative = (label, amount) =>
+      `<small class="alternative">${label} <bdi>${cash(amount)}</bdi></small>`;
+    if (f.years && (f.partner || f.kids)) {
+      const personalOnly = monthly(q, f, wage, keep, false);
+      if (cash(personalOnly) !== cash(amounts[i])) {
+        alternatives.push(alternative(tr("ללא ותק על תוספות התלויים","Without seniority on dependant supplements"), personalOnly));
+      }
+    }
+    if (mode === "bills" && i && f.older) {
+      alternatives.push(alternative(keep ? tr("ללא תוספת גיל","Without the age supplement") :
+        tr("עם שמירת תוספת הגיל","Keeping the age supplement"), monthly(q, f, wage, !keep)));
+    }
     return `<div class="amount-row">
       <div class="line"><strong>${name(q)}</strong><bdi>${cash(amounts[i])}</bdi></div>
       <div class="track"><div style="width:${100*amounts[i]/max}%"></div></div>
       <div class="line"><small><bdi dir="ltr">${rates.map(k=>q[k]/10+"%").join(" / ")}</bdi>
       · ${q.basis==="basic"?tr("בסיס","Basic"):tr("שכר","Wage")} · ${tr("תקרה","Cap")} ${q.cap}%</small>
-      ${i?`<bdi class="${delta<0?"loss":"gain"}">${change}</bdi>`:""}</div></div>`;
+      ${i?`<bdi class="${delta<0?"loss":"gain"}">${change}</bdi>` : ""}</div>${alternatives.join("")}</div>`;
   }).join("");
+  const assumptions = mode === "today" ? "" : `<br><small>${tr("שכר ממוצע","Average wage")} <bdi>₪${fmt(wage)}</bdi>${f.older ? " · " + (keep ?
+    tr("שמירת תוספת גיל","Age supplement retained") : mode === "bills" ?
+    tr("ללא תוספת גיל בהצעות","No age supplement in bill totals") : tr("השלמה עד 18.7%","Top up to 18.7%")) : ""}</small>`;
   $("answer").innerHTML=`<h2>${tr("קצבה חודשית משוערת","Estimated monthly pension")}</h2>
-    <small>${describe(f)}</small><br>
+    <small>${describe(f)}</small>${assumptions}<br>
     <small>${tr("אחוזים לפי סדר: מקבל הקצבה / בן או בת זוג / כל ילד","Rates in order of recipient / spouse / each child")}</small>${rows}`;
   if (mode==="today") {
     $("distribution").textContent=tr("סכום בסיסי","Basic amount")+" ₪10,382 · "+
@@ -94,7 +134,13 @@ form.oninput=e=>{
   if (e.target.closest("#custom") && e.target.id!=="preset") $("preset").value="";
   render();
 };
-form.onreset=()=>queueMicrotask(render);
+form.querySelector("[type=reset]").onclick = e => {
+  // Native reset fires before controls regain their initial values.
+  e.preventDefault();
+  form.reset();
+  invalidLink = false;
+  render();
+};
 $("preset").onchange=e=>{
   usePolicy(policies.find(q=>q.pr===Number(e.target.value)));
   render();
@@ -105,17 +151,17 @@ function expand(open) {
 }
 $("edit").onclick=()=>expand(!form.classList.contains("editing"));
 $("done").onclick=()=>{
-  if (!form.reportValidity()) return;
+  if (invalidLink || !form.reportValidity()) return;
   expand(false);
   $("answer").focus();
   $("modes").scrollIntoView();
 };
 for (const tab of tabs) tab.onclick=()=>{
   mode=tab.dataset.mode;
-  expand(mode==="sandbox");
+  expand(invalidLink || mode==="sandbox");
   render();
 };
-if (inputs.some(el=>!el.validity.valid)) expand(true);
+window.addEventListener("hashchange", restoreScenario);
 $("share").onclick=async()=>{
   const data=new URLSearchParams({mode});
   for (const el of inputs) {
@@ -130,4 +176,4 @@ $("share").onclick=async()=>{
   } catch { window.prompt(tr("העתיקו את הקישור","Copy this link"),url.href); }
 };
 document.addEventListener("langchange",render);
-render();
+restoreScenario();
