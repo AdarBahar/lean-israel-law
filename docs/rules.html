@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculators · Lean Israel Law</title>
+  <meta name="description" content="Search Israeli legislation and explore cross-references checked by the Lean 4 proof assistant. חיפוש בחקיקה הישראלית ובדיקת הפניות בין סעיפים וחוקים.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=23de6c6aaa">
+<link rel="stylesheet" href="rules.css?v=23de6c6aaa">
+  <script src="app.js?v=23de6c6aaa" defer></script>
+</head>
+<body class="rules">
+<svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5q8 9.5 0 19-8-9.5 0-19Z"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 .75a11.5 11.5 0 0 0-3.64 22.41c.57.11.78-.24.78-.55l-.01-2.14c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.24 3.35.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.12-3.04 0 0 .96-.31 3.16 1.18a11 11 0 0 1 5.77 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04a4.44 4.44 0 0 1 1.18 3.08c0 4.42-2.69 5.39-5.26 5.68.42.36.78 1.06.78 2.14l-.01 3.14c0 .31.21.67.79.55A11.5 11.5 0 0 0 12 .75Z"/>
+  </symbol>
+</svg>
+<a href="#main" class="skip" data-en="Skip to content">דילוג לתוכן</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><img src="mark.svg" width="36" height="36" alt="">Lean Israel Law</a>
+    <nav id="navigation">
+      <a href="index.html" data-nav data-en="Overview">סקירה</a>
+      <a href="laws.html" data-nav data-en="Legislation">מאגר החקיקה</a>
+      <a href="rules.html" aria-current="page" data-nav data-en="Calculators">מחשבונים</a>
+      <a href="findings.html" data-nav data-en="Findings">ממצאים</a>
+      <a href="index.html#method" data-en="Methodology">שיטת הבדיקה</a>
+      <a class="mobile-repo" href="https://github.com/matanpaul/lean-israel-law"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+    </nav>
+    <div class="actions">
+      <a class="repo" href="https://github.com/matanpaul/lean-israel-law" dir="ltr" aria-label="GitHub">
+        <svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg class="small" aria-hidden="true"><use href="#out"/></svg>
+      </a>
+      <button id="lang" type="button"><svg aria-hidden="true"><use href="#globe"/></svg><span data-en="עברית">English</span></button>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="navigation">
+        <span class="sr" data-en="Menu">תפריט</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="page-heading">
+  <div class="wrap">
+    <h1 data-en="Benefit and tax calculators">מחשבוני קצבאות ומס</h1>
+    <p data-en="Explore 2026 rates and see the math behind each result. The calculators assume eligibility. Your entries stay in this browser.">חישוב לפי תעריפי 2026 עם פירוט של כל שלב. המחשבונים מניחים שקיימת זכאות. הנתונים נשארים בדפדפן שלך.</p>
+  </div>
+</section>
+<div class="wrap workbench">
+  <div id="choices">
+    <a href="#children" data-rule="children">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a5 5 0 0 1 5-4.5h4a5 5 0 0 1 5 4.5v2M16 5a3.5 3.5 0 0 1 0 6.5m2 3A5 5 0 0 1 22 19v1"/></svg>
+      <span data-en="Child allowance">קצבת ילדים</span>
+    </a>
+    <a href="#pension" data-rule="pension">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span data-en="Pension seniority">תוספת ותק</span>
+    </a>
+    <a href="#support" data-rule="support">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8V4a1 1 0 0 0-1-1L5 5a3 3 0 0 0-2 3v10a3 3 0 0 0 3 3h13a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2H3m18 4h-4a2.5 2.5 0 0 0 0 5h4"/></svg>
+      <span data-en="Income support">הבטחת הכנסה</span>
+    </a>
+    <a href="#tax" data-rule="tax">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/></svg>
+      <span data-en="Tax credits">נקודות זיכוי</span>
+    </a>
+  </div>
+  <noscript><p data-en="Enable JavaScript to use the calculators.">כדי להשתמש במחשבונים יש להפעיל JavaScript בדפדפן.</p></noscript>
+  <div class="calculator">
+    <div class="entry panel">
+      <div class="inputs">
+        <section id="input-children">
+          <h2 data-en="Monthly child allowance">קצבת ילדים חודשית</h2>
+          <label for="count" data-en="Eligible children this month (0–30)">ילדים זכאים החודש (0 עד 30)</label>
+          <div class="stepper" dir="ltr">
+            <button type="button" data-delta="-1"><span aria-hidden="true">−</span><span class="sr" data-en="One fewer child">הפחתת ילד אחד</span></button>
+            <input id="count" type="number" value="3" min="0" max="30" step="1" required inputmode="numeric">
+            <button type="button" data-delta="1"><span aria-hidden="true">+</span><span class="sr" data-en="One more child">הוספת ילד אחד</span></button>
+          </div>
+          <label class="option"><input type="checkbox" id="extra"><span data-en="A parent qualifies for the supplement for the third and fourth children">אחד ההורים זכאי לתוספת עבור הילד השלישי והרביעי</span></label>
+        </section>
+        <section id="input-pension" hidden>
+          <h2 data-en="Old-age pension increment">תוספת ותק לקצבת אזרח ותיק</h2>
+          <label for="years" data-en="Full qualifying insurance years">שנות ביטוח מלאות שהוכרו</label>
+          <div class="stepper" dir="ltr">
+            <button type="button" data-delta="-1"><span aria-hidden="true">−</span><span class="sr" data-en="One fewer year">הפחתת שנה</span></button>
+            <input id="years" type="number" min="0" step="1" value="15" required inputmode="numeric">
+            <button type="button" data-delta="1"><span aria-hidden="true">+</span><span class="sr" data-en="One more year">הוספת שנה</span></button>
+          </div>
+          <p data-en="Each set of 12 qualifying months counts as one full year, even with gaps.">כל 12 חודשי ביטוח מוכרים נחשבים לשנה מלאה, גם אם אינם רצופים.</p>
+        </section>
+        <section id="input-support" hidden>
+          <h2 data-en="Income support for a couple">הבטחת הכנסה לבני זוג</h2>
+          <label for="first" data-en="First partner’s age">גיל בן או בת הזוג הראשונים</label>
+          <div class="control"><select id="first"><option value="0" data-en="25–54">25 עד 54</option><option value="1" data-en="55 to below retirement age">55 עד לפני גיל פרישה</option></select></div>
+          <label for="second" data-en="Second partner’s age">גיל בן או בת הזוג השניים</label>
+          <div class="control"><select id="second"><option value="0" data-en="25–54">25 עד 54</option><option value="1" data-en="55 to below retirement age">55 עד לפני גיל פרישה</option></select></div>
+          <label for="dependents" data-en="Qualifying children">ילדים העומדים בתנאים</label>
+          <div class="control"><select id="dependents"><option value="0">0</option><option value="1">1</option><option value="2" data-en="2 or more">2 ומעלה</option></select></div>
+        </section>
+        <section id="input-tax" hidden>
+          <h2 data-en="Basic resident tax credits">נקודות זיכוי לתושב ישראל</h2>
+          <p data-en="The starting 2.25 points include two for residency and a quarter point for travel.">החישוב מתחיל ב־2.25 נקודות זיכוי. שתי נקודות לתושב ישראל ורבע נקודה עבור נסיעות.</p>
+          <label class="option"><input type="checkbox" id="woman"><span data-en="Include the additional half point for a woman">הוספת חצי נקודת זיכוי לאישה</span></label>
+        </section>
+      </div>
+      <div class="answer" role="status" aria-atomic="true">
+        <div id="unit"></div>
+        <strong id="amount" dir="ltr">—</strong>
+        <div id="match" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 2 6 3 8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5c2 0 5-1 8-3ZM8.4 12l2.4 2.4 5-5"/></svg>
+          <span data-en="Matches the Lean result">תואם לתוצאה של Lean</span>
+        </div>
+        <p id="error" hidden></p>
+      </div>
+    </div>
+    <section id="verification" class="panel" hidden>
+      <h2 data-en="Your calculation">פירוט החישוב</h2>
+      <dl id="steps"></dl>
+      <div class="proof-summary">
+        <h3>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12 3 3 6-6"/></svg>
+          <span data-en="What Lean proved">מה הוכח ב־Lean</span>
+        </h3>
+        <p id="proof"></p>
+        <details>
+          <summary data-en="Inspect the proof">עיון בהוכחה</summary>
+          <p id="proof-note"></p>
+          <pre dir="ltr" tabindex="0"><code id="statement"></code></pre>
+          <div class="sources">
+            <a href="https://github.com/matanpaul/lean-israel-law/blob/main/IlLaw/Rules.lean" data-en="Definitions and theorems">הגדרות ומשפטים</a>
+            <a href="https://github.com/matanpaul/lean-israel-law/blob/main/docs/data/CalculatorChecks.lean" data-en="All checked answers">כל התוצאות שנבדקו</a>
+          </div>
+        </details>
+      </div>
+    </section>
+    <div class="limits">
+      <div id="notes-children">
+        <p data-en="Gross amount before debt deductions or optional savings. The supplement depends on a qualifying subsistence benefit.">הסכום ברוטו לפני קיזוז חובות וחיסכון לבחירה. התוספת תלויה בקבלת קצבת קיום מזכה.</p>
+        <a href="https://www.btl.gov.il/benefits/children/pages/שיעורי%20הקצבה.aspx" data-url="https://www.btl.gov.il/English%20Homepage/Benefits/Children/Pages/Rates%20of%20child%20allowance.aspx" data-en="National Insurance Law §68 · 2026 rates">חוק הביטוח הלאומי, סעיף 68 · תעריפי 2026</a>
+      </div>
+      <div id="notes-pension" hidden>
+        <p data-en="This percentage applies to the basic old-age pension. The agency determines which insurance periods qualify.">התוספת מחושבת כאחוז מקצבת האזרח הוותיק הבסיסית. הביטוח הלאומי קובע אילו תקופות ביטוח מוכרות.</p>
+        <a href="https://www.btl.gov.il/benefits/Old_age/Pages/tosefetVetek.aspx" data-url="https://www.btl.gov.il/English%20Homepage/Benefits/Old%20Age%20Insurance/Pages/tosefetVetek.aspx" data-en="National Insurance Law §248 · Seniority">חוק הביטוח הלאומי, סעיף 248 · תוספת ותק</a>
+      </div>
+      <div id="notes-support" hidden>
+        <p data-en="Standard rate before income tests, deductions and special supplements. Continuous claims since December 2002 can have different rates.">התעריף הרגיל לפני מבחן הכנסה, ניכויים ותוספות מיוחדות. למקבלי גמלה ברצף מדצמבר 2002 עשויים לחול תעריפים אחרים.</p>
+        <a href="https://www.btl.gov.il/benefits/Income_support/Pages/סכומי%20הקצבה.aspx" data-url="https://www.btl.gov.il/English%20Homepage/Benefits/Income%20Support%20Benefit/Pages/Rates%20of%20Income%20Support%20Benefit.aspx" data-en="Income Support Law §§5–6 · 2026 rates">חוק הבטחת הכנסה, סעיפים 5–6 · תעריפי 2026</a>
+      </div>
+      <div id="notes-tax" hidden>
+        <p data-en="Assumes a full tax year and excludes other credits. The credit you can use is limited by the tax you owe.">החישוב מניח שנת מס מלאה וכולל רק נקודות בסיסיות. הניצול בפועל מוגבל למס שיש לשלם.</p>
+        <a href="https://www.gov.il/he/pages/tax-return-application-guide?chapterIndex=6" data-en="Income Tax Ordinance §§33א, 34, 36, 36א · Tax Authority">פקודת מס הכנסה, סעיפים 33א, 34, 36 ו־36א · רשות המסים</a>
+      </div>
+    </div>
+  </div>
+  <div class="explain">
+    <h3 data-en="How verification works">איך מתבצע האימות?</h3>
+    <p data-en="Lean checks the answers against the formulas when we build this page. Your browser repeats the arithmetic and compares the result with the checked answer. The proof covers the model’s math. The relevant agency decides eligibility and the final amount.">בזמן בניית האתר, Lean בודקת את התוצאות מול הנוסחאות. הדפדפן מחשב מחדש לפי הנתונים שהזנת ומשווה את התוצאה לזו שנבדקה. ההוכחה מתייחסת למתמטיקה של המודל. הרשות המוסמכת קובעת את הזכאות ואת הסכום הסופי.</p>
+  </div>
+</div>
+<script type="application/json" id="rates">{"tax":[[9,6534],[11,7986]],"support":[[[2855,3115,3478],[3893,4516,5139]],[[3893,4516,5139],[3893,4516,5139]]],"pension":[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50],"children":[[0,0],[173,173],[392,392],[611,724],[830,1056],[1003,1229],[1176,1402],[1349,1575],[1522,1748],[1695,1921],[1868,2094],[2041,2267],[2214,2440],[2387,2613],[2560,2786],[2733,2959],[2906,3132],[3079,3305],[3252,3478],[3425,3651],[3598,3824],[3771,3997],[3944,4170],[4117,4343],[4290,4516],[4463,4689],[4636,4862],[4809,5035],[4982,5208],[5155,5381],[5328,5554]]}</script>
+<script src="rules.js?v=23de6c6aaa" defer></script>
+
+</main>
+<footer>
+  <div class="wrap footer-row">
+    <div>
+      <a class="brand" href="index.html"><img src="mark.svg" width="26" height="26" alt="">Lean Israel Law</a>
+      <p data-en="Independent research. Consult the official text before relying on any finding.">מחקר עצמאי. יש לעיין בנוסח הרשמי לפני שמסתמכים על ממצא.</p>
+    </div>
+    <div>
+      <p><span data-en="Wikisource snapshot">תמונת מצב מוויקיטקסט</span> <bdi>2026-12-01</bdi></p>
+      <p><a href="https://github.com/matanpaul/lean-israel-law/blob/main/LICENSE" data-en="Code under MIT">קוד ברישיון MIT</a>
+      · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-en="Markup under CC BY-SA 4.0">סימון הטקסט ברישיון CC BY-SA 4.0</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

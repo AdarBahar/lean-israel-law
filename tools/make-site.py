@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build the static site in docs/ and README.md from results/ and build/.
 
-Every number on the site is read from results/counts.json. Nothing is
-typed by hand. Usage: python3 tools/make-site.py
+Corpus totals come from results/counts.json. Calculator results are exported
+from Lean and verified against the definitions. Usage: python3 tools/make-site.py
 """
 import csv
 import hashlib
@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "results")
@@ -24,7 +25,47 @@ def rows(name):
     return {"head": r[0], "rows": r[1:], "total": len(r) - 1}
 
 
+def verify_rule_tables(tables):
+    """Check the serialized answers against the functions, including their input ordering."""
+    statements = ["import IlLaw.Rules", "open IlLaw.Rules"]
+
+    def check(expression, value):
+        if type(value) is not int or value < 0:
+            raise ValueError(f"Expected a natural number for {expression}")
+        statements.append(f"example : {expression} = {value} := by decide +kernel")
+
+    flags = ("false", "true")
+    for n in range(31):
+        for option, flag in enumerate(flags):
+            check(f"childAllowance {n} {flag}", tables["children"][n][option])
+    for years in range(26):
+        check(f"seniorityPct {years}", tables["pension"][years])
+    for i, first in enumerate(flags):
+        quarters, credit = tables["tax"][i]
+        check(f"residentQuarters {first}", quarters)
+        check(f"annualCredit {first}", credit)
+        for j, second in enumerate(flags):
+            for n in range(3):
+                amount = tables["support"][i][j][n]
+                check(f"coupleSupport {first} {second} {n}", amount)
+                if first == second:
+                    check(f"coupleRate {first} {n}", amount)
+    proof = "\n".join(statements) + "\n"
+    subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
+                   input=proof, text=True, check=True)
+    return proof
+
+
+def rule_data():
+    subprocess.run(["lake", "build", "IlLaw.Rules"], cwd=ROOT, check=True)
+    raw = subprocess.check_output(["lake", "env", "lean", "--run", "tools/ExportRules.lean"],
+                                  cwd=ROOT, text=True)
+    tables = json.loads(raw)
+    return json.dumps(tables, separators=(",", ":")), verify_rule_tables(tables)
+
+
 def main():
+    rules, proofs = rule_data()
     counts = json.load(open(os.path.join(RES, "counts.json"), encoding="utf-8"))
     insts = json.load(open(os.path.join(B, "instruments.json"), encoding="utf-8"))
     refs = json.load(open(os.path.join(B, "refs.json"), encoding="utf-8"))
@@ -76,6 +117,9 @@ def main():
     open(os.path.join(SITE, ".nojekyll"), "w").close()
     os.makedirs(os.path.join(SITE, "data"), exist_ok=True)
 
+    with open(os.path.join(SITE, "data", "CalculatorChecks.lean"), "w", encoding="utf-8") as f:
+        f.write(proofs)
+
     # fill {{tokens}} in the pages from counts.json
     k = counts["kernel_proved"]
     he = {"same name as a corpus instrument, different year": "אותו שם כמו דבר חקיקה במאגר, שנה אחרת",
@@ -90,10 +134,11 @@ def main():
     registry = counts["knesset_registry"]
     coverage = 100 * registry["in_force_with_text_here"] / registry["by_status"]["תקף"]
     assets = hashlib.sha256()
-    for name in ("style.css", "app.js", "browse.js"):
+    for name in ("style.css", "app.js", "browse.js", "rules.css", "rules.js"):
         with open(os.path.join(SRC, name), "rb") as f:
             assets.update(f.read())
     special = {
+        "rules_data": rules,
         "assets": assets.hexdigest()[:10],
         "coverage": f"{coverage:.1f}%",
         "shards": str(shards),
@@ -132,7 +177,10 @@ def main():
             with open(path, encoding="utf-8") as f:
                 content = f.read()
             page = os.path.splitext(name)[0]
-            special["title"] = {"index": "", "findings": "Findings · ", "laws": "Legislation · "}[page] + "Lean Israel Law"
+            special["title"] = {"index": "", "findings": "Findings · ", "laws": "Legislation · ",
+                                "rules": "Calculators · "}[page] + "Lean Israel Law"
+            special["page_css"] = (f'<link rel="stylesheet" href="rules.css?v={special["assets"]}">'
+                                   if page == "rules" else "")
             html = layout.replace("{{content}}", content).replace("{{page}}", page)
             html = html.replace(f'<a href="{name}" data-nav', f'<a href="{name}" aria-current="page" data-nav')
             open(path, "w", encoding="utf-8").write(re.sub(r"\{\{([^{}]+)\}\}", fill, html))

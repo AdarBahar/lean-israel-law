@@ -9,6 +9,11 @@ cross-references. Lean then checks the references. Where a reference
 points nowhere, the failure is proved, and the fault is listed in
 [results/](results/).
 
+The [2026 calculators](https://matanpaul.github.io/lean-israel-law/rules.html)
+cover child allowance, the pension seniority increment, income support
+for couples and basic resident tax credits. Each shows the arithmetic
+and explains the scope of the proof. All four assume eligibility.
+
 A first [rules block](#rules-blocks-the-first-one-and-review-wanted)
 computes the old-age pension under the law and under a pending bill.
 It is an agent draft and needs review by a person.
@@ -24,6 +29,20 @@ The source is a volunteer consolidation. A fault listed here may be an
 error in the law, an error in the transcription, or a limit of this
 project's reference decoder. Every finding is a candidate until a
 person reads the official text.
+
+## Checking a calculator result
+
+The site build evaluates [the formulas](IlLaw/Rules.lean) with Lean and
+checks the exported answers against the same definitions using
+`decide +kernel`. The browser calculates each answer independently,
+displays the steps and checks for a match. The page uses the proved
+50% cap for insurance periods longer than 25 years. Lean verifies the
+formulas as written. People still need to check the interpretation of
+the law and the published rates.
+
+To replay the [individual checks](docs/data/CalculatorChecks.lean), run
+`lake build IlLaw.Rules` followed by
+`lake env lean docs/data/CalculatorChecks.lean`.
 
 ## Rules blocks: the first one, and review wanted
 
@@ -266,9 +285,8 @@ checked.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md). Left out of this version on purpose: a
-rules layer (executable rules for benefits and tax credits),
-contributor tools, and checks on defined terms.
+See [ROADMAP.md](ROADMAP.md) for further rules, contributor tools and
+checks on defined terms.
 
 ## Licence
 

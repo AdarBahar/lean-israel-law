@@ -13,11 +13,10 @@
 
 ## Follow-ups, deliberately left out of v1
 
-1. **Rules layer.** Executable rules written from the text of
-   specific laws, with properties proved about them. Candidates:
-   National Insurance benefits (old-age pension, child allowance,
-   income support) and income tax credit points. This is what the
-   Canadian project does for the Canada Workers Benefit and OAS/GIS.
+1. **Rules layer.** The [calculators](https://matanpaul.github.io/lean-israel-law/rules.html)
+   now cover child allowance, pension seniority, income support for
+   couples and resident tax credits. The separate old-age pension
+   model still [needs review](blocks/old-age-pension.md).
 2. **Contributor machinery.** A claim desk for blocks of rules, a
    leaderboard, and sponsor tiers, as on law.nshipyard.com.
 3. **Definition-reference checks.** The Canadian XML tags each use
