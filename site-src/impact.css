@@ -40,3 +40,12 @@
   .lab .line:first-child bdi {font-size:1.25rem}
   .lab .line small {font-size:.77rem}
 }
+#edit,#done {display:none}
+#modes button {transition:none}
+@media(max-width:760px){
+  #edit,#facts #done {display:block;background:white;border:1px solid var(--edge);width:100%;margin-bottom:.85rem}
+  #edit::after {content:" +"}
+  #edit[aria-expanded=true]::after {content:" −"}
+  #facts:not(.editing) {display:none}
+  #facts #done {background:var(--blue);color:white}
+}

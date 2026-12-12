@@ -9,7 +9,7 @@
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=a3fe1823e6">
-<link rel="stylesheet" href="impact.css?v=e43c21954c">
+<link rel="stylesheet" href="impact.css?v=14163fb830">
   <script src="app.js?v=a3fe1823e6" defer></script>
 </head>
 <body class="impact">
@@ -58,12 +58,13 @@
     <button type="button" data-mode="sandbox" data-en="Sandbox">ניסוי עצמאי</button>
   </div>
   <noscript>JavaScript required · נדרש JavaScript</noscript>
+  <button id="edit" aria-controls="facts" aria-expanded="false" data-en="Edit household and assumptions">עריכת משק הבית והנחות החישוב</button>
   <div class="lab-grid">
     <form id="facts" autocomplete="off">
       <h2 data-en="Your household">משק הבית שלכם</h2>
       <label><input type="checkbox" name="older"><span data-en="Age 80 or older">גיל 80 ומעלה</span></label>
       <label><input type="checkbox" name="partner" checked><span data-en="Eligible dependent spouse">בן או בת זוג הזכאים לתוספת</span></label>
-      <label><span data-en="Eligible children">ילדים זכאים</span><select name="kids"><option>0</option><option>1</option><option value="2" selected>2+</option></select></label>
+      <label><span data-en="Eligible children">ילדים זכאים</span><select name="kids" dir="ltr"><option>0</option><option>1</option><option value="2" selected>2+</option></select></label>
       <label><span data-en="Insurance years">שנות ביטוח מוכרות</span><input name="years" type="number" min="0" max="60" value="0" required></label>
       <label><span data-en="Deferral years">שנות דחייה מוכרות</span><input name="delay" type="number" min="0" max="10" value="0" required></label>
       <div id="assume">
@@ -73,17 +74,18 @@
       </div>
       <div id="custom" hidden>
         <h2 data-en="Your amendment">התיקון שלכם</h2>
-        <label><span data-en="Start from">התחלה מתוך</span><select id="preset"><option value="0" data-en="Today">היום</option><option>359</option><option>402</option><option>601</option></select></label>
+        <label><span data-en="Start from">התחלה מתוך</span><select id="preset"><option value="" selected disabled data-en="Choose a template">בחירת תבנית</option><option value="0" data-en="Today">היום</option><option>359</option><option>402</option><option>601</option></select></label>
         <label><span data-en="Index to">הצמדה</span><select name="basis"><option value="basic" data-en="Basic amount">סכום בסיסי</option><option value="wage" data-en="Average wage">שכר ממוצע</option></select></label>
         <label><span data-en="Personal rate (%)">שיעור אישי (%)</span><input type="number" name="own" min="0" max="100" step="0.1" value="17.7" required></label>
         <label><span data-en="Spouse (%)">בן או בת זוג (%)</span><input type="number" name="spouse" min="0" max="100" step="0.1" value="8.9" required></label>
         <label><span data-en="Each child (%)">לכל ילד (%)</span><input type="number" name="child" min="0" max="100" step="0.1" value="5.6" required></label>
         <label><span data-en="Seniority cap (%)">תקרת ותק (%)</span><input type="number" name="cap" min="0" max="100" value="50" required></label>
       </div>
+      <button type="button" id="done" data-en="View results">הצגת התוצאות</button>
       <button type="reset" data-en="Reset inputs">איפוס הנתונים</button>
     </form>
     <div>
-      <div id="answer" aria-live="polite"></div>
+      <div id="answer" tabindex="-1" aria-live="polite"></div>
       <div id="distribution"></div>
       <button id="share" data-en="Copy scenario link">העתקת קישור לתרחיש</button>
       <small data-en="The link includes your inputs. Calculations stay in your browser.">הקישור כולל את הנתונים שהזנתם. החישוב מתבצע בדפדפן בלבד.</small>
@@ -97,7 +99,7 @@
     </div>
   </div>
 </div>
-<script type="module" src="impact.js?v=e43c21954c"></script>
+<script type="module" src="impact.js?v=14163fb830"></script>
 
 </main>
 <footer>

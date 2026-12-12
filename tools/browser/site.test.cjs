@@ -425,6 +425,10 @@ for (const lang of ["he","en"]) {
     assert.deepEqual(await totals(), [3924,6118,8411,5969].map(money));
     await p.setViewportSize({width:390,height:844});
     await capture("mobile");
+    await p.click("#edit");
+    await p.waitForSelector("#facts");
+    await p.click("#done");
+    assert.equal(await p.isVisible("#facts"),false);
     await p.setViewportSize({width:1360,height:920});
     await p.click('[data-mode="today"]');
     await capture("today");

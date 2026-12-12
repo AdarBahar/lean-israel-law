@@ -33,6 +33,8 @@ const describe = f => [
 
 function render() {
   for (const tab of tabs) tab.setAttribute("aria-pressed",String(mode===tab.dataset.mode));
+  $("edit").textContent=mode==="sandbox"?tr("עריכת משק הבית והתיקון","Edit household and amendment"):
+    tr("עריכת משק הבית והנחות החישוב","Edit household and assumptions");
   $("assume").hidden=mode==="today";
   $("custom").hidden=mode!=="sandbox";
   $("custom").querySelectorAll("input,select").forEach(el=>el.disabled=mode!=="sandbox");
@@ -65,6 +67,7 @@ function render() {
       ${i?`<bdi class="${delta<0?"loss":"gain"}">${change}</bdi>`:""}</div></div>`;
   }).join("");
   $("answer").innerHTML=`<h2>${tr("קצבה חודשית משוערת","Estimated monthly pension")}</h2>
+    <small>${describe(f)}</small><br>
     <small>${tr("אחוזים לפי סדר: מקבל הקצבה / בן או בת זוג / כל ילד","Rates in order of recipient / spouse / each child")}</small>${rows}`;
   if (mode==="today") {
     $("distribution").textContent=tr("סכום בסיסי","Basic amount")+" ₪10,382 · "+
@@ -87,13 +90,32 @@ function render() {
 }
 
 form.onsubmit=e=>e.preventDefault();
-form.oninput=render;
+form.oninput=e=>{
+  if (e.target.closest("#custom") && e.target.id!=="preset") $("preset").value="";
+  render();
+};
 form.onreset=()=>queueMicrotask(render);
 $("preset").onchange=e=>{
   usePolicy(policies.find(q=>q.pr===Number(e.target.value)));
   render();
 };
-for (const tab of tabs) tab.onclick=()=>{ mode=tab.dataset.mode; render(); };
+function expand(open) {
+  $("edit").setAttribute("aria-expanded",String(open));
+  form.classList.toggle("editing",open);
+}
+$("edit").onclick=()=>expand(!form.classList.contains("editing"));
+$("done").onclick=()=>{
+  if (!form.reportValidity()) return;
+  expand(false);
+  $("answer").focus();
+  $("modes").scrollIntoView();
+};
+for (const tab of tabs) tab.onclick=()=>{
+  mode=tab.dataset.mode;
+  expand(mode==="sandbox");
+  render();
+};
+if (inputs.some(el=>!el.validity.valid)) expand(true);
 $("share").onclick=async()=>{
   const data=new URLSearchParams({mode});
   for (const el of inputs) {
