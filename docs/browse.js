@@ -13,6 +13,12 @@
   const normalize = text => text.toLowerCase().replace(/["'\u05f3\u05f4“”]/g, "")
     .replace(/[:־–—-]/g, " ").replace(/\s+/g, " ").trim();
 
+  // Common names for amendments or proposals lead to the parent law.
+  const lawAliases = new Map([
+    [2001386, "חוק הגיוס"], // חוק שירות בטחון
+    [2000040, "חוק הנבצרות"], // חוק-יסוד: הממשלה
+  ]);
+
   function el(tag, text, cls) {
     const node = document.createElement(tag);
     if (text != null) node.textContent = text;
@@ -272,8 +278,9 @@
     const query = normalize(q.value);
     const terms = query.split(" ").filter(Boolean);
     const filtered = !terms.length ? rows : rows.filter(row => {
-      if (laws) return normalize(row[0] + " " + row[1]).includes(query);
-      const index = normalize(row.join(" ") + " " + row.map(label).join(" "));
+      const index = laws
+        ? normalize([row[0], row[1], lawAliases.get(row[2])].join(" "))
+        : normalize(row.join(" ") + " " + row.map(label).join(" "));
       return terms.every(term => index.includes(term));
     });
     const pages = Math.ceil(filtered.length / pageSize);
