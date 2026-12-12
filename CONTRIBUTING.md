@@ -1,0 +1,105 @@
+# Contributing to Lean Israel Law
+
+## Report a finding or review a rule
+
+[Open an issue](https://github.com/matanpaul/lean-israel-law/issues/new)
+with the instrument, section, source link and revision or effective date.
+For a reference, include the quoted words, what the decoder selected and
+where you think the citation points. For a calculation, include the inputs,
+expected arithmetic and the official table. Use fictional examples.
+
+The [old-age pension notes](blocks/old-age-pension.md) list the questions
+that need human review. To propose another model, start from the
+[rules template](blocks/TEMPLATE.md). Record eligibility assumptions,
+excluded cases, rounding, effective dates and test cases at each boundary.
+
+## Edit the README or site
+
+Run commands from the repository root. Python 3.9+ is sufficient for
+documentation changes. Edit [the template](tools/README.template.md).
+The generated README gets its numbers from [counts.json](results/counts.json).
+
+```sh
+python3 tools/make-site.py --readme-only
+```
+
+For site or calculator changes, install [elan](https://github.com/leanprover/elan).
+The [toolchain file](lean-toolchain) selects Lean. Edit `site-src/` and
+commit the generated `docs/` alongside it. GitHub Pages serves `docs/` on
+`main`. The following commands use the checked-in data.
+
+```sh
+lake build IlLaw
+python3 tools/make-site.py --ui-only
+lake env lean docs/data/CalculatorChecks.lean
+python3 -m unittest discover -s tools -p 'test_*.py'
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+Check Hebrew and English on [localhost](http://127.0.0.1:8000/),
+including a narrow viewport. For a formula change, compare
+[the Lean definitions](IlLaw/Rules.lean), [table exporter](tools/ExportRules.lean)
+and [browser arithmetic](site-src/rules.js). Verify invalid input clears
+the answer and that the steps, total and proof agree for valid inputs.
+
+## Check the recorded reference proofs
+
+`lake build IlLaw` checks the library, including the two rules modules.
+The generated [reference proofs](Gen/) run separately. To check one
+file after building the library, use `sh tools/check-shard.sh Gen/shard-07.lean`.
+To replay every file, run `sh tools/build-all.sh 1`.
+
+One file can use several GB of memory. The [recorded run](results/build-log.txt)
+took about 41 minutes with three jobs on a 24 GB machine. Start with one
+job and increase concurrency only if memory permits.
+
+The runner reuses successes when the SHA-256 digest of the reference
+modules, generated files, Lake configuration and toolchain still matches.
+A fresh clone has no cached passes. The site compares the digest, every
+filename and the completion status against the log. This comparison
+identifies the recorded input files. Only Lean checks the proofs.
+
+## Refresh the corpus
+
+Use a separate checkout for a new snapshot. The following commands
+regenerate the index, all proof files, the reports, the website and README.
+The fetcher downloads several hundred MB and reuses an existing Wikisource
+dump. A new fetch can produce a different edition. The original dump and
+registry responses stay outside Git.
+
+```sh
+(
+  set -e
+  python3 tools/fetch.py
+  python3 tools/parse.py
+  python3 tools/refs.py
+  python3 tools/generate.py
+  sh tools/build-all.sh 1 > build/proof-run.txt
+  cp build/proof-run.txt results/build-log.txt
+  python3 tools/checks.py
+  python3 tools/make-site.py
+  python3 -m unittest discover -s tools -p 'test_*.py'
+)
+```
+
+Review the changed rows against the source revisions in
+`source/wikisource/manifest.json`. A new edition, a change to reference
+decoding and a change to Lean can each affect the results. Explain which
+changed and include a small regression example.
+
+## Interpretation notes
+
+- The [parser](tools/parse.py) reads marked links. Plain-text citations
+  are outside its scope. A link can produce several lookups.
+- The [generator](tools/generate.py) passes positions to
+  [the Lean checks](IlLaw/Basic.lean). A failed lookup means the supplied
+  position did not contain the expected string. Repeated labels across
+  schedules can make the intended section ambiguous.
+- The [Python checks](tools/checks.py) use the first matching section.
+  For subdivisions, only the first cited label is tested, and a match at
+  any depth counts. The duplicate report includes schedules and numbering
+  restarts. The headline total counts repeats under one heading in the body.
+- The registry covers primary legislation. It can lack a status for the
+  citing instrument. The cited law's status is a separate field.
+
+See [NOTICE.md](NOTICE.md) for source attribution and licences.

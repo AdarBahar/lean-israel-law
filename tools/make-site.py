@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
-"""Build the static site in docs/ and README.md from results/ and build/.
-
-Corpus totals come from results/counts.json. Calculator results are exported
-from Lean and verified against the definitions. Usage: python3 tools/make-site.py
-"""
+"""Render README.md and the bilingual site. Use --readme-only or --ui-only in a fresh clone."""
+import argparse
 import csv
 import hashlib
 import json
-import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RES = os.path.join(ROOT, "results")
-B = os.path.join(ROOT, "build")
-SITE = os.path.join(ROOT, "docs")  # served by GitHub Pages from /docs
-SRC = os.path.join(ROOT, "site-src")
+from proof_inputs import record_matches, shards
+from refs import check_alignment
+
+ROOT = Path(__file__).resolve().parents[1]
+RES = ROOT / "results"
+BUILD = ROOT / "build"
+SITE = ROOT / "docs"
+SRC = ROOT / "site-src"
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def rows(name):
-    with open(os.path.join(RES, name), encoding="utf-8") as f:
+    with (RES / name).open(encoding="utf-8", newline="") as f:
         r = list(csv.reader(f))
     return {"head": r[0], "rows": r[1:], "total": len(r) - 1}
 
@@ -64,21 +69,7 @@ def rule_data():
     return json.dumps(tables, separators=(",", ":")), verify_rule_tables(tables)
 
 
-def main():
-    rules, proofs = rule_data()
-    counts = json.load(open(os.path.join(RES, "counts.json"), encoding="utf-8"))
-    insts = json.load(open(os.path.join(B, "instruments.json"), encoding="utf-8"))
-    refs = json.load(open(os.path.join(B, "refs.json"), encoding="utf-8"))
-    lean = json.load(open(os.path.join(B, "lean-faults.json"), encoding="utf-8"))
-    shards = len([f for f in os.listdir(os.path.join(ROOT, "Gen")) if f.endswith(".lean")])
-    log = os.path.join(RES, "build-log.txt")
-    report = ""
-    if os.path.exists(log):
-        with open(log, encoding="utf-8") as f:
-            report = f.read()
-    verified = (shards > 0 and f"BUILD-ALL DONE: {shards} of {shards} shards passed" in report
-                and "exit status: 0" in report)
-
+def findings(counts, verified):
     # external faults, grouped by the cited name
     ext = rows("external-faults.csv")
     grouped = {}
@@ -91,7 +82,7 @@ def main():
     duplicates = rows("duplicates.csv")
     duplicates["rows"] = [r for r in duplicates["rows"] if r[1] == "body" and r[4] == "same heading"]
     duplicates["total"] = len(duplicates["rows"])
-    data = {
+    return {
         "counts": counts,
         "verified": verified,
         "internal": rows("internal-faults.csv"),
@@ -103,6 +94,13 @@ def main():
         "external": {"head": ["cited_name", "class", "references", "citing_instruments"],
                      "rows": ext_grouped, "total": len(ext_grouped)},
     }
+
+
+def law_rows():
+    insts = read_json(BUILD / "instruments.json")
+    refs = read_json(BUILD / "refs.json")
+    lean = read_json(BUILD / "lean-faults.json")
+    check_alignment(insts, refs)
     laws = []
     for k, (i, rec) in enumerate(zip(insts, refs["refs"])):
         f = lean[str(i["pageid"])]
@@ -110,17 +108,42 @@ def main():
                      sum(1 for s in i["sections"] if s["label"]),
                      len(rec["internal"]) + len(rec["external"]),
                      len(f["internal"]), len(f["external"])])
+    return laws
 
-    if os.path.exists(SITE):
-        shutil.rmtree(SITE)
-    shutil.copytree(SRC, SITE, ignore=shutil.ignore_patterns("layout.html"))
-    open(os.path.join(SITE, ".nojekyll"), "w").close()
-    os.makedirs(os.path.join(SITE, "data"), exist_ok=True)
 
-    with open(os.path.join(SITE, "data", "CalculatorChecks.lean"), "w", encoding="utf-8") as f:
-        f.write(proofs)
+def check_totals(laws, counts):
+    k = counts["kernel_proved"]
+    expected = (counts["instruments"], counts["sections"],
+                k["internal_refs_checked"] + k["external_refs_checked"],
+                k["internal_faults"] + k["internal_refs_in_instruments_without_numbered_sections"],
+                k["external_faults"])
+    actual = (len(laws), *(sum(row[i] for row in laws) for i in range(3, 7)))
+    if actual != expected:
+        raise ValueError("Legislation table disagrees with results/counts.json. Rebuild the corpus.")
 
-    # fill {{tokens}} in the pages from counts.json
+
+def render(text, counts, special):
+    def fill(m):
+        key = m.group(1)
+        if key in special:
+            return special[key]
+        v = counts
+        for part in key.split("."):
+            v = v[part]
+        return f"{v:,}"
+    return re.sub(r"\{\{([^{}]+)\}\}", fill, text)
+
+
+def write_site(out, counts, special, verified, laws):
+    rules, proofs = rule_data()
+    data = findings(counts, verified)
+    shutil.copytree(SRC, out, ignore=shutil.ignore_patterns("layout.html"))
+    (out / ".nojekyll").touch()
+    (out / "data").mkdir()
+    (out / "data/CalculatorChecks.lean").write_text(proofs, encoding="utf-8")
+    (out / "data/results.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    (out / "data/laws.json").write_text(json.dumps(laws, ensure_ascii=False), encoding="utf-8")
+
     k = counts["kernel_proved"]
     he = {"same name as a corpus instrument, different year": "אותו שם כמו דבר חקיקה במאגר, שנה אחרת",
           "short name, not resolved": "שם מקוצר שלא פוענח",
@@ -130,63 +153,78 @@ def main():
     ext_rows = "\n  ".join(
         f'<tr class="sub"><td data-en="{c}">{he.get(c, c)}</td><td class="n">{n:,}</td></tr>'
         for c, n in k["external_fault_classes"].items())
-    manifest = json.load(open(os.path.join(ROOT, "source", "wikisource", "manifest.json"), encoding="utf-8"))
     registry = counts["knesset_registry"]
     coverage = 100 * registry["in_force_with_text_here"] / registry["by_status"]["תקף"]
     assets = hashlib.sha256()
     for name in ("style.css", "app.js", "browse.js", "rules.css", "rules.js"):
-        with open(os.path.join(SRC, name), "rb") as f:
-            assets.update(f.read())
-    special = {
+        assets.update((SRC / name).read_bytes())
+    special.update({
         "rules_data": rules,
         "assets": assets.hexdigest()[:10],
         "coverage": f"{coverage:.1f}%",
-        "shards": str(shards),
-        "refs_checked": f'{k["internal_refs_checked"] + k["external_refs_checked"]:,}',
         "external_classes": ext_rows,
-        "dump_date": max(m["timestamp"] for m in manifest)[:10],
         "badge": (
             '<a class="verification" href="https://github.com/matanpaul/lean-israel-law/blob/main/results/build-log.txt">'
-            f'<span class="badge" data-en="All {shards} proof files passed">כל {shards} קובצי ההוכחות עברו את הבדיקה</span>'
+            f'<span class="badge" data-en="All {special["shards"]} proof files passed">כל {special["shards"]} קובצי ההוכחות עברו את הבדיקה</span>'
             '<svg class="small" aria-hidden="true"><use href="#out"/></svg></a>'
             if verified else
             '<span class="badge warn" data-en="Proof run unconfirmed">ריצת ההוכחות טרם אומתה</span>'
         ),
+    })
+
+    layout = (SRC / "layout.html").read_text(encoding="utf-8")
+    for path in out.glob("*.html"):
+        page = path.stem
+        content = path.read_text(encoding="utf-8")
+        special["title"] = {"index": "", "findings": "Findings · ", "laws": "Legislation · ",
+                            "rules": "Calculators · "}[page] + "Lean Israel Law"
+        special["page_css"] = (f'<link rel="stylesheet" href="rules.css?v={special["assets"]}">'
+                               if page == "rules" else "")
+        html = layout.replace("{{content}}", content).replace("{{page}}", page)
+        html = html.replace(f'<a href="{path.name}" data-nav', f'<a href="{path.name}" aria-current="page" data-nav')
+        path.write_text(render(html, counts, special), encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--readme-only", action="store_true", help="Render only README.md with Python")
+    modes.add_argument("--ui-only", action="store_true", help="Reuse the committed legislation table")
+    args = parser.parse_args()
+    counts = read_json(RES / "counts.json")
+    log = RES / "build-log.txt"
+    verified = record_matches(log.read_text(encoding="utf-8")) if log.exists() else False
+    k = counts["kernel_proved"]
+    special = {
+        "shards": str(len(shards())),
+        "proof_status": ("The recorded run matches the reference proof inputs in this checkout."
+                         if verified else "**No matching proof record. Treat the reference results as unverified.**"),
+        "refs_checked": f'{k["internal_refs_checked"] + k["external_refs_checked"]:,}',
+        "dump_date": counts["latest_revision"],
     }
-
-    def fill(m):
-        key = m.group(1)
-        if key in special:
-            return special[key]
-        v = counts
-        for part in key.split("."):
-            v = v[part]
-        return f"{v:,}"
-    special["external_classes_md"] = "\n".join(f"  - {c}: {n:,}" for c, n in k["external_fault_classes"].items())
-    minutes = re.search(r"wall-clock minutes: (\d+)", report)
-    special["build_minutes"] = minutes.group(1) if verified and minutes else "?"
-    tmpl = open(os.path.join(ROOT, "tools", "README.template.md"), encoding="utf-8").read()
-    open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8").write(re.sub(r"\{\{([^{}]+)\}\}", fill, tmpl))
-
-    layout_path = os.path.join(SRC, "layout.html")
-    with open(layout_path, encoding="utf-8") as f:
-        layout = f.read()
-    for name in os.listdir(SITE):
-        if name.endswith(".html"):
-            path = os.path.join(SITE, name)
-            with open(path, encoding="utf-8") as f:
-                content = f.read()
-            page = os.path.splitext(name)[0]
-            special["title"] = {"index": "", "findings": "Findings · ", "laws": "Legislation · ",
-                                "rules": "Calculators · "}[page] + "Lean Israel Law"
-            special["page_css"] = (f'<link rel="stylesheet" href="rules.css?v={special["assets"]}">'
-                                   if page == "rules" else "")
-            html = layout.replace("{{content}}", content).replace("{{page}}", page)
-            html = html.replace(f'<a href="{name}" data-nav', f'<a href="{name}" aria-current="page" data-nav')
-            open(path, "w", encoding="utf-8").write(re.sub(r"\{\{([^{}]+)\}\}", fill, html))
-    json.dump(data, open(os.path.join(SITE, "data", "results.json"), "w", encoding="utf-8"), ensure_ascii=False)
-    json.dump(laws, open(os.path.join(SITE, "data", "laws.json"), "w", encoding="utf-8"), ensure_ascii=False)
-    print(f"site written: {SITE}  (proof run confirmed: {verified})")
+    template = (ROOT / "tools/README.template.md").read_text(encoding="utf-8")
+    readme = render(template, counts, special)
+    if not args.readme_only:
+        if not args.ui_only and not (BUILD / "instruments.json").exists():
+            parser.error("Missing corpus build. Use --ui-only to rebuild from the committed snapshot.")
+        laws = read_json(SITE / "data/laws.json") if args.ui_only else law_rows()
+        check_totals(laws, counts)
+        # Finish all checks and rendering before replacing the published files.
+        with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+            out = Path(tmp) / "docs"
+            write_site(out, counts, special, verified, laws)
+            previous = Path(tmp) / "previous"
+            if SITE.exists():
+                SITE.rename(previous)
+            try:
+                out.rename(SITE)
+            except OSError:
+                if previous.exists():
+                    previous.rename(SITE)
+                raise
+        print(f"Site written to {SITE}")
+    (ROOT / "README.md").write_text(readme, encoding="utf-8")
+    print(f"README written. Matching reference proof record: {verified}")
 
 
 if __name__ == "__main__":

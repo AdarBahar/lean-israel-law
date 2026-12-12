@@ -35,7 +35,8 @@ Figures were read from the Institute's pages by a fetching agent on 2026-12-10 a
 
 ## Open questions for a human check
 
-Each is a switch in the Lean, so the block computes every answer; a person has to say which is right.
+The model exposes switches for seniority and deferral, numeric inputs for the basic amount and wage,
+and two rounding examples. A reviewer still needs to check the source text and decide which choices apply.
 
 1. **Does seniority increase the dependants' supplement?** Modelled: no. §248 names "הקצבה, והתוספת כאמור
    בסעיף 247א", and §244(b) pays the dependants' supplement "בנוסף לקצבה שלו". A couple with 25 years gets

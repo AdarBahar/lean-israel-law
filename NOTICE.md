@@ -1,17 +1,39 @@
-# Notice on sources and licences
+# Sources and licences
 
-- **Code** in this repository (`IlLaw/Basic.lean`, `tools/`, `site-src/`)
-  is under the MIT licence, see `LICENSE`.
-- **Generated data** (`IlLaw/Index.lean`, `Gen/`, `results/`, `docs/data/`)
-  is derived from the source markup of the open law book
-  (ספר החוקים הפתוח) on Hebrew Wikisource, which its editors publish under
-  CC BY-SA 4.0. The generated data is offered under the same licence.
-  Attribution: the editors of the open law book, he.wikisource.org.
-- **Registry data** (law names, ids and validity status) comes from the
-  Knesset's national legislation database through its open data API.
-- **Method** follows richardsondx/lean-canadian-law (MIT) and Lexifina's
-  lean-us-law. `IlLaw/Basic.lean` keeps the shape of `CaLaw/Basic.lean`.
+## Software
 
-This project is not affiliated with the Knesset, the Ministry of Justice,
-Wikimedia, or the projects named above. It is not legal advice and it is
-not an official text of any law.
+The project's own code and documentation are covered by the
+[MIT licence](LICENSE). This includes the hand-written Lean modules,
+Python tools, scripts and website code.
+
+## Legislative data
+
+The editors of the [open law book on Hebrew Wikisource](https://he.wikisource.org/wiki/ספר_החוקים_הפתוח)
+maintain the source markup. Lean Israel Law extracts section structure,
+indexes titles, decodes links and tabulates potential citation problems.
+We share the resulting corpus in [the title index](IlLaw/Index.lean),
+[generated Lean files](Gen/), [reports](results/) and
+[site data](docs/data/) under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Registry names, identifiers and status come from the
+[Knesset national legislation database](https://main.knesset.gov.il/apps/legislation/main/laws).
+The [calculators](https://matanpaul.github.io/lean-israel-law/rules.html)
+link to rate tables from the National Insurance Institute and the Israel
+Tax Authority. The [pension model notes](blocks/old-age-pension.md)
+record the draft's sources and assumptions.
+
+## Fonts and acknowledgements
+
+The bundled [DM Sans](site-src/fonts/dm-sans-LICENSE.txt) and
+[Rubik](site-src/fonts/rubik-LICENSE.txt) fonts include their SIL Open
+Font License 1.1 notices.
+
+[Lean Canadian Law](https://github.com/richardsondx/lean-canadian-law)
+and [lean-us-law](https://github.com/lexifina/lean-us-law) inspired the
+method. [IlLaw/Basic.lean](IlLaw/Basic.lean) follows the structure of
+`CaLaw/Basic.lean`.
+
+This independent project has no affiliation with the Knesset, the
+Ministry of Justice, Wikimedia or the projects named above. It provides
+research tools. Consult official publications before relying on a result.
