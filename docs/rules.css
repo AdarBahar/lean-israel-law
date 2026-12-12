@@ -1,95 +1,266 @@
-/* Benefit and tax calculators */
-.rules .page-heading { padding-block: clamp(1.9rem, 3.15vw, 3rem) }
-.rules .page-heading p { max-width: 44rem }
-.workbench { padding-block: 2rem 4rem; --pad: clamp(1.35rem, 2.45vw, 2.4rem) }
-#choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; margin-bottom: 1.5rem }
-#choices a { transition: border-color .15s; display: flex; align-items: center; justify-content: center; gap: .7rem; text-align: center; padding: .9rem .5rem; color: var(--body); background: white; font-size: 1.02rem; line-height: 1.3; font-weight: 570; border: 1px solid var(--line); border-radius: 12px }
-#choices a:hover { border-color: var(--blue); color: var(--link) }
-#choices svg { color: var(--blue); width: 23px; height: 23px }
-#choices a[aria-current] { border-color: var(--blue); color: white; background: var(--blue); box-shadow: 0 4px 10px #204feb1a }
-#choices a[aria-current] svg { color: currentColor }
-.calculator { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); grid-template-areas: "entry verification" "notes verification"; align-items: start; gap: 1.15rem 1.6rem; grid-template-rows: auto 1fr }
-.calculator h2 { font-size: clamp(1.42rem, 2vw, 1.78rem); font-weight: 665; line-height: 1.25 }
-.entry { grid-area: entry }
-.inputs { padding: var(--pad) }
-.inputs h2 { margin-bottom: 1.5rem }
-.inputs label { display: block; margin-bottom: .54rem; font-size: 1rem; font-weight: 515 }
-.inputs .control + label { margin-top: .85rem }
-.inputs .control select { min-height: 45px; font-weight: 430 }
-.inputs p { font-size: .97rem; line-height: 1.55 }
-.stepper { display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px; align-items: stretch; padding: 5px; border-radius: 12px; border: 1px solid var(--edge) }
-.stepper:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px #2055ee1a }
-.stepper input { text-align: center; min-width: 0; font-weight: 630; font-size: 1.4rem; outline: 0; appearance: textfield; font-variant-numeric: tabular-nums }
+/* Calculator workspace */
+.rules {
+  --divider: #e1e7f0;
+  --accent: #214bed;
+  --verified: #087357;
+  background: white;
+}
+.rules footer { background: #f8fafe }
+.workbench { max-width: 1136px; padding: 1.55rem 0 3.5rem }
+.selector, #choices, #choices a, .year, #match, .rule-heading, .privacy, .count-row, .option {
+  display: flex;
+  align-items: center;
+}
+.selector, .rule-heading, .count-row, .option { justify-content: space-between }
+.selector { margin-bottom: 1.55rem; gap: 1rem }
+#choices { gap: .45rem }
+#choices a, .year {
+  gap: .56rem;
+  line-height: 1.35;
+  font-weight: 525;
+  color: var(--body);
+}
+#choices a { min-height: 44px; padding: .64rem 1.08rem; border-radius: 100px; transition: none }
+#choices a:hover { color: var(--link); background: #f3f6fc }
+#choices a[aria-current] { color: white; background: var(--accent) }
+#choices svg { width: 20px; height: 20px }
+.year { color: var(--muted); font-size: .93rem }
+.year svg { width: 18px; height: 18px }
+
+/* The result is the page heading */
+.result {
+  background: linear-gradient(126deg,#e0ebff,#f1f6ff);
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(205px, 19vw, 254px);
+}
+.result img {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: 67%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 26% top;
+  mix-blend-mode: multiply;
+  mask-repeat: no-repeat;
+  mask-image: linear-gradient(to right, black 52%, transparent 100%);
+}
+.result img:lang(en) { transform: scaleX(-1) }
+.compact-year { display: none }
+.answer { padding: 2rem 4.2%; max-width: 51% }
+#unit { font-size: clamp(1.12rem, 1.6vw, 1.44rem); font-weight: 565; line-height: 1.25; letter-spacing: -.025em }
+#amount {
+  display: flex;
+  align-items: center;
+  gap: .085em;
+  width: fit-content;
+  margin: .36rem 0 .72rem;
+  font-size: clamp(4.5rem, 6.9vw, 6.35rem);
+  font-weight: 660;
+  letter-spacing: -.065em;
+  line-height: 1.06;
+  color: #102755;
+}
+#amount span { font-size: .52em; font-weight: 560; letter-spacing: -.05em }
+#match span:first-of-type { text-decoration: underline dotted #08735775; text-underline-offset: .26em }
+#match:hover span:first-of-type { text-decoration: underline }
+#match { min-height: 36px; margin-block: -.35rem; gap: .4rem; color: var(--verified); font-size: .98rem; font-weight: 540 }
+#match svg { stroke-width: 2; width: 1.17rem; height: 1.17rem }
+#error { color: #9f2c23; font-weight: 520; font-size: .96rem }
+
+/* Inputs and itemized calculation */
+.calculator, .context {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  --space: clamp(2.25rem, 4.4vw, 4.1rem);
+}
+.calculator { margin: clamp(2rem, 3.2vw, 3rem) 0 0; align-items: start }
+.entry, .limits { padding-inline-end: var(--space) }
+#verification, .explain { padding-inline-start: var(--space) }
+#verification { border-inline-start: 1px solid var(--divider) }
+.calculator h2 { font-weight: 655; font-size: clamp(1.36rem, 1.8vw, 1.65rem); line-height: 1.26 }
+.rule-heading { gap: .75rem; margin-bottom: 1.75rem }
+#reset { color: var(--muted); font-size: .92rem; font-weight: 490; padding: .3rem 0; gap: .37rem }
+#reset svg { width: 17px; height: 17px }
+#reset:hover { color: var(--link) }
+.inputs label, .count-row { font-size: 1.06rem; font-weight: 535 }
+.count-row, .option { gap: 1rem }
+.inputs small, .inputs p { display: block; font-weight: 410; margin-top: .25rem; color: var(--muted); font-size: .94rem; line-height: 1.55 }
+.stepper { display: grid; grid-template-columns: 42px minmax(2rem,1fr) 42px; align-items: stretch; border-radius: 13px; border: 1px solid var(--edge); flex: none; width: 142px; padding: 2px }
+.stepper:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px #2055ee12 }
+.stepper input { text-align: center; min-width: 0; font-weight: 590; font-size: 1.27rem; outline: 0; appearance: textfield; font-variant-numeric: tabular-nums }
 .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { appearance: none; margin: 0 }
-.stepper button { line-height: 1; background: var(--ice); border-radius: 8px; color: var(--link); min-height: 42px; font-weight: 450; font-size: 1.55rem }
-.stepper button:enabled:hover { background: var(--wash) }
-.stepper + p { margin-top: 1.25rem }
-.inputs .option { display: flex; gap: .74rem; margin: 1.35rem 0 0; color: var(--body); font-weight: 430; cursor: pointer }
-.option input { flex: none; margin: .15rem 0 0; inline-size: 19px; block-size: 19px; accent-color: var(--blue); cursor: pointer }
-.answer { padding: 1.55rem var(--pad) 1.7rem; background: linear-gradient(115deg, var(--hero), var(--ice)); border-top: 1px solid #dce6ff }
-#unit { font-weight: 510; color: var(--body) }
-#amount { display: block; width: fit-content; color: var(--blue); font-size: clamp(2.55rem, 4.25vw, 4rem); font-weight: 710; letter-spacing: -.055em; line-height: 1.17; margin-block: .25rem .7rem }
-#match { display: flex; gap: .4rem; align-items: center; color: #067556; font-size: .97rem; font-weight: 550 }
-#error { color: #a12627; font-size: .98rem; font-weight: 525 }
-.limits { grid-area: notes; padding-inline: .35rem }
-.limits p, .limits a { font-size: .92rem; line-height: 1.55 }
-.limits p { color: var(--muted); margin-bottom: .46rem }
-.limits a { color: var(--link); font-weight: 515; text-decoration: underline; text-underline-offset: 3px }
-.limits a:hover { color: var(--ink) }
-#verification { grid-area: verification; padding: var(--pad) }
-#steps { margin-block: .78rem 1.65rem }
-#steps > div { display: flex; justify-content: space-between; gap: .4rem .8rem; align-items: baseline; padding-block: 1rem; flex-wrap: wrap }
-#steps > div + div { border-top: 1px solid var(--line) }
-#steps dt { color: var(--body) }
-#steps dd { font-weight: 540; font-size: 1.05rem; font-variant-numeric: tabular-nums; max-width: 100%; overflow-wrap: anywhere }
-#steps > div:last-child { padding-bottom: 0 }
-#steps > div:last-child :is(dt,dd) { font-weight: 660; color: var(--ink) }
+.stepper button { min-height: 42px; line-height: 1; color: var(--link); font-size: 1.55rem; font-weight: 440; border-radius: 10px }
+.stepper button:enabled:hover { background: var(--ice) }
+.inputs .option, .inputs #input-pension p { margin-top: 1.38rem; padding-top: 1.38rem; border-top: 1px solid var(--divider) }
+.option { cursor: pointer; align-items: start }
+.option small { max-width: 33ch }
+.option input {
+  cursor: pointer;
+  appearance: none;
+  width: 45px;
+  height: 26px;
+  border-radius: 20px;
+  margin: .12rem 0 0;
+  background: #8493ad;
+  flex: none;
+  position: relative;
+}
+.option input::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: white; box-shadow: 0 1px 3px #142f5e26 }
+.option input:checked { background: var(--accent) }
+.option input:checked::after { inset-inline-start: 22px }
+@media (prefers-reduced-motion: no-preference) {
+  .option input { transition: background .18s }
+  .option input::after { transition: inset-inline-start .18s }
+}
+@media (forced-colors: active) {
+  .option input { appearance: auto }
+  .option input::after { display: none }
+}
+#input-tax strong { color: var(--link); font-weight: 590; white-space: nowrap }
+#input-support { display: grid; gap: .95rem }
+#input-support fieldset { padding: 0; margin: 0; border: none; min-width: 0 }
+#input-support legend { padding: 0; margin-bottom: .38rem; font-size: .96rem; font-weight: 545 }
+#input-support .age-options { display: flex; gap: .48rem }
+#input-support label { flex: 1; min-width: 0; position: relative; cursor: pointer; font-size: .95rem }
+#input-support label span { display: grid; place-items: center; padding: .35rem; text-align: center; color: var(--body); border: 1px solid var(--edge); border-radius: 10px; min-height: 44px; height: 100% }
+#input-support label:hover span { border-color: var(--accent) }
+#input-support :checked + span { background: var(--ice); color: var(--link); border-color: var(--accent); font-weight: 625 }
+#input-support :focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px }
+#input-support p { margin: 0; font-size: .88rem }
+.privacy { gap: .43rem; font-size: .87rem; color: var(--muted); margin-top: 1.8rem }
+.privacy svg { width: 16px; height: 16px }
+
+/* Each colored run is proportional to a component of the allowance */
+.distribution { display: flex; gap: 3px; height: 8px; margin: 1.35rem 0 .7rem }
+.distribution span { border-radius: 3px; flex-basis: 0; background: var(--part) }
+.distribution span:first-child, #steps > div:first-child { --part: #244feb }
+.distribution span:nth-child(2), #steps > div:nth-child(2) { --part: #89afff }
+.distribution span:nth-child(3), #steps > div:nth-child(3) { --part: #3eb8ad }
+.distribution:not([hidden]) + #steps .component dt::before { display: inline-block; content: ""; width: 9px; height: 9px; background: var(--part); border-radius: 50%; margin-inline-end: .55rem }
+.distribution[hidden] + #steps { margin-top: .92rem }
+#steps > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .28rem 1rem;
+  flex-wrap: wrap;
+  padding-block: .6rem;
+}
+#steps dt { color: var(--body); font-size: 1rem }
+#steps dd { font-weight: 525; letter-spacing: -.012em; font-size: 1.04rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+#steps > div:last-child { margin-top: .5rem; border-top: 1px solid var(--divider); padding-block: 1.05rem 0 }
+#steps > div:last-child :is(dt,dd) { color: var(--ink); font-size: 1.1rem; font-weight: 655 }
 #steps > div:last-child dd { color: var(--link) }
-.proof-summary { background: #edf9f5; border-radius: 12px; padding: 1.3rem 1.4rem; color: #09664f }
-.proof-summary h3 { display: flex; align-items: center; gap: .55rem; font-weight: 625; font-size: 1.16rem }
-.proof-summary h3 svg { width: 23px; height: 23px }
-.proof-summary p { margin: .7rem 0 0; font-size: 1rem; color: #254c45; line-height: 1.57 }
-.proof-summary details { border: 0; padding: .85rem 0 0 }
-.proof-summary summary { font-size: .94rem; gap: .55rem; justify-content: start; font-weight: 560; width: fit-content }
-.proof-summary summary::after { font-size: 1.15rem; color: currentColor }
-.proof-summary pre { margin: .9rem 0; white-space: pre-wrap; overflow-wrap: anywhere; background: #ffffffbd; padding: 1rem; direction: ltr; border-radius: 8px; font-size: .84rem }
-.proof-summary .sources { font-size: .92rem }
-.explain { border-top: 1px solid var(--line); padding-top: 1.75rem; margin-top: 2.3rem }
-.explain h3 { font-size: 1.14rem; font-weight: 630; margin-bottom: .6rem }
-.explain p { font-size: .98rem; max-width: 85ch }
-@media (max-width: 1000px) {
-  .calculator { column-gap: 1rem }
-  #choices { gap: .65rem }
-  #choices a { font-size: .945rem; gap: .42rem }
-  #choices svg { width: 20px; height: 20px }
-  .proof-summary { padding: 1.1rem }
-  #steps > div { padding-block: .84rem }
+.proof-summary { display: flex; align-items: start; margin-top: 1.6rem; gap: .78rem; padding: 1.15rem 1.25rem; border-radius: 14px; background: #f1f9f6 }
+.proof-text { min-width: 0 }
+.seal, .proof-summary h3 { color: var(--verified) }
+.seal { display: flex; margin-top: .08rem }
+.seal svg { width: 22px; height: 22px; stroke-width: 2 }
+.proof-summary h3 { font-size: 1.075rem; font-weight: 620; line-height: 1.35 }
+.proof-summary p { margin: .35rem 0 0; font-size: .96rem; color: #34534e; line-height: 1.55 }
+.proof-summary details { border: 0; padding: .6rem 0 0 }
+.proof-summary summary { font-size: .91rem; color: var(--verified); gap: .28rem; justify-content: start; width: fit-content }
+.proof-summary summary::after { display: none }
+.proof-summary summary svg { width: 16px; height: 16px }
+.proof-summary [open] summary svg { transform: rotate(180deg) }
+.proof-summary pre { margin: .8rem 0; white-space: pre-wrap; overflow-wrap: anywhere; background: white; color: var(--ink); padding: .85rem; border-radius: 8px; font-size: .83rem }
+.proof-summary .sources { font-size: .9rem }
+.context { border-top: 1px solid var(--divider); margin-top: 2.6rem; padding-top: 1.7rem }
+.context h3 { font-size: 1.03rem; font-weight: 570; margin-bottom: .6rem }
+.context p, .limits a { font-size: .91rem; line-height: 1.6; color: var(--muted) }
+.limits p { margin-bottom: .55rem }
+.limits a { font-weight: 530; color: var(--link) }
+.limits a:hover { text-decoration: underline; text-underline-offset: 4px }
+.limits svg { display: inline-block; vertical-align: middle; margin-inline-start: .3rem; color: var(--link) }
+@media (max-width: 1100px) {
+  #choices a { padding-inline: .9rem; gap: .45rem }
+  .calculator, .context { --space: 3.35vw }
 }
-@media (max-width: 800px) {
-  .workbench { padding-block: 1.35rem 2.5rem }
-  .calculator { grid-template-columns: minmax(0, 1fr); grid-template-areas: "entry" "verification" "notes"; grid-template-rows: auto; gap: 1.05rem }
-  #choices { grid-template-columns: 1fr 1fr; margin-bottom: 1rem }
-  #choices a { padding: .75rem .35rem; min-height: 48px }
-  .inputs h2 { margin-bottom: 1.15rem }
-  .answer { padding-block: 1.1rem }
-  #amount { font-size: 2.65rem; margin: .2rem 0 .35rem }
-  #steps { margin-block: .55rem 1.3rem }
-  #steps dd { font-size: 1rem }
-  .explain { margin-top: 1.55rem; padding-top: 1.45rem }
+@media (max-width: 960px) {
+  .workbench { padding-block: 1.2rem 2.5rem }
+  .selector { margin-bottom: 1.2rem; gap: .65rem }
+  #choices { gap: .1rem }
+  #choices a { font-size: .94rem; padding-inline: .7rem }
+  #choices svg { width: 18px; height: 18px }
+  .year { font-size: .855rem; gap: .4rem }
+  .result img { width: 70% }
+  .answer { max-width: 49%; padding-block: 1.65rem }
+  .stepper { width: 126px; grid-template-columns: 38px minmax(0,1fr) 38px }
+  .inputs label, .count-row { font-size: 1rem }
+  .count-row { gap: .65rem }
+  .inputs small { font-size: .88rem }
+  .proof-summary { padding: 1rem; gap: .6rem }
+  #steps dt, #steps dd { font-size: .955rem }
+  #steps > div:last-child :is(dt,dd) { font-size: 1rem }
 }
-@media (max-width: 480px) {
-  .rules .page-heading h1 { font-size: clamp(1.95rem, 8.2vw, 2.45rem) }
-  .rules .page-heading { padding-block: 1.6rem }
-  .workbench { --pad: 1.1rem }
-  .inputs .option { font-size: .965rem; margin-top: 1rem }
+@media (max-width: 820px) {
+  .year { display: none }
+  .compact-year { display: block; font-size: .81rem; font-weight: 550; color: var(--muted); margin-bottom: .3rem }
+  #choices { width: 100%; justify-content: space-between }
+}
+@media (max-width: 760px) {
+  .calculator, .context { grid-template-columns: minmax(0,1fr); gap: 2rem }
+  .entry, #verification, .explain, .limits { padding-inline: 0; border: none }
+  .result { min-height: 165px }
+  .result img { width: 64%; mask-image: linear-gradient(to right, black 41%, transparent 83%) }
+  #amount { font-size: 3.85rem }
+  .answer { max-width: 55%; padding-block: 1.35rem }
+  .calculator { margin-top: 1.65rem; gap: 1.5rem }
+  .rule-heading { margin-bottom: 1rem }
+  .inputs .option, .inputs #input-pension p { margin-top: 1rem; padding-top: 1rem }
+  .option small { max-width: none }
+  .privacy { margin-top: .95rem }
+  #verification { padding-top: 1.55rem; border-top: 1px solid var(--divider) }
+  .distribution { margin: 1rem 0 .5rem }
+  .context { margin-top: 1.8rem; gap: 1.6rem }
+}
+@media (max-width: 660px) {
+  .workbench { padding-top: 1rem }
+  #choices { gap: .2rem; align-items: stretch }
+  #choices a { padding: .6rem .25rem; flex: 1; text-align: center; flex-direction: column; gap: .36rem; border-radius: 12px; font-size: .88rem }
+  #choices svg { width: 22px; height: 22px }
+  #choices a[aria-current] { background: var(--ice); color: var(--link) }
+  .selector { margin-bottom: 1rem }
+}
+@media (max-width: 540px) {
+  .result { min-height: 178px; border-radius: 17px }
+  .answer { padding: 1.2rem; max-width: 67% }
+  #unit { font-size: 1.06rem; max-width: 15rem }
+  #amount { font-size: clamp(2.75rem, 12.5vw, 4rem); margin: .48rem 0 .68rem }
+  #match { font-size: .805rem; gap: .27rem; white-space: nowrap }
+  #match svg { flex: none; width: 16px; height: 16px }
+  .result img {
+    width: 51%;
+    height: 83%;
+    object-position: 35% top;
+    mask-image: linear-gradient(to right, black 39%, transparent 91%), linear-gradient(to bottom, transparent, black 8%);
+    mask-composite: intersect;
+    clip-path: inset(1px 2px 0 0);
+  }
+  .proof-summary { margin-top: 1.3rem }
   .calculator h2 { font-size: 1.28rem }
-  #choices { gap: .51rem }
-  #choices a { font-size: .865rem }
-  #steps dt, #steps dd { font-size: .945rem }
-  .proof-summary { padding: 1rem }
-  .proof-summary p { font-size: .945rem }
+  .rule-heading { margin-bottom: .9rem }
+  #choices a { font-size: .795rem; padding-inline: 0 }
+  #choices:lang(en) a { font-size: .81rem; padding-inline: .35rem; text-wrap: balance }
+  #choices:lang(en) span { max-width: 9ch }
+  #steps > div { column-gap: .55rem }
 }
-@media (max-width: 380px) {
-  #choices svg { display: none }
-  .rules .page-heading h1 { font-size: 1.85rem }
+@media (max-width: 390px) {
+  .result img { width: min(48%, 92vw - 170px); height: 72% }
+  .answer { max-width: 67%; padding-inline: 1rem }
+  #unit { font-size: 1rem }
+  #match { white-space: normal; line-height: 1.3 }
+  #choices a, #choices:lang(en) a { font-size: .74rem; padding-inline: .15rem }
+  .stepper { width: 118px }
+  .inputs label, .count-row { font-size: .955rem }
+  .proof-summary { padding-inline: .8rem }
+  #steps dt, #steps dd { font-size: .89rem }
+  #steps > div:last-child :is(dt,dd) { font-size: .96rem }
 }

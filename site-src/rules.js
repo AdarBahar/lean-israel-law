@@ -14,43 +14,63 @@ function translate(he, en) {
   return document.documentElement.lang === "he" ? he : en;
 }
 
+// Keep ranges and trailing plus signs in the same order as their input labels.
+function numberLabel(text) {
+  return translate("\u2066" + text + "\u2069", text);
+}
+
 function money(amount) {
   return "₪" + fmt(amount);
 }
 
 function clearResult(message) {
-  get("unit").textContent = "";
   get("amount").textContent = "—";
   get("verification").hidden = true;
   get("match").hidden = true;
   get("statement").textContent = "";
   get("steps").replaceChildren();
+  get("distribution").replaceChildren();
   get("proof").textContent = "";
   get("error").textContent = message;
   get("error").hidden = false;
 }
 
 // Recalculate the visible arithmetic and compare it with the kernel-checked table.
-function show({unit, expected, calculated, steps, proof, checks, note, format = money}) {
+function show({expected, calculated, steps, proof, checks, note, format = money}) {
   if (calculated !== expected || !Number.isFinite(expected)) {
     clearResult(translate("החישוב אינו תואם לתוצאה שנבדקה ב־Lean. נסו לרענן את הדף.",
       "The steps disagree with the Lean result. Refresh the page to try again."));
     return;
   }
   get("error").hidden = true;
-  get("unit").textContent = unit;
-  get("amount").textContent = format(expected);
+  const amount = get("amount");
+  if (format === money) {
+    const symbol = document.createElement("span");
+    symbol.textContent = "₪";
+    amount.replaceChildren(symbol, fmt(expected));
+  } else {
+    amount.textContent = format(expected);
+  }
+  const bar = get("distribution");
+  bar.replaceChildren();
   get("steps").replaceChildren();
-  for (const [label, value] of steps) {
+  for (const [label, value, share] of steps) {
     const row = document.createElement("div");
     const term = document.createElement("dt");
     const description = document.createElement("dd");
     term.textContent = label;
     description.dir = "ltr";
     description.textContent = value;
+    if (share > 0) {
+      const segment = document.createElement("span");
+      segment.style.flexGrow = share;
+      bar.append(segment);
+      row.classList.add("component");
+    }
     row.append(term, description);
     get("steps").append(row);
   }
+  bar.hidden = bar.childElementCount < 2;
   get("proof").textContent = proof;
   get("proof-note").textContent = note || translate(
     "אלה הבדיקות שליבת Lean אישרה עבור הבחירה שלך בעת בניית הדף.",
@@ -78,7 +98,7 @@ function showChildren() {
   function add(label, count, rate) {
     const amount = count * rate;
     amounts.push(amount);
-    steps.push([label, count + " × " + money(rate) + " = " + money(amount)]);
+    steps.push([label, count + " × " + money(rate) + " = " + money(amount), amount]);
   }
   if (n === 0) {
     add(translate("ילדים זכאים", "Eligible children"), 0, 173);
@@ -90,7 +110,7 @@ function showChildren() {
   if (higherCount > 0) {
     const last = higherCount + 1;
     const label = last === 2 ? translate("הילד השני", "Second child") :
-      translate("מהילד השני עד הילד ה־" + last, "Children 2–" + last);
+      translate("ילדים ", "Children ") + numberLabel("2–" + last);
     add(label, higherCount, 219);
   }
   if (extra) {
@@ -113,7 +133,7 @@ function showChildren() {
     translate("כל ילד נוסף מהחמישי ואילך מוסיף בדיוק 173 ₪ גם כשיש תוספת.",
       "Every child after the fourth adds exactly ₪173, with or without the supplement.") :
     translate("בכל גודל משפחה התוספת נעה בין 0 ל־226 ₪.", "The supplement always adds between ₪0 and ₪226.");
-  show({unit: translate("סכום חודשי", "Monthly amount"), expected,
+  show({expected,
     calculated: total, steps, proof: effect + " " + property,
     checks: [["childAllowance " + n + " " + extra, expected]]});
 }
@@ -133,7 +153,6 @@ function showPension() {
     translate("מ־25 שנות ביטוח מלאות ואילך התוספת היא בדיוק 50%.",
       "Every period of 25 or more full years gives exactly 50%.");
   show({
-    unit: translate("תוספת לקצבה הבסיסית", "Increase to the basic pension"),
     expected: rates.pension?.[Math.min(years, 25)], calculated: result, format: value => value + "%",
     checks: [["seniorityPct " + Math.min(years, 25), result]],
     note: years > 25 ? translate(
@@ -150,30 +169,30 @@ function showPension() {
 }
 
 function showSupport() {
-  const firstBand = get("first").value;
-  const secondBand = get("second").value;
-  const n = get("dependents").value;
+  const selected = name => document.querySelector('input[name="' + name + '"]:checked').value;
+  const firstBand = selected("first");
+  const secondBand = selected("second");
+  const n = selected("dependents");
   // Read the published couple schedule independently of the exported answers.
   const schedule = [[2855, 3115, 3478], [3893, 4516, 5139]];
   const first = schedule[firstBand][n];
   const second = schedule[secondBand][n];
   const agree = first === rates.support?.[firstBand]?.[firstBand]?.[n] &&
     second === rates.support?.[secondBand]?.[secondBand]?.[n];
-  const age = id => get(id).selectedOptions[0].textContent;
+  const age = band => numberLabel(band === "0" ? "25–54" : "55+");
   const household = n === "2" ? "2+" : n;
   const result = Math.max(first, second);
   const selection = first === second ? translate("תעריף זהה לשניהם", "Both rates are equal") :
     translate("התעריף הגבוה מביניהם", "Higher of the two rates");
   show({
-    unit: translate("שיעור חודשי לזוג", "Monthly couple rate"),
     expected: rates.support?.[firstBand]?.[secondBand]?.[n], calculated: agree ? result : NaN,
     checks: [["coupleSupport " + (firstBand === "1") + " " + (secondBand === "1") + " " + n, result]],
     note: translate("גיל 55 ומעלה מיוצג בערך true. המספר האחרון מציין את מספר הילדים, עד שניים.",
       "Each true marks a partner in the 55+ band. The last number counts qualifying children, capped at two."),
     steps: [
       [translate("ילדים זכאים במשפחה", "Qualifying children"), household],
-      [translate("גיל בן הזוג הראשון", "First partner") + " · " + age("first"), money(first)],
-      [translate("גיל בן הזוג השני", "Second partner") + " · " + age("second"), money(second)],
+      [translate("גיל בן הזוג הראשון", "First partner") + " · " + age(firstBand), money(first)],
+      [translate("גיל בן הזוג השני", "Second partner") + " · " + age(secondBand), money(second)],
       [selection, money(result)]
     ],
     proof: translate("החלפת הסדר בין בני הזוג נותנת את אותו הסכום, " + money(result) +
@@ -194,7 +213,6 @@ function showTax() {
     [translate("שווי שנתי", "Annual value"), points + " × ₪2,904 = " + money(value)]
   ];
   show({
-    unit: translate("שווי שנתי מרבי", "Maximum annual credit"),
     checks: [["residentQuarters " + extra, quarters], ["annualCredit " + extra, annual]],
     note: translate("Lean מייצגת נקודות זיכוי ברבעים. הערך true מציין שנוספה חצי נקודה לאישה.",
       "Lean counts points in quarters. The value true includes the additional half point."),
@@ -207,8 +225,15 @@ function showTax() {
 
 const calculators = {children: showChildren, pension: showPension, support: showSupport, tax: showTax};
 function draw() {
+  const headings = {
+    children: translate("קצבת ילדים חודשית", "Monthly child allowance"),
+    pension: translate("תוספת ותק לקצבת אזרח ותיק", "Pension seniority increment"),
+    support: translate("הבטחת הכנסה חודשית לזוג", "Monthly income support for a couple"),
+    tax: translate("זיכוי מס שנתי מרבי לתושב", "Maximum annual resident tax credit")
+  };
   const selected = location.hash.slice(1);
   const active = Object.hasOwn(calculators, selected) ? selected : "children";
+  get("unit").textContent = headings[active];
   for (const choice of choices) {
     const rule = choice.dataset.rule;
     const current = rule === active;
@@ -246,6 +271,19 @@ for (const button of document.querySelectorAll("[data-delta]")) {
     draw();
   });
 }
+get("match").addEventListener("click", () => {
+  const target = get("breakdown");
+  target.focus({preventScroll: true});
+  target.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+});
+get("reset").addEventListener("click", () => {
+  const active = document.querySelector("[data-rule][aria-current]").dataset.rule;
+  for (const field of get("input-" + active).querySelectorAll("input")) {
+    if (field.type === "number") field.value = field.defaultValue;
+    else field.checked = field.defaultChecked;
+  }
+  draw();
+});
 document.querySelector(".inputs").addEventListener("input", draw);
 document.addEventListener("langchange", languageChanged);
 window.addEventListener("hashchange", () => {
