@@ -18,7 +18,8 @@ SECTION = re.compile(r'^### (' + LABEL + r')\.(?:\s|$)')
 EXTERNAL = re.compile(r'^\s+[לבמ](?:חוק|פקוד|תקנ|צו|כללי|תוספת|נספח|דבר(?:י)? המלך)')
 ANAPHORA = re.compile(r'^\s+(?:[בלמ]אות[וה]\s+ה?(?:חוק|פקודה|צו|תקנות)|שב[וה](?![א-ת]))')
 SERIES = re.compile(r'^\s*(?:,\s*)?(?:(?:עד|או)\s+|ו\s*[-־–]?\s*|[-־–]\s*)?(?:\d|\()')
-INCORPORATED = re.compile(r'[לב](?:חוק|פקודת|תקנות)\s+.*(?:יחול|בשינויים).*:\s*$')
+INCORPORATED = re.compile(r'[לב](?:חוק|פקודת|תקנות)\s+.*(?:יחולו|בשינויים המחויבים|בשינויים המחוייבים)')
+SELF = re.compile(r'^\s+[לבמ](?:חוק זה|פקודה זו|תקנות אלה)\b')
 PLURAL = re.compile(r'(?:סעיפים|סעיפי|תקנות|כללים)\s+$')
 
 
@@ -35,12 +36,12 @@ def body_citations(lines):
                 reason = 'list or range'
             elif ANAPHORA.match(tail):
                 reason = 'indirect target'
-            elif EXTERNAL.match(tail) and not re.match(r'^\s+[לבמ](?:חוק זה|פקודה זו|תקנות אלה)\b', tail):
+            elif EXTERNAL.match(tail) and not SELF.match(tail):
                 reason = 'other instrument or schedule'
-            elif imported and not re.match(r'^\s+[לבמ](?:חוק זה|פקודה זו|תקנות אלה)\b', tail):
+            elif (imported or INCORPORATED.search(line[:match.start()])) and not SELF.match(tail):
                 reason = 'incorporated provision'
             yield match[1], reason
-        if INCORPORATED.search(line):
+        if line.rstrip().endswith(':') and INCORPORATED.search(line):
             imported = True
 
 
@@ -257,14 +258,14 @@ def markdown(report):
     counts = totals(report)
     lines = ['# Live Knesset · בדיקת הצעות חוק', '',
              f"{counts['compared']} compared · {counts['incomplete']} incomplete · {counts['error']} errors", '',
-             f"Compared proposals · {counts['new_missing']} newly missing pairs · {counts['resolved']} cleared pairs · "
+             f"Compared proposals · {counts['new_missing']} newly missing pairs · {counts['resolved']} pairs cleared or reclassified · "
              f"{counts['model_rechecks']} model rechecks · {counts['section_rechecks']} mapped sections to review", '',
              f"{counts['new_skipped']} new skipped candidate groups have unknown target status. "
              "See new_skipped in the artifact for each reason.", '',
              'Each proposal is compared with its own Git merge base. Checks cover explicit body '
              'section numbers only. Unqualified references may refer to another law. Lists, '
              'subsections, schedules, implicit links and legal meaning require separate review. '
-             'A cleared lookup may mean its citation was removed. Partial proposals are excluded '
+             'A cleared lookup may reflect a removed or reclassified citation. Partial proposals are excluded '
              'from totals of changed lookups. Recheck flags identify dependencies only.', '',
              f'[Live Knesset source]({URL}) · CC BY-SA 4.0 · See report.json for revisions and evidence.', '',
              '| PR | Applied | Result | Law and affected sections | New missing / cleared | New skipped | Recheck |',

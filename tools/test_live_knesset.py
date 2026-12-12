@@ -62,6 +62,8 @@ class LiveKnesset(unittest.TestCase):
             refs = list(body_citations([line]))
             self.assertEqual(len(refs), 1, line)
             self.assertTrue(refs[0][1], line)
+        prior = list(body_citations(['סעיפים 68 עד 81 לחוק בתי המשפט יחולו בשינויים למעט סעיף 72.']))
+        self.assertIn(('72', 'incorporated provision'), prior)
         pr = fixture(BASE+'סעיפים 68 עד 81 לחוק בתי המשפט יחולו בשינויים אלה:\n'
                      '(2) לפי סעיף 75א(ב) יחול האמור.\nסעיף 83 לחוק זה\n')
         law = pr['laws'][0]
