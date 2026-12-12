@@ -44,6 +44,20 @@ spelling and its occurrence count. The source link opens the pinned
 Wikisource revision. This is a word search with common prefixes and
 selected variants, so synonyms can still yield different results.
 
+**Hebrew spelling.** Try [פקודת המיסים](https://matanpaul.github.io/lean-israel-law/laws.html?q=פקודת+המיסים)
+or [חוק חנוך ממלכתי](https://matanpaul.github.io/lean-israel-law/laws.html?q=חוק+חנוך+ממלכתי).
+The catalog, findings filter and MCP search use an [index learned from the
+snapshot](tools/hebrew_spelling.py). It compares Wikisource redirects with
+law titles and looks for spelling differences in recurring phrases.
+For an unfamiliar word of at least four letters, search can also try
+adding or removing one internal י or ו when there is a single plausible
+match in the indexed vocabulary.
+
+The site shows the extra spellings it searches. Choose **Use exact spelling**
+to disable expansion. Some variants may be missed and different words can
+share a spelling. Results keep the original text, and expansion never
+changes citation targets or Lean proofs.
+
 The [index builder](tools/search_index.py) splits the text index into 256
 files so a query only needs the relevant ones. A UI-only rebuild checks and
 reuses the committed index. A full build requires matching source pages

@@ -8,13 +8,13 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from hebrew_spelling import SpellingIndex, PREFIXES
 from parse import COMMENT, LINK, SECTION, HEADING, parse_section_head
 
 ROOT = Path(__file__).resolve().parents[1]
 STRIP = re.compile(r"""["'׳״“”\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u200e\u200f\u202a-\u202e\u2066-\u2069]""")
 WORD = re.compile('[א-ת]{3,}')
 MARKUP = re.compile(r'<[^>]*>|\[https?://\S+')
-PREFIXES = 'ובכלמשה'
 
 
 def bucket(word):
@@ -50,28 +50,40 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 
-def build(laws, out, source=ROOT / 'source/wikisource'):
+def build(laws, out, source=ROOT / 'source/wikisource', reports=ROOT / 'results'):
     manifest = json.loads((source / 'manifest.json').read_text(encoding='utf-8'))
     pages = {page['title'].split(':', 1)[1]: page for page in manifest}
     shards = {f'{i:02x}': {} for i in range(256)}
     revisions = []
+    spelling = SpellingIndex()
+    titles = {row[0] for row in laws}
+    searchable = {w for row in laws for name in row[:2] for w in WORD.findall(STRIP.sub('', name))}
+    for report in reports.glob('*.csv'):
+        searchable.update(WORD.findall(STRIP.sub('', report.read_text(encoding='utf-8'))))
     for i, row in enumerate(laws):
         page = pages[row[0]]
         text = (source / 'pages' / f"{page['pageid']}.txt").read_text(encoding='utf-8')
         revisions.append(page['revid'])
-        counts, first = Counter(), {}
+        words, first = [], {}
         for word, section in occurrences(text):
-            counts[word] += 1
+            words.append(word)
             first.setdefault(word, section)
-        for word, count in counts.items():
+        spelling.add(words)
+        for word, count in Counter(words).items():
             shards[bucket(word)].setdefault(word, []).extend([i, count, first[word]])
     out.mkdir(parents=True, exist_ok=True)
+    redirects = json.loads((source / 'redirects.json').read_text(encoding='utf-8'))
+    variants = spelling.data(titles, redirects, searchable)
+    spelling_path = out / 'spelling.json'
+    write(spelling_path, variants)
+    print('Learned', len(variants['pairs']), 'spelling pairs')
     digests = {}
     for key, terms in shards.items():
         path = out / (key + '.json')
         write(path, terms)
         digests[key] = hashlib.sha256(path.read_bytes()).hexdigest()
     write(out / 'manifest.json', dict(catalog=signature(laws), revisions=revisions, hashes=digests,
+          spelling_sha256=hashlib.sha256(spelling_path.read_bytes()).hexdigest(),
           latest=max(p['timestamp'] for p in manifest)[:10],
           source='https://he.wikisource.org/wiki/ויקיטקסט:ספר_החוקים_הפתוח',
           license='https://creativecommons.org/licenses/by-sa/4.0/'))
@@ -83,6 +95,8 @@ def validate(laws, out):
     if (metadata['catalog'] != signature(laws) or len(metadata['revisions']) != len(laws)
             or set(metadata['hashes']) != {f'{i:02x}' for i in range(256)}):
         raise ValueError('Rebuild the search index for the current catalog')
+    if hashlib.sha256((out / 'spelling.json').read_bytes()).hexdigest() != metadata['spelling_sha256']:
+        raise ValueError('Stale Hebrew spelling index')
     for key, expected in metadata['hashes'].items():
         if hashlib.sha256((out / (key + '.json')).read_bytes()).hexdigest() != expected:
             raise ValueError(f'Stale search bucket {key}')

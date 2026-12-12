@@ -2,6 +2,7 @@
 """Build the Worker snapshot from this repository's checked-in data."""
 
 import csv
+import hashlib
 import json
 import re
 import subprocess
@@ -16,7 +17,10 @@ ROOT = WORKER.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from proof_inputs import INPUTS, record_matches
 
-DATA_PATHS = (*INPUTS, "Gen", "docs/data/laws.json", "docs/data/results.json", "results")
+SPELLING_INDEX = "docs/data/search/spelling.json"
+SEARCH_MANIFEST = "docs/data/search/manifest.json"
+DATA_PATHS = (*INPUTS, "Gen", "docs/data/laws.json", "docs/data/results.json", "results",
+              SPELLING_INDEX, SEARCH_MANIFEST)
 PAGE_SIZE = 100
 KINDS = (
     "external-faults",
@@ -131,6 +135,8 @@ def build(directory):
     # Unrelated commits (such as a change under mcp/) leave source links pinned
     # to the same revision. This also works with a shallow Git checkout.
     commit, commit_date = git("log", "-1", "--format=%H%n%cI", "--", *DATA_PATHS).splitlines()
+    require(hashlib.sha256((ROOT / SPELLING_INDEX).read_bytes()).hexdigest() ==
+            read_json(SEARCH_MANIFEST)["spelling_sha256"], "Stale spelling index")
     counts = read_json("results/counts.json")
     site_results = read_json("docs/data/results.json")
     require(site_results["counts"] == counts, "Site counts differ from results/counts.json")

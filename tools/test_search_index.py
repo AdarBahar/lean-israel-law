@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from hebrew_spelling import SpellingIndex, aligned_pairs, shorter_forms
 from search_index import bucket, build, occurrences, validate
 
 
@@ -30,13 +31,50 @@ class BodyIndex(unittest.TestCase):
                 dict(pageid=12, title='מקור:חוק הירושה', revid=99, timestamp='2026-12-01')
             ]))
             (base / 'pages/12.txt').write_text('@ 2. צוואה\n: צוואה', encoding='utf-8')
+            (base / 'redirects.json').write_text('{}', encoding='utf-8')
             laws = [['חוק הירושה']]
-            build(laws, out, base)
+            build(laws, out, base, base)
             validate(laws, out)
             path = out / (bucket('צוואה') + '.json')
             self.assertEqual(json.loads(path.read_text())['צוואה'], [0, 2, '2'])
             with self.assertRaises(ValueError):
                 validate([['another law']], out)
+            spelling = out / "spelling.json"
+            saved = spelling.read_bytes()
+            spelling.write_text('{}', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, "Stale Hebrew spelling"):
+                validate(laws, out)
+            spelling.write_bytes(saved)
             path.write_text('{}')
             with self.assertRaises(ValueError):
                 validate(laws, out)
+
+
+class SpellingTests(unittest.TestCase):
+    def test_redirects_must_target_the_catalog_and_preserve_the_rest_of_the_title(self):
+        title = "תקנות הצלום (הדגמה)"
+        redirects = {"תקנות הצילום (הדגמה)": title, "כללי הצילום (הדגמה)": title,
+                     "תקנות הצילום (הדגמה) 2020": title, "דין הפיקוח": "דין הפקוח"}
+        self.assertEqual(list(aligned_pairs(redirects, {title})), [("הצלום", "הצילום")])
+        self.assertEqual(list(aligned_pairs(redirects, {title, *redirects})), [])
+        self.assertNotIn("ועדת", shorter_forms("ועדות"))
+        self.assertNotIn("בידו", shorter_forms("בידיו"))
+        self.assertNotIn("שכר", shorter_forms("שכיר"))
+
+    def test_independent_contexts_learn_a_new_pair_but_repetition_is_insufficient(self):
+        index = SpellingIndex()
+        for word in ("צלום", "צילום"):
+            for _ in range(10):
+                index.add(["מקור", word, "מסמך"])
+        self.assertEqual(index.data(set(), {}, set())["pairs"], [])
+        for word in ("צלום", "צילום"):
+            for other in ("תמונה", "עמוד"):
+                index.add(["מקור", word, other])
+        self.assertEqual(index.data(set(), {}, set())["pairs"], [("צלום", "צילום")])
+
+    def test_rare_word_is_protected_and_clitics_do_not_split_a_stem(self):
+        index = SpellingIndex()
+        index.add(["משקולות", "משקלות", "שקולות", "קלות", "קולות", "צואה"])
+        data = index.data({"המשקולות"}, {"המשקלות": "המשקולות"}, {"צוואה"})
+        self.assertIn("צואה", data["protected"].split())
+        self.assertEqual(data["pairs"], [("משקלות", "משקולות")])

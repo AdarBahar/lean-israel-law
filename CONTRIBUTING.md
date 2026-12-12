@@ -112,6 +112,26 @@ Review the changed rows against the source revisions in
 decoding and a change to Lean can each affect the results. Explain which
 changed and include a small regression example.
 
+## Hebrew search tests
+
+A full search build regenerates `docs/data/search/spelling.json` from
+the Wikisource redirect map, the catalog, the CSV reports and indexed
+words. Run `python3 tools/search_index.py` with the same source snapshot
+to refresh the index. The UI-only build verifies its digest and reuses it.
+
+[The builder](tools/hebrew_spelling.py) looks for one internal י or ו
+difference per word. A redirect has to match a catalog title, including
+punctuation and numbers. Context evidence comes from distinct pairs of
+neighboring indexed words. Duplicate passages alone cannot create a match.
+For an unknown word the [search code](site-src/hebrew-spelling.js) considers
+title and report words or tokens with at least ten occurrences. Rare observed
+words close to these candidates are protected against automatic correction.
+
+Test both directions, including prefixes, exact-title ranking and a nearby
+word that must stay distinct. Run the browser and MCP tests when changing
+the shared matcher. Citation decoding and the Lean title index use their
+own resolution rules.
+
 ## Interpretation notes
 
 - The [parser](tools/parse.py) reads marked links. Plain-text citations

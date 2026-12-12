@@ -7,6 +7,9 @@
 
 ### מה השתנה
 
+- החיפוש לומד כתיב מלא וחסר מהפניות בוויקיטקסט ומהקשרים חוזרים בטקסט. למשל,
+  [פקודת המיסים](https://matanpaul.github.io/lean-israel-law/laws.html?q=פקודת+המיסים)
+  ופקודת המסים מובילות לאותה פקודה. אפשר לבחור ״כתיב מדויק בלבד״.
 - אפשר לחפש מילים מתוך סעיפים. חיפוש [צוואה](https://matanpaul.github.io/lean-israel-law/laws.html?q=צוואה) מוביל לחוק הירושה.
 - [בדיקת הצעות החוק](https://github.com/matanpaul/lean-israel-law/actions/workflows/live-knesset.yml)
   משווה את השינויים במאגר של Live Knesset לנוסח שעליו התבססה כל הצעה.
@@ -16,6 +19,8 @@
 
 ### Search
 
+- The catalog, findings filter and MCP search learn Hebrew spellings from
+  each snapshot. Exact spelling is available when the distinction matters.
 - Search for [צוואה](https://matanpaul.github.io/lean-israel-law/laws.html?q=צוואה)
   to find חוק הירושה through the text. The catalog also recognizes common
   names such as [חוק הלאום](https://matanpaul.github.io/lean-israel-law/laws.html?q=חוק+הלאום).

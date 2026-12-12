@@ -41,6 +41,7 @@ const offsetSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
   .describe("Zero-based offset. Use next_offset from the preceding page.");
 const searchInput = z.strictObject({
   query: z.string().trim().min(2).max(200).describe("Search phrase, for example חוק הביטוח הלאומי"),
+  exact_spelling: z.boolean().optional().describe("Skip Hebrew spelling expansion. Defaults to false."),
   offset: offsetSchema,
   limit: z.number().int().min(1).max(25).optional().describe("Default 10 instruments"),
 });
@@ -123,16 +124,16 @@ function createServer(data: SnapshotData) {
 
   registerReadTool("search_laws", {
     title: "Search legislation / חיפוש חקיקה",
-    description: "Find instruments by Hebrew title or published citation excerpt. Searches normalized substrings, ranks exact titles first, and returns Wikisource links. The snapshot supplies citation excerpts for search and section labels for browsing.",
+    description: "Find instruments by Hebrew title or published citation excerpt. Searches normalized substrings with Hebrew spelling variants, ranks exact titles first, and returns Wikisource links. The snapshot supplies citation excerpts for search and section labels for browsing.",
     inputSchema: searchInput,
-  }, async ({ query, offset = 0, limit = 10 }) => {
+  }, async ({ query, exact_spelling = false, offset = 0, limit = 10 }) => {
     const needle = normalizeSearch(query);
     const snapshot = await snapshotData();
     if (needle.length < 2) return reply(snapshot, { error: "Enter at least two searchable characters." }, true);
     const [titles, excerpts] = await Promise.all([data.index("titles.bin"), data.index("excerpts.bin")]);
-    const { items, total } = findMatches(titles, excerpts, needle, offset, limit);
+    const { items, total } = findMatches(titles, excerpts, needle, offset, limit, exact_spelling);
     return reply(snapshot, {
-      query, ...page(offset, items.length, total),
+      query, exact_spelling, ...page(offset, items.length, total),
       laws: items.map(law => ({ ...law, wikisource_url: wikisource(law.title) })),
     });
   });
