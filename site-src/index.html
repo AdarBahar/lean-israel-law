@@ -119,7 +119,7 @@
       </div>
       <div>
         <h3 data-en="Checking references">אימות ההפניות</h3>
-        <p data-en="Lean checks each reference at the position assigned by our parser. It proves exactly which section numbers and titles fail to match at those positions. A match could exist elsewhere.">ליבת Lean בודקת כל הפניה במקום שהמפענח בחר עבורה. היא מוכיחה בדיוק אילו מספרי סעיפים ושמות לא התאימו במיקום הזה. ייתכן שיש התאמה במקום אחר.</p>
+        <p data-en="Lean checks titles and section numbers at the positions supplied by our decoder. A section must also belong to the requested body or schedule.">ליבת Lean בודקת שמות חוקים ומספרי סעיפים במיקומים שבחר המפענח. בבדיקת סעיף נדרשת גם התאמה לגוף החוק או לתוספת המסוימת שאליה מכוונת ההפניה.</p>
       </div>
       <div>
         <h3 data-en="Additional checks">בדיקות נוספות</h3>
@@ -131,6 +131,7 @@
       <p data-en="A citation can refer to an earlier law with the same name or to regulations absent from Wikisource. The following breakdown groups the {{kernel_proved.external_faults}} unresolved references by likely cause.">הפניה יכולה להוביל לחוק מוקדם יותר בעל אותו שם או לתקנות שאינן מופיעות בוויקיטקסט. בטבלה מפורטות הסיבות האפשריות לכך שלא נמצאה התאמה ל־{{kernel_proved.external_faults}} הפניות.</p>
       <table>{{external_classes}}</table>
       <p data-en="We report {{kernel_proved.internal_refs_in_instruments_without_numbered_sections}} internal references in texts without numbered sections separately.">בנפרד נספרו {{kernel_proved.internal_refs_in_instruments_without_numbered_sections}} הפניות פנימיות במסמכים ללא סעיפים ממוספרים.</p>
+      <p><a class="link" href="findings.html?type=ambiguous" data-en="Review {{executable.ambiguous_section_refs}} citations that could refer to the body or to a schedule.">לבדיקת {{executable.ambiguous_section_refs}} הפניות שעשויות להתייחס לגוף החוק או לתוספת.</a></p>
     </details>
     <details>
       <summary data-en="Sources, proofs and licenses">מקורות, הוכחות ורישיונות</summary>

@@ -116,14 +116,27 @@ changed and include a small regression example.
 
 - The [parser](tools/parse.py) reads marked links. Plain-text citations
   are outside its scope. A link can produce several lookups.
-- The [generator](tools/generate.py) passes positions to
-  [the Lean checks](IlLaw/Basic.lean). A failed lookup means the supplied
-  position did not contain the expected string. Repeated labels across
-  schedules can make the intended section ambiguous.
-- The [Python checks](tools/checks.py) use the first matching section.
-  For subdivisions, only the first cited label is tested, and a match at
-  any depth counts. The duplicate report includes schedules and numbering
-  restarts. The headline total counts repeats under one heading in the body.
+- The [decoder](tools/refs.py) treats the body, each schedule, form and
+  annex as separate numbering contexts. The internal ID `schN` records
+  encounter order. Use the source heading for the printed name.
+  References from the body and references naming a law target its body
+  by default. A simple, explicit schedule reference can select a uniquely
+  identified schedule with numbered sections. Unknown or unsupported
+  structural anchors stay outside section checks.
+- Inside a schedule, an unqualified reference can resolve locally or to
+  the body. When both contain the number, [the review file](results/ambiguous-sections.csv)
+  records the two possible targets in `target_context`. These references
+  are excluded from section and subdivision checks. A range can contribute
+  two references from one link.
+- The [generator](tools/generate.py) supplies the [Lean checks](IlLaw/Basic.lean)
+  with a position for each decoded target. The section context and number
+  must match there. Lean checks the supplied positions, while interpretation
+  of the citation remains a decoder decision.
+- The [Python checks](tools/checks.py) collect subdivisions across repeated
+  occurrences of one number within its target context. Only the first
+  cited subdivision label is tested, and a match at any depth counts.
+  The duplicate report includes schedules and numbering restarts. The
+  headline total counts repeats under one heading in the body.
 - The registry covers primary legislation. It can lack a status for the
   citing instrument. The cited law's status is a separate field.
 

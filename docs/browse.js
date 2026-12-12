@@ -44,13 +44,18 @@
   const reports = {
     internal: {
       title: ["סעיף חסר", "Missing section"],
-      description: ["הסעיף המצוטט לא נמצא במיקום שנבחר עבורו באותו דבר חקיקה.", "Lean could not match the cited section at the assigned position in the same instrument."],
+      description: ["בבדיקת Lean נדרשת התאמה למספר הסעיף ולמיקומו בגוף החוק או בתוספת מסוימת. ההפניות הבאות נכשלו בבדיקה.", "Lean checks the section number and its location in the main text or a specific schedule. Each citation below failed that check."],
       proved: true
     },
     external: {
       title: ["שם שלא זוהה", "Unresolved title"],
       description: ["הפניות שלא נמצאה להן התאמה במיקום שנבחר במפתח הכותרות, לפי השם שצוטט והסיבה המשוערת.", "These references failed a lookup in the title index. We group them by cited name and likely cause."],
       proved: true
+    },
+    ambiguous: {
+      title: ["יעד לא חד־משמעי", "Ambiguous section"],
+      description: ["אותו מספר סעיף מופיע גם בגוף החוק וגם בתוספת או בנספח שמהם יצאה ההפניה. בלי יעד מפורש, ההפניה מועברת לבדיקה ידנית ואינה נספרת בבדיקות Lean.", "The same number appears in the main text and the citing schedule or annex. These citations need a human decision and are excluded from Lean’s lookup totals."],
+      review: true
     },
     cross: {
       title: ["סעיף חסר בחוק אחר", "Missing in another law"],
@@ -97,11 +102,11 @@
     "פקע": ["פקע", "Expired"], "נושן": ["נושן", "Obsolete"]
   };
 
-  function locationLabel(value) {
+  function locationLabel(value, heading) {
     const [part, section] = value.split(":");
     if (part === "body") return section ? tr("סעיף ", "Section ") + section : tr("גוף החוק", "Body");
     if (part === "front") return tr("פתיח", "Preamble") + (section ? " " + section : "");
-    if (/^sch\d+$/.test(part)) return tr("תוספת ", "Schedule ") + part.slice(3) + (section ? " · " + section : "");
+    if (/^sch\d+$/.test(part)) return (heading || tr("תוספת", "Schedule")) + (section ? " · " + section : "");
     return value;
   }
 
@@ -113,7 +118,7 @@
     if (["instrument", "cited_instrument", "cited_law"].includes(field) && value)
       return link(wiki(value), value);
     if (field === "knesset_id") return link(knesset(value), value);
-    if (field === "site") return locationLabel(value);
+
     if (["registry_status", "status", "context", "class", "where"].includes(field)) return label(value);
     return value || "—";
   }
@@ -142,22 +147,37 @@
     kind.className = report.proved && data.verified ? "proved" : "";
     kind.textContent = report.proved
       ? (data.verified ? tr("הוכחת Lean", "Lean proof") : tr("הוכחה לא מאומתת", "Proof unconfirmed"))
-      : tr("בדיקת תוכנה", "Software check");
+      : report.review ? tr("לבדיקה ידנית", "Human review") : tr("בדיקת תוכנה", "Software check");
     const head = data[type].head;
-    const details = {site: "source_line", reference_text: "attribution"};
-    columns = head.map((field, i) => ({
+    const details = {site: "source_line", reference_text: "attribution", cited_section: "target_context"};
+    const hidden = new Set([...Object.values(details), "site_heading", "target_heading"]);
+    columns = head.flatMap((field, i) => hidden.has(field) ? [] : [{
       title: tr(...fields[field]),
       cls: ["times", "references", "citing_instruments"].includes(field) ? "num" : field,
       value: row => {
-        const value = findingCell(field, row[i]);
+        const value = field === "site"
+          ? locationLabel(row[i], row[head.indexOf("site_heading")])
+          : findingCell(field, row[i]);
         const extra = details[field];
         const note = row[head.indexOf(extra)];
         if (!note) return value;
         const combined = el("span");
-        combined.append(value, el("small", tr(...fields[extra]) + " " + note));
+        let description;
+        if (extra === "target_context") {
+          if (note.includes("|")) {
+            description = row[head.indexOf("site_heading")].startsWith("נספח")
+              ? tr("גוף החוק או הנספח", "Body or this annex")
+              : tr("גוף החוק או התוספת", "Body or this schedule");
+          } else {
+            description = locationLabel(note, row[head.indexOf("target_heading")]);
+          }
+        } else {
+          description = tr(...fields[extra]) + " " + note;
+        }
+        combined.append(value, el("small", description));
         return combined;
       }
-    })).filter(col => !Object.values(details).includes(col.cls));
+    }]);
     rows = data[type].rows;
   }
 
@@ -313,7 +333,8 @@
   });
   results.textContent = tr("טוען נתונים…", "Loading…");
   document.addEventListener("langchange", refresh);
-  fetch(laws ? "data/laws.json" : "data/results.json")
+  const version = new URL(document.currentScript.src).search;
+  fetch((laws ? "data/laws.json" : "data/results.json") + version)
     .then(response => {
       if (!response.ok) throw Error(response.status);
       return response.json();

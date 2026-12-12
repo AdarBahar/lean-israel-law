@@ -8,9 +8,9 @@
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=7c39c7845c">
+  <link rel="stylesheet" href="style.css?v=c0862cb09a">
 
-  <script src="app.js?v=7c39c7845c" defer></script>
+  <script src="app.js?v=c0862cb09a" defer></script>
 </head>
 <body class="index">
 <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -81,7 +81,7 @@
     </a>
     <a href="#checks">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3"/></svg>
-      <strong>185,491</strong><span data-en="References checked">הפניות שנבדקו</span>
+      <strong>185,252</strong><span data-en="References checked">הפניות שנבדקו</span>
     </a>
     <a href="#method">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2c3 2 6 3 8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5c2 0 5-1 8-3ZM8.4 12l2.4 2.4 5-5"/></svg>
@@ -111,7 +111,7 @@
       <div class="check labels"><span data-en="Check">סוג הבדיקה</span><span data-en="Checked">נבדקו</span><span data-en="Flagged">ממצאים</span></div>
       <a class="check" href="findings.html?type=internal">
         <span data-en="Sections in the same instrument">סעיפים באותו דבר חקיקה</span>
-        <bdi>89,034</bdi><bdi>85</bdi>
+        <bdi>88,795</bdi><bdi>87</bdi>
         <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
       <a class="check" href="findings.html?type=external">
@@ -121,12 +121,12 @@
       </a>
       <a class="check" href="findings.html?type=cross">
         <span data-en="Sections in other instruments">סעיפים בדברי חקיקה אחרים</span>
-        <bdi>57,556</bdi><bdi>121</bdi>
+        <bdi>57,708</bdi><bdi>121</bdi>
         <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
       <a class="check" href="findings.html?type=subdivision">
         <span data-en="Subsections and paragraphs">סעיפים קטנים ופסקאות</span>
-        <bdi>47,737</bdi><bdi>211</bdi>
+        <bdi>47,740</bdi><bdi>203</bdi>
         <svg class="forward" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
       <a class="check" href="findings.html?type=duplicates">
@@ -168,7 +168,7 @@
       </div>
       <div>
         <h3 data-en="Checking references">אימות ההפניות</h3>
-        <p data-en="Lean checks each reference at the position assigned by our parser. It proves exactly which section numbers and titles fail to match at those positions. A match could exist elsewhere.">ליבת Lean בודקת כל הפניה במקום שהמפענח בחר עבורה. היא מוכיחה בדיוק אילו מספרי סעיפים ושמות לא התאימו במיקום הזה. ייתכן שיש התאמה במקום אחר.</p>
+        <p data-en="Lean checks titles and section numbers at the positions supplied by our decoder. A section must also belong to the requested body or schedule.">ליבת Lean בודקת שמות חוקים ומספרי סעיפים במיקומים שבחר המפענח. בבדיקת סעיף נדרשת גם התאמה לגוף החוק או לתוספת המסוימת שאליה מכוונת ההפניה.</p>
       </div>
       <div>
         <h3 data-en="Additional checks">בדיקות נוספות</h3>
@@ -184,6 +184,7 @@
   <tr class="sub"><td data-en="name fits more than one corpus instrument">השם מתאים ליותר מדבר חקיקה אחד</td><td class="n">21</td></tr>
   <tr class="sub"><td data-en="in the Knesset registry, no text in the corpus">מופיע במאגר הכנסת, ללא נוסח במאגר זה</td><td class="n">13</td></tr></table>
       <p data-en="We report 12 internal references in texts without numbered sections separately.">בנפרד נספרו 12 הפניות פנימיות במסמכים ללא סעיפים ממוספרים.</p>
+      <p><a class="link" href="findings.html?type=ambiguous" data-en="Review 811 citations that could refer to the body or to a schedule.">לבדיקת 811 הפניות שעשויות להתייחס לגוף החוק או לתוספת.</a></p>
     </details>
     <details>
       <summary data-en="Sources, proofs and licenses">מקורות, הוכחות ורישיונות</summary>

@@ -70,10 +70,22 @@ async function rejects(page) {
 
 async function checkLayout(page) {
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [320, 390, 855, 1440]) {
+  const art = page.locator(".page-heading .page-art");
+  const illustrated = await page.locator(".page-heading").count();
+  if (illustrated) {
+    await art.evaluate(img => img.decode());
+    assert.equal(await art.getAttribute("alt"), "");
+  }
+  for (const width of [320, 390, 670, 671, 855, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       "Horizontal overflow at " + width);
+    if (illustrated) {
+      const box = await art.boundingBox();
+      assert.ok(box && box.width > width / 2 && box.height >= 90, "Missing header artwork at " + width);
+      const copy = await page.locator(".page-heading p").boundingBox();
+      if (width <= 670) assert.ok(copy.y + copy.height <= box.y, "Header overlaps the artwork");
+    }
   }
   if (!await page.evaluate(() => !!window.axe)) {
     await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
@@ -158,6 +170,14 @@ for (const language of ["he", "en"]) {
       await page.waitForSelector(".result-line");
       assert.equal(await page.inputValue("#type"), type);
       assert.equal(await page.locator("tbody tr").count(), Math.min(25, report.total));
+      if (type === "ambiguous") {
+        await checkLayout(page);
+        assert.equal(await page.textContent("#kind"), language === "en" ? "Human review" : "לבדיקה ידנית");
+        const target = await page.locator("td.cited_section small").first().textContent();
+        assert.equal(target, language === "en" ? "Body or this schedule" : "גוף החוק או התוספת");
+        assert.ok((await page.locator("td.site").first().textContent()).includes(
+          report.rows[0][report.head.indexOf("site_heading")]));
+      }
     }
   });
 }

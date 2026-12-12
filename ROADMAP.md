@@ -6,12 +6,12 @@ priority is to make findings easier to verify against their sources.
 
 ## Citation checks
 
-The [decoder](tools/refs.py) now carries item labels and law names over
-connected numbers. On the December 2026 snapshot this moved 13 flagged
-labels to item lists and eight to other instruments. The count of
-unmatched internal labels fell from 106 to 85, excluding the separate
-report for texts without numbered sections. Each change is a correction
-to how this project reads the source.
+The [decoder](tools/refs.py) carries item labels and law names across
+connected numbers. [Lean](IlLaw/Basic.lean) checks internal section
+numbers in their target body or schedule. The [Python checks](tools/checks.py)
+use the same distinction for other instruments and subdivisions.
+[Ambiguous section references](results/ambiguous-sections.csv) go to
+human review. The reports include the schedule headings from the text.
 
 [CI](.github/workflows/ci.yml) runs the tests, rebuilds the site and
 checks both languages. The [proof workflow](.github/workflows/proofs.yml)
@@ -19,11 +19,9 @@ replays the entire set of generated reference proofs when their inputs change.
 
 ## Before the next corpus release
 
-1. **Distinguish the body from schedules.** [Basic.lean](IlLaw/Basic.lean)
-   stores the context but flattens section labels for the check.
-   [checks.py](tools/checks.py) takes the first section with a given
-   number. Add fixtures with the same number in both places, then carry
-   an explicit target context when known and report ambiguity otherwise.
+1. **Review ambiguous schedule citations.** Sample the references from
+   schedule headings, check the intended targets in the source and
+   add regression cases for any reliable disambiguation rules.
 
 2. **Make a snapshot reproducible.** Record dump identifiers, checksums,
    registry capture dates and Wikisource revision IDs. Link each finding

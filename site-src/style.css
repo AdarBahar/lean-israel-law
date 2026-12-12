@@ -154,9 +154,13 @@ details a { color: var(--link); text-decoration: underline; text-underline-offse
 table { border-collapse: collapse; width: 100%; text-align: start }
 .n { text-align: end; font-variant-numeric: tabular-nums }
 /* Legislation and findings */
-.page-heading { padding: 3.4rem 0 2.85rem; background: linear-gradient(110deg, var(--hero), var(--wash)); border-bottom: 1px solid var(--line) }
+.page-heading { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--hero), var(--wash)); border-bottom: 1px solid var(--line) }
+.page-heading .wrap { position: relative; padding-block: clamp(2.25rem, 3.5vw, 3.4rem) }
+.page-heading :is(h1,p) { width: 49% }
+.page-art { position: absolute; inset-inline-end: 0; bottom: 0; width: 56%; height: 100%; object-fit: cover; object-position: 18% 48%; mix-blend-mode: multiply; pointer-events: none; mask-image: linear-gradient(90deg, black 58%, transparent 98%) }
+.page-art:lang(en) { transform: scaleX(-1) }
 .page-heading h1 { font-size: clamp(2.5rem, 4.2vw, 3.6rem); font-weight: 700; margin-bottom: .7rem }
-.page-heading p { max-width: 46rem; font-size: 1.125rem }
+.page-heading p { max-width: 36rem; font-size: clamp(1rem, 1.35vw, 1.125rem); line-height: 1.55 }
 .browse { padding-block: 2.5rem 4.5rem }
 .tools { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem }
 .control { display: grid; grid-template-columns: minmax(0,1fr); align-items: center; min-width: 0; position: relative }
@@ -206,6 +210,7 @@ select:hover { border-color: var(--blue) }
 .tablebox small { display: block; color: var(--muted); font-size: .8rem; margin-top: .3rem }
 
 @media (min-width: 1540px) {
+  .page-art { width: 835px; inset-inline-end: calc(50% - 810px); mask-image: linear-gradient(90deg, transparent, black 15% 58%, transparent 95%) }
   .art { inset-inline-end: -14%; width: 65%; mask-image: linear-gradient(90deg, transparent,black 14% 70%,transparent) }
 }
 @media (max-width: 1150px) {
@@ -277,8 +282,7 @@ select:hover { border-color: var(--blue) }
   .footer-row { flex-direction: column; align-items: start }
   .footer-row > :last-child { text-align: start }
   .browse { padding-block: 1.6rem 3rem }
-  .page-heading { padding: 2.1rem 0 }
-  .page-heading p { font-size: 1rem }
+  .page-heading .wrap { padding-block: 1.85rem }
   .tools { gap: .65rem }
   .reports { gap: 1.25rem }
   .reports .control { width: 100% }
@@ -325,6 +329,12 @@ select:hover { border-color: var(--blue) }
   .control::after { inset-inline-end: .8rem }
   .pager { gap: .25rem; font-size: .86rem; flex-wrap: wrap }
   .pager a { min-width: 2rem; padding: .3rem }
+}
+@media (max-width: 670px) {
+  .page-heading :is(h1,p) { width: 100% }
+  .page-heading .wrap { padding-block: 1.55rem calc(31vw + .25rem) }
+  .page-heading h1 { font-size: 2.15rem; margin-bottom: .45rem }
+  .page-art { width: 100%; height: 31vw; object-position: 50% 64%; mask-image: linear-gradient(0deg, black 72%, transparent) }
 }
 @media (max-width: 480px) {
   .repo { display: none }

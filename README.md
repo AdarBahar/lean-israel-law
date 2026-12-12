@@ -46,23 +46,32 @@ sections**. It includes text for 1,074 of the
 
 | What was checked | What was flagged | Method |
 | --- | --- | --- |
-| 89,034 internal section lookups | [85 unmatched labels](results/internal-faults.csv) and [12 in texts without numbered sections](results/internal-unchecked.csv) | Lean |
+| 88,795 internal section lookups | [87 unmatched sections](results/internal-faults.csv) and [12 in texts without numbered sections](results/internal-unchecked.csv) | Lean |
 | 96,457 title lookups | [4,610 unresolved citations](results/external-faults.csv) | Lean |
-| 57,556 section references to other instruments | [121 missing sections](results/cross-faults.csv) | Python |
-| 47,737 subdivision references | [211 missing labels](results/subdivision-faults.csv) | Python |
+| 57,708 section references to other instruments | [121 missing sections](results/cross-faults.csv) | Python |
+| 47,740 subdivision references | [203 missing labels](results/subdivision-faults.csv) | Python |
 | Repeated section numbers | [138 under the same body heading](results/duplicates.csv) | Python |
 | Citations to laws the registry marked repealed, expired or obsolete | [1,061 citations across 505 pairs](results/not-in-force-refs.csv) | Python |
 | Registry coverage | [12 laws marked in force without text here](results/registry-in-force-without-text.csv) | Python |
 
-[Lean](IlLaw/Basic.lean) checks whether each supplied list position contains
-the expected label or title. The 12,478 generated theorems specify the
-exact lists of failed lookups across 185,491 checks.
+[Lean](IlLaw/Basic.lean) checks each proposed position against the title
+index or the instrument’s sections. An internal citation must match both
+the section number and its location. Section 7 in the main text cannot
+satisfy a citation to section 7 of the first schedule. The
+12,478 generated theorems give the exact lists of failed
+lookups across 185,252 checks.
 The recorded run matches the reference proof inputs in this checkout. [Build log](results/build-log.txt) · [Full counts](results/counts.json)
 
-**A failed lookup is a lead for review.** The [decoder](tools/refs.py)
-chooses the targets. It can misread a list of citations, and the lookup
-combines section labels from the body and schedules. A different year or
-an incomplete transcription can also explain a mismatch.
+**Which section did the author mean?** The [decoder](tools/refs.py) sets
+aside [811 ambiguous references](https://matanpaul.github.io/lean-israel-law/findings.html?type=ambiguous)
+where the main text and the citing schedule or annex both contain the
+number. These are excluded from the Lean totals. The
+[review file](results/ambiguous-sections.csv) gives the heading, source
+line and citation for each one.
+
+**A failed lookup is a lead for review.** Lean checks the supplied target.
+A misread citation, a different year or an incomplete transcription can
+explain a mismatch. Compare the finding with the official text.
 
 Of the 1,061 citations to laws marked out of force,
 419 come from instruments marked in force and

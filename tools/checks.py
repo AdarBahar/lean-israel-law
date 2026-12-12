@@ -43,6 +43,25 @@ def subpath(sub):
     return ["/".join(parts[:n + 1]) for n in range(len(parts))]
 
 
+def section_index(inst):
+    """Collect subdivision labels only from sections in the same context."""
+    index = {}
+    for s in inst["sections"]:
+        if s["label"]:
+            index.setdefault((s["ctx"], s["label"]), set()).update(s["subs"])
+    return index
+
+
+def schedule_headings(inst):
+    def display(text):
+        text = re.sub(r"__(?:NOSUB|NOTOC)__|<s>.*?</s>|<[^>]+>", "", text)
+        text = text.replace("((", "").replace("))", "").replace("()", "")
+        return " ".join(text.split())
+
+    return {h["schedule_ctx"]: display(h["text"])
+            for h in inst["headings"] if "schedule_ctx" in h}
+
+
 def main():
     insts = json.load(open(os.path.join(B, "instruments.json"), encoding="utf-8"))
     R = json.load(open(os.path.join(B, "refs.json"), encoding="utf-8"))
@@ -55,11 +74,15 @@ def main():
     reg = {x["IsraelLawID"]: x for x in laws}
     os.makedirs(RES, exist_ok=True)
 
-    secs = [{} for _ in insts]          # label -> first section with that label
-    for k, i in enumerate(insts):
-        for s in i["sections"]:
-            if s["label"]:
-                secs[k].setdefault(s["label"], s)
+    secs = [section_index(i) for i in insts]
+    headings = [schedule_headings(i) for i in insts]
+
+    def contexts(k, to, ref):
+        source = ref["site"].partition(":")[0]
+        target = ref["target_ctx"] if "target_ctx" in ref else "|".join(ref["candidates"])
+        return [target, headings[k].get(source, ""), headings[to].get(target, "")]
+
+    context_cols = ["target_context", "site_heading", "target_heading"]
     numbered = [sum(1 for s in i["sections"] if s["label"]) for i in insts]
 
     def status(k):
@@ -75,15 +98,25 @@ def main():
         return "other"
 
     # ---- kernel-proved lists, tabulated
-    internal_rows, nosec_rows = [], []
+    internal_rows, nosec_rows, ambiguous_rows = [], [], []
     for k, (inst, rec) in enumerate(zip(insts, refs)):
-        faults = {(s, t) for s, t in lean[str(inst["pageid"])]["internal"]}
-        for r in rec["internal"]:
-            if (r["site"], r["label"]) in faults:
-                row = [titles[k], r["site"], r["label"], r["text"], r["line"]]
-                (internal_rows if numbered[k] else nosec_rows).append(row)
-    n_int = write_csv("internal-faults.csv", ["instrument", "site", "cited_section", "reference_text", "source_line"], internal_rows)
-    n_int_nosec = write_csv("internal-unchecked.csv", ["instrument", "site", "cited_section", "reference_text", "source_line"], nosec_rows)
+        # Compare actual missing keys against the generator's ordered fault list.
+        # This also detects an invalid witness for a section that exists elsewhere.
+        missing = [r for r in rec["internal"] if (r["target_ctx"], r["label"]) not in secs[k]]
+        faults = [[r["site"], r["target_ctx"], r["label"]] for r in missing]
+        if faults != lean[str(inst["pageid"])]["internal"]:
+            raise ValueError(f"Section targets disagree with the generated proofs for {titles[k]}")
+        for r in missing:
+            row = [titles[k], r["site"], r["label"], r["text"], r["line"]] + contexts(k, k, r)
+            (internal_rows if numbered[k] else nosec_rows).append(row)
+        for r in rec["ambiguous"]:
+            if not all((ctx, r["label"]) in secs[k] for ctx in r["candidates"]):
+                raise ValueError(f"Ambiguous citation is missing a candidate in {titles[k]}")
+            ambiguous_rows.append([titles[k], r["site"], r["label"], r["text"], r["line"]] + contexts(k, k, r))
+    columns = ["instrument", "site", "cited_section", "reference_text", "source_line"] + context_cols
+    n_int = write_csv("internal-faults.csv", columns, internal_rows)
+    n_int_nosec = write_csv("internal-unchecked.csv", columns, nosec_rows)
+    n_ambiguous = write_csv("ambiguous-sections.csv", columns, ambiguous_rows)
 
     reg_names = collections.defaultdict(set)
     for x in laws:
@@ -143,31 +176,29 @@ def main():
     cross_rows, sub_rows = [], []
     n_cross = n_cross_unchecked = n_sub_checked = 0
     for k, rec in enumerate(refs):
-        for r in rec["cross"]:
-            to = r["to"]
-            n_cross += 1
-            if not numbered[to]:
-                n_cross_unchecked += 1
-                continue
-            if r["label"] not in secs[to]:
-                cross_rows.append([titles[k], r["site"], titles[to], r["label"], r["text"], r["heur"] or "", r["line"]])
-            elif r["sub"]:
-                have = set(secs[to][r["label"]]["subs"])
-                if have:
+        for kind in ("cross", "internal"):
+            for r in rec[kind]:
+                to = r.get("to", k)
+                key = (r["target_ctx"], r["label"])
+                if kind == "cross":
+                    n_cross += 1
+                    if not numbered[to]:
+                        n_cross_unchecked += 1
+                        continue
+                    if key not in secs[to]:
+                        cross_rows.append([titles[k], r["site"], titles[to], r["label"], r["text"],
+                                           r["heur"] or "", r["line"]] + contexts(k, to, r))
+                have = secs[to].get(key)
+                if r["sub"] and have:
                     n_sub_checked += 1
                     p = subpath(r["sub"])
                     if p and p[0] not in {h.rsplit("/", 1)[-1] for h in have}:
-                        sub_rows.append([titles[k], r["site"], titles[to], r["label"], r["sub"], r["text"], r["line"]])
-        for r in rec["internal"]:
-            if r["sub"] and r["label"] in secs[k]:
-                have = set(secs[k][r["label"]]["subs"])
-                if have:
-                    n_sub_checked += 1
-                    p = subpath(r["sub"])
-                    if p and p[0] not in {h.rsplit("/", 1)[-1] for h in have}:
-                        sub_rows.append([titles[k], r["site"], titles[k], r["label"], r["sub"], r["text"], r["line"]])
-    write_csv("cross-faults.csv", ["instrument", "site", "cited_instrument", "cited_section", "reference_text", "attribution", "source_line"], cross_rows)
-    write_csv("subdivision-faults.csv", ["instrument", "site", "cited_instrument", "cited_section", "cited_subdivision", "reference_text", "source_line"], sub_rows)
+                        sub_rows.append([titles[k], r["site"], titles[to], r["label"], r["sub"],
+                                         r["text"], r["line"]] + contexts(k, to, r))
+    write_csv("cross-faults.csv", ["instrument", "site", "cited_instrument", "cited_section",
+                                   "reference_text", "attribution", "source_line"] + context_cols, cross_rows)
+    write_csv("subdivision-faults.csv", ["instrument", "site", "cited_instrument", "cited_section",
+                                         "cited_subdivision", "reference_text", "source_line"] + context_cols, sub_rows)
 
     # ---- E4 references to laws not in force
     notinforce = collections.Counter()
@@ -216,6 +247,7 @@ def main():
             "external_fault_classes": dict(ext_class.most_common()),
         },
         "executable": {
+            "ambiguous_section_refs": n_ambiguous,
             "duplicate_sections_same_heading": n_dup_body,
             "duplicate_sections_numbering_restarts": n_dup_restart,
             "duplicate_sections_schedules": len(dup_rows) - n_dup_body - n_dup_restart,

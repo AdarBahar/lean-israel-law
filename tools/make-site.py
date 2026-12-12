@@ -87,6 +87,7 @@ def findings(counts, verified):
         "verified": verified,
         "internal": rows("internal-faults.csv"),
         "cross": rows("cross-faults.csv"),
+        "ambiguous": rows("ambiguous-sections.csv"),
         "subdivision": rows("subdivision-faults.csv"),
         "duplicates": duplicates,
         "notinforce": rows("not-in-force-refs.csv"),

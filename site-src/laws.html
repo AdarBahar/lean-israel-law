@@ -1,7 +1,8 @@
 <section class="page-heading">
+  <img class="page-art" src="courtyard.webp" alt="" width="2172" height="724" fetchpriority="high">
   <div class="wrap">
     <h1 data-en="Legislation">מאגר החקיקה</h1>
-    <p data-en="Search {{instruments}} laws, regulations, orders and other instruments by their Hebrew titles. Open a source to read the text.">חיפוש לפי שם בין {{instruments}} חוקים, תקנות, צווים ודברי חקיקה נוספים. לקריאת הנוסח המלא, פתחו את קישורי המקור.</p>
+    <p data-en="Search {{instruments}} laws, regulations and other instruments by Hebrew title. Open a source for the full text.">חפשו לפי שם בין {{instruments}} חוקים, תקנות ודברי חקיקה נוספים. לקריאת הנוסח המלא, פתחו את קישורי המקור.</p>
   </div>
 </section>
 <section class="wrap browse">
@@ -32,6 +33,7 @@
   </div>
   <div id="results" tabindex="-1"></div>
   <p class="caption" data-en="The last two counts show failed lookups in Lean, including {{kernel_proved.internal_refs_in_instruments_without_numbered_sections}} references in texts without numbered sections. The findings report lists these separately.">שתי עמודות הממצאים כוללות את כל ההפניות שלא נמצא להן יעד בבדיקת Lean, כולל {{kernel_proved.internal_refs_in_instruments_without_numbered_sections}} הפניות בטקסטים ללא מספור סעיפים שנספרו בנפרד בדוח.</p>
+  <p class="caption"><a class="link" href="findings.html?type=ambiguous" data-en="{{executable.ambiguous_section_refs}} citations with two possible targets are listed separately and excluded from Lean totals.">{{executable.ambiguous_section_refs}} הפניות עם שני יעדים אפשריים מוצגות בנפרד ואינן נכללות בספירה של Lean.</a></p>
   <noscript>יש להפעיל JavaScript כדי לחפש. <a href="data/laws.json">Download JSON</a></noscript>
 </section>
 <script src="browse.js?v={{assets}}" defer></script>

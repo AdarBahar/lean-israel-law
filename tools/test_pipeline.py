@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 
+from checks import section_index
 from ci_proofs import combine
 from generate import internal_positions
 from parse import parse_page
@@ -117,6 +118,16 @@ class ScheduleTargets(unittest.TestCase):
         self.assertEqual([r[-1] for r in internal_positions(self.sections, self.citations)], [2, 1, 2])
         self.assertEqual(self.structural, 2)
 
+    def test_explicit_missing_section_does_not_fall_back_to_body(self):
+        self.decode_pages("@ 1. Main\n[[סעיף 1 לתוספת]]\n= תוספת =\n@ 2. Different")
+        self.assertEqual(internal_positions(self.sections, self.citations), [("body:1", "sch1", "1", 2)])
+
+    def test_subdivisions_are_scoped_even_if_a_number_restarts(self):
+        page = parse_page(1, "מקור:חוק דוגמה", "@ 1. Main\n: (א) A\n= תוספת ראשונה =\n@ 1. First\n"
+                          ": (ב) B\n= תוספת שניה =\n@ 1. Second\n: (ג) C\n@ 1. Restart\n: (ד) D")
+        self.assertEqual(section_index(page), {("body", "1"): {"(א)"}, ("sch1", "1"): {"(ב)"},
+                                               ("sch2", "1"): {"(ג)", "(ד)"}})
+
     def test_cross_instrument_and_named_body_lists(self):
         self.decode_pages("@ 1. Main\n@ 2. Main\n= תוספת =\n@ 1. Schedule\n@ 2. Schedule\n"
                           "[[סעיף 1 לחוק זה]], [[2]]\n[[סעיף 1 לחוק אחר]]\n"
@@ -217,6 +228,7 @@ class Snapshot(unittest.TestCase):
         k, e = counts["kernel_proved"], counts["executable"]
         for report, expected in [
             ("internal-faults", k["internal_faults"]),
+            ("ambiguous-sections", e["ambiguous_section_refs"]),
             ("internal-unchecked", k["internal_refs_in_instruments_without_numbered_sections"]),
             ("external-faults", k["external_faults"]),
             ("cross-faults", e["cross_section_faults"]),
@@ -224,6 +236,15 @@ class Snapshot(unittest.TestCase):
         ]:
             with (ROOT / f"results/{report}.csv").open(encoding="utf-8", newline="") as f:
                 self.assertEqual(sum(1 for _ in csv.DictReader(f)), expected, report)
+        ambiguous = data["ambiguous"]
+        self.assertEqual(len(ambiguous["rows"]), e["ambiguous_section_refs"])
+        for row in ambiguous["rows"]:
+            ref = dict(zip(ambiguous["head"], row))
+            ctx = ref["site"].split(":", 1)[0]
+            self.assertTrue(ctx.startswith("sch") and ref["site_heading"])
+            self.assertEqual(ref["target_context"], "body|" + ctx)
+        laws = json.loads((ROOT / "docs/data/laws.json").read_text(encoding="utf-8"))
+        self.assertEqual(sum(row[4] for row in laws), k["internal_refs_checked"] + k["external_refs_checked"])
         with (ROOT / "results/not-in-force-refs.csv").open(encoding="utf-8", newline="") as f:
             total = sum(int(row["references"]) for row in csv.DictReader(f))
         self.assertEqual(total, sum(e["refs_to_laws_not_in_force_by_source"].values()))

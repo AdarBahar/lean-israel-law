@@ -46,7 +46,7 @@ sections**. It includes text for {{knesset_registry.in_force_with_text_here}} of
 
 | What was checked | What was flagged | Method |
 | --- | --- | --- |
-| {{kernel_proved.internal_refs_checked}} internal section lookups | [{{kernel_proved.internal_faults}} unmatched labels](results/internal-faults.csv) and [{{kernel_proved.internal_refs_in_instruments_without_numbered_sections}} in texts without numbered sections](results/internal-unchecked.csv) | Lean |
+| {{kernel_proved.internal_refs_checked}} internal section lookups | [{{kernel_proved.internal_faults}} unmatched sections](results/internal-faults.csv) and [{{kernel_proved.internal_refs_in_instruments_without_numbered_sections}} in texts without numbered sections](results/internal-unchecked.csv) | Lean |
 | {{kernel_proved.external_refs_checked}} title lookups | [{{kernel_proved.external_faults}} unresolved citations](results/external-faults.csv) | Lean |
 | {{executable.cross_section_refs}} section references to other instruments | [{{executable.cross_section_faults}} missing sections](results/cross-faults.csv) | Python |
 | {{executable.subdivision_refs_checked}} subdivision references | [{{executable.subdivision_faults}} missing labels](results/subdivision-faults.csv) | Python |
@@ -54,15 +54,24 @@ sections**. It includes text for {{knesset_registry.in_force_with_text_here}} of
 | Citations to laws the registry marked repealed, expired or obsolete | [{{executable.refs_to_laws_not_in_force}} citations across {{executable.pairs_citing_law_not_in_force}} pairs](results/not-in-force-refs.csv) | Python |
 | Registry coverage | [{{knesset_registry.in_force_without_text_here}} laws marked in force without text here](results/registry-in-force-without-text.csv) | Python |
 
-[Lean](IlLaw/Basic.lean) checks whether each supplied list position contains
-the expected label or title. The {{kernel_proved.theorems}} generated theorems specify the
-exact lists of failed lookups across {{refs_checked}} checks.
+[Lean](IlLaw/Basic.lean) checks each proposed position against the title
+index or the instrument’s sections. An internal citation must match both
+the section number and its location. Section 7 in the main text cannot
+satisfy a citation to section 7 of the first schedule. The
+{{kernel_proved.theorems}} generated theorems give the exact lists of failed
+lookups across {{refs_checked}} checks.
 {{proof_status}} [Build log](results/build-log.txt) · [Full counts](results/counts.json)
 
-**A failed lookup is a lead for review.** The [decoder](tools/refs.py)
-chooses the targets. It can misread a list of citations, and the lookup
-combines section labels from the body and schedules. A different year or
-an incomplete transcription can also explain a mismatch.
+**Which section did the author mean?** The [decoder](tools/refs.py) sets
+aside [{{executable.ambiguous_section_refs}} ambiguous references](https://matanpaul.github.io/lean-israel-law/findings.html?type=ambiguous)
+where the main text and the citing schedule or annex both contain the
+number. These are excluded from the Lean totals. The
+[review file](results/ambiguous-sections.csv) gives the heading, source
+line and citation for each one.
+
+**A failed lookup is a lead for review.** Lean checks the supplied target.
+A misread citation, a different year or an incomplete transcription can
+explain a mismatch. Compare the finding with the official text.
 
 Of the {{executable.refs_to_laws_not_in_force}} citations to laws marked out of force,
 {{executable.refs_to_laws_not_in_force_by_source.in_force}} come from instruments marked in force and
