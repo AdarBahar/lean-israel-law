@@ -49,15 +49,40 @@ The generated [reference proofs](Gen/) run separately. To check one
 file after building the library, use `sh tools/check-shard.sh Gen/shard-07.lean`.
 To replay every file, run `sh tools/build-all.sh 1`.
 
-One file can use several GB of memory. The [recorded run](results/build-log.txt)
-took about 41 minutes with three jobs on a 24 GB machine. Start with one
-job and increase concurrency only if memory permits.
+One file can use several GB of memory. Start with one job and increase
+concurrency only if memory permits. The [proof log](results/build-log.txt)
+identifies the source commit and the inputs that passed.
 
 The runner reuses successes when the SHA-256 digest of the reference
 modules, generated files, Lake configuration and toolchain still matches.
 A fresh clone has no cached passes. The site compares the digest, every
 filename and the completion status against the log. This comparison
 identifies the recorded input files. Only Lean checks the proofs.
+
+## Continuous integration
+
+[CI](.github/workflows/ci.yml) runs on pushes and pull requests. It replays
+the calculator statements, tests the decoder and proof log, and checks
+that rebuilding the site leaves Git clean. The browser tests cover Hebrew
+and English, input limits, proof text, accessibility and a deliberately
+corrupted result. Run them locally with Node.js, npm and Google Chrome.
+
+```sh
+npm --prefix tools/browser ci --ignore-scripts
+npm --prefix tools/browser test
+```
+
+The [reference proof workflow](.github/workflows/proofs.yml) runs on changes to
+the decoder, Lean reference modules, generated files or proof tooling.
+It can also be started manually. Sixteen workers each check one file at
+a time. The final job compares the input digest and checks that each
+file passed exactly once.
+
+For a change to the Lean inputs, download the successful run's
+`reference-proof-log` artifact. Copy its `build-log.txt` into `results/`
+and rebuild the site. The fast checks flag a stale record until the new
+one is committed. A successful local run of `tools/build-all.sh` produces
+the same log format.
 
 ## Refresh the corpus
 

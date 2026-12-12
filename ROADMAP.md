@@ -4,39 +4,31 @@ The [live site](https://matanpaul.github.io/lean-israel-law/) includes a
 searchable corpus, reference reports and four 2026 calculators. The next
 priority is to make findings easier to verify against their sources.
 
+## Citation checks
+
+The [decoder](tools/refs.py) now carries item labels and law names over
+connected numbers. On the December 2026 snapshot this moved 13 flagged
+labels to item lists and eight to other instruments. The count of
+unmatched internal labels fell from 106 to 85, excluding the separate
+report for texts without numbered sections. Each change is a correction
+to how this project reads the source.
+
+[CI](.github/workflows/ci.yml) runs the tests, rebuilds the site and
+checks both languages. The [proof workflow](.github/workflows/proofs.yml)
+replays the entire set of generated reference proofs when their inputs change.
+
 ## Before the next corpus release
 
-1. **Fix lists of citations.** In the context pass of
-   [refs.py](tools/refs.py), the previous link's `cls` is still `None`
-   for ordinary links. The `chained_prev` condition therefore rejects
-   the links intended to supply context. For example, in
-   `[[בפרטים 4]], [[5]], [[ו-6]]` the last two labels can be read as
-   sections of the current instrument instead of additional items.
-   Test item lists, forward markers, ranges, skipped links and a
-   change of law on the same line. Review the changed rows and rerun
-   every shard before publishing a replacement snapshot.
-
-   In an isolated run on the December 2026 snapshot, allowing an
-   unclassified predecessor reduced internal flags from 106 to 85,
-   excluding texts with no numbered sections. The trial treated 13 of
-   the 21 as list items and eight as citations to other instruments.
-   All 21 need review. The published tables retain the recorded run.
-
-2. **Distinguish the body from schedules.** [Basic.lean](IlLaw/Basic.lean)
+1. **Distinguish the body from schedules.** [Basic.lean](IlLaw/Basic.lean)
    stores the context but flattens section labels for the check.
    [checks.py](tools/checks.py) takes the first section with a given
    number. Add fixtures with the same number in both places, then carry
    an explicit target context when known and report ambiguity otherwise.
 
-3. **Make a snapshot reproducible.** Record dump identifiers, checksums,
+2. **Make a snapshot reproducible.** Record dump identifiers, checksums,
    registry capture dates and Wikisource revision IDs. Link each finding
    to the source revision that produced it. The current fetcher uses
    the latest available dump or a local cached copy.
-
-4. **Automate the checks.** Run the [fast build and tests](CONTRIBUTING.md#edit-the-readme-or-site)
-   on pull requests. Compare generated files with the checkout, exercise
-   the calculators in both languages and run all reference proofs when
-   their inputs change.
 
 ## Rules and review
 

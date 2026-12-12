@@ -1,0 +1,11 @@
+{
+  "name": "lean-israel-law-browser-tests",
+  "private": true,
+  "scripts": {
+    "test": "node --test site.test.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.0"
+  }
+}

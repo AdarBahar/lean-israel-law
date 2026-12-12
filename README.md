@@ -46,17 +46,17 @@ sections**. It includes text for 1,074 of the
 
 | What was checked | What was flagged | Method |
 | --- | --- | --- |
-| 89,089 internal section lookups | [106 unmatched labels](results/internal-faults.csv) and [12 in texts without numbered sections](results/internal-unchecked.csv) | Lean |
+| 89,034 internal section lookups | [85 unmatched labels](results/internal-faults.csv) and [12 in texts without numbered sections](results/internal-unchecked.csv) | Lean |
 | 96,457 title lookups | [4,610 unresolved citations](results/external-faults.csv) | Lean |
-| 57,547 section references to other instruments | [121 missing sections](results/cross-faults.csv) | Python |
-| 47,738 subdivision references | [211 missing labels](results/subdivision-faults.csv) | Python |
+| 57,556 section references to other instruments | [121 missing sections](results/cross-faults.csv) | Python |
+| 47,737 subdivision references | [211 missing labels](results/subdivision-faults.csv) | Python |
 | Repeated section numbers | [138 under the same body heading](results/duplicates.csv) | Python |
 | Citations to laws the registry marked repealed, expired or obsolete | [1,061 citations across 505 pairs](results/not-in-force-refs.csv) | Python |
 | Registry coverage | [12 laws marked in force without text here](results/registry-in-force-without-text.csv) | Python |
 
 [Lean](IlLaw/Basic.lean) checks whether each supplied list position contains
 the expected label or title. The 12,478 generated theorems specify the
-exact lists of failed lookups across 185,546 checks.
+exact lists of failed lookups across 185,491 checks.
 The recorded run matches the reference proof inputs in this checkout. [Build log](results/build-log.txt) · [Full counts](results/counts.json)
 
 **A failed lookup is a lead for review.** The [decoder](tools/refs.py)
@@ -86,8 +86,12 @@ lake build IlLaw
 lake env lean docs/data/CalculatorChecks.lean
 ```
 
-The [contributor guide](CONTRIBUTING.md) covers the tests, the README
-template, rebuilding the site and checking all 64 reference proof files.
+The [contributor guide](CONTRIBUTING.md) covers the README template,
+rebuilding the site and running all 64 reference proof files.
+[CI](https://github.com/matanpaul/lean-israel-law/actions/workflows/ci.yml)
+checks the site and calculators. The
+[reference workflow](https://github.com/matanpaul/lean-israel-law/actions/workflows/proofs.yml)
+reruns the full proof suite when its inputs change.
 
 ## Help review the models
 

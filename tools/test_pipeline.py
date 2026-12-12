@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 
+from ci_proofs import combine
 from parse import parse_page
 from proof_inputs import ROOT, fingerprint, record_matches
 from refs import check_alignment, decode, parse_anchor
@@ -101,6 +102,17 @@ class ProofRecords(unittest.TestCase):
         self.report = (f"proof inputs sha256: {fingerprint(self.root)}\n"
                        "PASS Gen/shard-01.lean\nBUILD-ALL DONE: 1 of 1 shards passed\nexit status: 0\n")
 
+    def test_parallel_batches_require_matching_inputs_and_exact_coverage(self):
+        (self.root / "Gen/shard-02.lean").write_text("example : True := by trivial")
+        prefix = "proof inputs sha256: " + fingerprint(self.root) + "\n"
+        a = prefix + "PASS Gen/shard-01.lean\n"
+        b = prefix + "PASS Gen/shard-02.lean\n"
+        self.assertTrue(record_matches(combine([b, a], self.root), self.root))
+        for invalid in ([a], [a, a], [a, b, b], [a, b.replace(prefix, "stale\n")],
+                        [a, b + "FAIL Gen/shard-02.lean\n"]):
+            with self.assertRaises(ValueError):
+                combine(invalid, self.root)
+
     def test_only_a_complete_matching_run_is_accepted(self):
         self.assertTrue(record_matches(self.report, self.root))
         for broken in (self.report.replace("shard-01", "shard-02"),
@@ -157,6 +169,7 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(data["counts"], counts)
         report = (ROOT / "results/build-log.txt").read_text(encoding="utf-8")
         self.assertEqual(data["verified"], record_matches(report))
+        self.assertTrue(data["verified"], "Update results/build-log.txt from a complete matching proof run")
         k, e = counts["kernel_proved"], counts["executable"]
         for report, expected in [
             ("internal-faults", k["internal_faults"]),

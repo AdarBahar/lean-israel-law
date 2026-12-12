@@ -86,8 +86,12 @@ lake build IlLaw
 lake env lean docs/data/CalculatorChecks.lean
 ```
 
-The [contributor guide](CONTRIBUTING.md) covers the tests, the README
-template, rebuilding the site and checking all {{shards}} reference proof files.
+The [contributor guide](CONTRIBUTING.md) covers the README template,
+rebuilding the site and running all {{shards}} reference proof files.
+[CI](https://github.com/matanpaul/lean-israel-law/actions/workflows/ci.yml)
+checks the site and calculators. The
+[reference workflow](https://github.com/matanpaul/lean-israel-law/actions/workflows/proofs.yml)
+reruns the full proof suite when its inputs change.
 
 ## Help review the models
 

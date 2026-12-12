@@ -1,20 +1,12 @@
-Proof run: every shard in Gen/ kernel-checked with tools/build-all.sh 3
-machine: Apple Silicon laptop, 12 cores, 24 GB RAM, macOS
+Proof run: https://github.com/matanpaul/lean-israel-law/actions/runs/48934362063
 toolchain: leanprover/lean4:v4.23.0
-commit of Gen/: df6f2a8
-# Reference input hash reconstructed from the recorded commit
-proof inputs sha256: 1179cbf52bdc6017c252310d6ea4c1a72b69b030643899cc26b659d4e2306902
-jobs: 3 shards at a time
-single shard measured alone (shard-07): 92 s, 5.5 GB peak resident memory
-wall-clock minutes: 41
-
-start: 2026-12-10T07:59:45Z
-Build completed successfully (5 jobs).
+commit of Gen/: 6889db39b5870009e53362db7c2ab2dab01e1105
+proof inputs sha256: 011beba936a451e435a8257ebedbc8cc9e494c52f4377ceaa9b586548cac35bf
+PASS Gen/shard-01.lean
+PASS Gen/shard-02.lean
 PASS Gen/shard-03.lean
 PASS Gen/shard-04.lean
-PASS Gen/shard-02.lean
 PASS Gen/shard-05.lean
-PASS Gen/shard-01.lean
 PASS Gen/shard-06.lean
 PASS Gen/shard-07.lean
 PASS Gen/shard-08.lean
@@ -23,8 +15,8 @@ PASS Gen/shard-10.lean
 PASS Gen/shard-11.lean
 PASS Gen/shard-12.lean
 PASS Gen/shard-13.lean
-PASS Gen/shard-15.lean
 PASS Gen/shard-14.lean
+PASS Gen/shard-15.lean
 PASS Gen/shard-16.lean
 PASS Gen/shard-17.lean
 PASS Gen/shard-18.lean
@@ -53,8 +45,8 @@ PASS Gen/shard-40.lean
 PASS Gen/shard-41.lean
 PASS Gen/shard-42.lean
 PASS Gen/shard-43.lean
-PASS Gen/shard-45.lean
 PASS Gen/shard-44.lean
+PASS Gen/shard-45.lean
 PASS Gen/shard-46.lean
 PASS Gen/shard-47.lean
 PASS Gen/shard-48.lean
@@ -75,6 +67,4 @@ PASS Gen/shard-62.lean
 PASS Gen/shard-63.lean
 PASS Gen/shard-64.lean
 BUILD-ALL DONE: 64 of 64 shards passed
-end: 2026-12-10T08:40:17Z
 exit status: 0
-wall-clock seconds: 2432
