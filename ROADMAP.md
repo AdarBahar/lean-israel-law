@@ -44,6 +44,19 @@ replays the entire set of generated reference proofs when their inputs change.
    to the source revision that produced it. The current fetcher uses
    the latest available dump or a local cached copy.
 
+## Finding review progress
+
+- Show the review completion rate in Hebrew and English, overall and by
+  category. Display the number reviewed, the total and the percentage
+  for each dated corpus snapshot. Show “unknown” until totals are available.
+- Give each finding a stable ID. Count it once overall even if it appears
+  in multiple categories. For grouped rows, count only the individual
+  findings the reviewer covered.
+- Count a review as complete when a maintainer accepts a human reviewer’s
+  conclusion. Keep AI-only checks and unresolved cases open. Track fixes
+  separately. If the source changes materially, reopen affected findings
+  and preserve earlier reviewer credit.
+
 ## Rules and review
 
 - Resolve the [six open pension questions](blocks/old-age-pension.md#open-questions-for-a-human-check)
