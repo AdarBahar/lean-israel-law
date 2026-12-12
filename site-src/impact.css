@@ -1,0 +1,58 @@
+.lab {max-width:1080px;padding-block:2rem 4rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.lab h1 {font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.15;letter-spacing:-.035em;margin:1rem 0 .5rem}
+.lab p {margin:.45rem 0;color:var(--body)}
+.lab h2 {font-size:1.2rem;line-height:1.3;margin:0 0 .45rem}
+.lab small {color:var(--muted);font-size:.88rem;line-height:1.5}
+#modes {display:flex;gap:.25rem;border-radius:14px;background:var(--wash);width:fit-content;padding:5px;margin:1.5rem 0}
+.lab button {color:var(--link);font:inherit;font-weight:600;min-height:44px;padding:.5rem 1rem;border:0;background:transparent;border-radius:10px;cursor:pointer}
+#modes [aria-pressed=true],#share {background:var(--blue);color:white}
+.lab-grid {display:grid;grid-template-columns: minmax(295px, .88fr) minmax(0,1.6fr);gap:1.4rem;align-items:start}
+#facts,#answer,#distribution {border-radius:18px;border:1px solid var(--line);background:white;padding:1.45rem;box-shadow:0 3px 8px #16376d06}
+#facts label,.lab .line {display:flex;align-items:center;gap:.55rem}
+#facts label {min-height:3.15rem;font-size:.98rem}
+#facts input,#facts select {color:var(--ink);background:var(--page);border-radius:8px;font:inherit;border:1px solid var(--edge);padding:.38rem;min-height:40px;margin-inline-start:auto;max-width:55%}
+#facts input[type=number] {width:5.3rem;text-align:center}
+#facts input:invalid {border:2px solid #b43d21}
+#facts input[type=checkbox] {width:19px;height:19px;margin:0;accent-color:var(--blue)}
+#facts h2:not(:first-child),#facts div h2 {border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem}
+#facts button {margin-top:.6rem;padding-inline:0}
+.lab .line {justify-content:space-between;flex-wrap:wrap}
+.lab .line a {color:var(--link)}
+.lab .line a:hover {text-decoration:underline}
+.lab .amount-row {padding-top:1rem}
+.lab .line:first-child bdi {font-size:1.5rem;line-height:1.2;font-weight:700}
+.lab .track {height:10px;background:#edf1f8;border-radius:10px;overflow:hidden;margin:.45rem 0}
+.lab .track div {height:100%;border-radius:10px;background:var(--blue)}
+.lab .amount-row:first-of-type .track div {background:#8192ae}
+#distribution {background:#eef5ff;border-color:#d3e2ff;margin:1rem 0}
+.lab .gain {color:#06634c;font-weight:650}
+.lab .loss {color:#a3301d;font-weight:650}
+#share {display:block;margin:1.2rem 0 .4rem}
+.lab details {margin-top:1rem;border-top:1px solid var(--edge);padding-block:1rem}
+.lab summary {cursor:pointer;font-weight:600}
+@media(max-width:760px){
+  .lab-grid {display:flex;flex-direction:column;align-items:stretch;gap:1rem}
+  .lab {padding-top:1rem}
+  #facts,#answer,#distribution {padding:1rem}
+  #modes {width:100%;margin:1rem 0}
+  #modes button {font-size:.91rem;padding:.35rem;flex:auto}
+  .lab .line {gap:.15rem}
+  .lab .line:first-child bdi {font-size:1.25rem}
+  .lab .line small {font-size:.77rem}
+}
+#edit,#done {display:none}
+#modes button {transition:none}
+@media(max-width:760px){
+  #edit,#facts #done {display:block;background:white;border:1px solid var(--edge);width:100%;margin-bottom:.85rem}
+  #edit::after {content:" +"}
+  #edit[aria-expanded=true]::after {content:" −"}
+  #facts:not(.editing) {display:none}
+  #facts #done {background:var(--blue);color:white}
+}
+
+#readings {margin-top:1rem;padding-inline-start:1rem;border-inline-start:3px solid var(--blue)}
+#readings h2 {font-size:1rem}
+#readings p,#readings a,.alternative {font-size:.91rem;line-height:1.5}
+#readings a {display:inline;text-decoration:underline}
+#age-note {padding-top:.55rem;border-top:1px solid var(--line)}
+.alternative {display:block;margin-top:.25rem;color:var(--body)}

@@ -16,7 +16,8 @@ rates raised by the Minister (§244(ד)); the pre-2019 thresholds in §248; how 
 any rule outside §244–§251. The bill also moves the §245(b) floor and the §251 comparison amount.
 
 Amounts are exact, in units of 10⁻⁷ shekel, so no percentage is rounded on the way.
-Rounding to whole shekels is not published and is kept as a separate step.
+PensionImpact.lean rounds components before increments for the simulator. This file also
+keeps the unrounded reference calculations so interpretations can be compared separately.
 -/
 namespace IlLaw.OldAge
 
@@ -53,10 +54,13 @@ structure Reading where
   /-- And does it reach the dependants' supplement? -/
   deferralOnDependants : Bool
 
-/-- The reading used when none is chosen: seniority and deferral increase the person's own pension and
-    the age-80 supplement, and leave the dependants' supplement alone. Both second readers reached the
-    same formula from the text; one of them calls the deferral half of it the weakest call. -/
-def Reading.default : Reading := ⟨false, true, false⟩
+/-- Pilot assumption. §248 does not explicitly name the spouse and child supplements.
+    Apply seniority to both. Deferral includes the age-80 increment but provisionally
+    excludes dependants. These choices remain open to legal review. -/
+def Reading.default : Reading := ⟨true, true, false⟩
+
+/-- Alternative used in the original independent examples, before component rounding. -/
+def Reading.personalOnly : Reading := ⟨false, true, false⟩
 
 /-- §247א pays "ההפרש שבין 18.7% לבין השיעור האמור בסעיף 244(א)". The bill changes that rate to 20% of
     another amount and does not amend §247א. These are the readings of what is left. -/
@@ -257,7 +261,7 @@ example :
     (roundedTotal .default .law low2026 ⟨false, true, 5, 0, 0⟩ = 3924 ∧ roundedParts .law low2026 ⟨false, true, 5, 0, 0⟩ = 3924) := by
   decide +kernel
 
-/-- The rounding rules part ways elsewhere, so whole-shekel output beyond the published table is ±1. -/
+/-- The two rounding rules can differ even with no increments. -/
 example :
     roundedTotal .default (.bill .nothing) low2026 ⟨false, true, 2, 0, 0⟩ = 5969 ∧
     roundedParts (.bill .nothing) low2026 ⟨false, true, 2, 0, 0⟩ = 5970 ∧
@@ -265,30 +269,30 @@ example :
     roundedParts .law low2026 ⟨true, false, 1, 0, 0⟩ = 2522 := by
   decide +kernel
 
-/-- Exact amounts a second reader computed from the statute without seeing this file, default reading:
+/-- Exact amounts a second reader computed from the statute without seeing this file, personal-only reading:
     24 years; 25 years and two deferral years; aged 80 with spouse, two children, 10 years and one
     deferral year; aged 80 with 30 years and three deferral years. Law, then the bill with §247א paying
     nothing, then with the supplement kept. -/
 example :
-    exact .default .law low2026 ⟨false, false, 0, 24, 0⟩ = 27196687200 ∧
-    exact .default .law low2026 ⟨false, false, 0, 25, 2⟩ = 30320631000 ∧
-    exact .default .law low2026 ⟨true, true, 2, 10, 1⟩ = 45329888400 ∧
-    exact .default .law low2026 ⟨true, false, 0, 30, 3⟩ = 33489736500 ∧
-    exact .default (.bill .nothing) low2026 ⟨false, false, 0, 24, 0⟩ = 40155360000 ∧
-    exact .default (.bill .nothing) low2026 ⟨true, true, 2, 10, 1⟩ = 66744720000 ∧
-    exact .default (.bill .nothing) low2026 ⟨true, false, 0, 30, 3⟩ = 46802700000 ∧
-    exact .default (.bill .keepBasic) low2026 ⟨true, true, 2, 10, 1⟩ = 68052852000 ∧
-    exact .default (.bill .keepBasic) low2026 ⟨true, false, 0, 30, 3⟩ = 48593595000 ∧
-    exact .default (.bill .unsignedOfWage) low2026 ⟨true, false, 0, 30, 3⟩ = 49844875500 := by
+    exact .personalOnly .law low2026 ⟨false, false, 0, 24, 0⟩ = 27196687200 ∧
+    exact .personalOnly .law low2026 ⟨false, false, 0, 25, 2⟩ = 30320631000 ∧
+    exact .personalOnly .law low2026 ⟨true, true, 2, 10, 1⟩ = 45329888400 ∧
+    exact .personalOnly .law low2026 ⟨true, false, 0, 30, 3⟩ = 33489736500 ∧
+    exact .personalOnly (.bill .nothing) low2026 ⟨false, false, 0, 24, 0⟩ = 40155360000 ∧
+    exact .personalOnly (.bill .nothing) low2026 ⟨true, true, 2, 10, 1⟩ = 66744720000 ∧
+    exact .personalOnly (.bill .nothing) low2026 ⟨true, false, 0, 30, 3⟩ = 46802700000 ∧
+    exact .personalOnly (.bill .keepBasic) low2026 ⟨true, true, 2, 10, 1⟩ = 68052852000 ∧
+    exact .personalOnly (.bill .keepBasic) low2026 ⟨true, false, 0, 30, 3⟩ = 48593595000 ∧
+    exact .personalOnly (.bill .unsignedOfWage) low2026 ⟨true, false, 0, 30, 3⟩ = 49844875500 := by
   decide +kernel
 
 /-- What the open points are worth. A couple with 25 insurance years: 3,680.42 if seniority leaves the
     dependants' supplement alone, 4,142.42 if it increases it. Aged 80 with 30 years and three deferral
     years: 3,348.97 if deferral reaches the age-80 supplement, 3,325.61 if it does not. -/
 example :
-    exact .default .law low2026 ⟨false, true, 0, 25, 0⟩ = 36804190000 ∧
-    exact ⟨true, true, false⟩ .law low2026 ⟨false, true, 0, 25, 0⟩ = 41424180000 ∧
-    exact .default .law low2026 ⟨true, false, 0, 30, 3⟩ = 33489736500 ∧
+    exact .personalOnly .law low2026 ⟨false, true, 0, 25, 0⟩ = 36804190000 ∧
+    exact .default .law low2026 ⟨false, true, 0, 25, 0⟩ = 41424180000 ∧
+    exact .personalOnly .law low2026 ⟨true, false, 0, 30, 3⟩ = 33489736500 ∧
     exact ⟨false, false, false⟩ .law low2026 ⟨true, false, 0, 30, 3⟩ = 33256141500 := by
   decide +kernel
 

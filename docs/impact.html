@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pension simulator · Lean Israel Law</title>
+  <meta name="description" content="Search Israeli legislation and explore cross-references checked by the Lean 4 proof assistant. חיפוש בחקיקה הישראלית ובדיקת הפניות בין סעיפים וחוקים.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=24aa48e85c">
+<link rel="stylesheet" href="impact.css?v=176209b910">
+  <script src="app.js?v=24aa48e85c" defer></script>
+</head>
+<body class="impact">
+<svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5q8 9.5 0 19-8-9.5 0-19Z"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" d="M12 .75a11.5 11.5 0 0 0-3.64 22.41c.57.11.78-.24.78-.55l-.01-2.14c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.24 3.35.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.12-3.04 0 0 .96-.31 3.16 1.18a11 11 0 0 1 5.77 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04a4.44 4.44 0 0 1 1.18 3.08c0 4.42-2.69 5.39-5.26 5.68.42.36.78 1.06.78 2.14l-.01 3.14c0 .31.21.67.79.55A11.5 11.5 0 0 0 12 .75Z"/>
+  </symbol>
+</svg>
+<a href="#main" class="skip" data-en="Skip to content">דילוג לתוכן</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><img src="mark.svg" width="36" height="36" alt="">Lean Israel Law</a>
+    <nav id="navigation">
+      <a href="index.html" data-nav data-en="Overview">סקירה</a>
+      <a href="laws.html" data-nav data-en="Legislation">מאגר החקיקה</a>
+      <a href="rules.html" data-nav data-en="Calculators">מחשבונים</a>
+      <a href="findings.html" data-nav data-en="Findings">ממצאים</a>
+      <a href="review.html" data-nav data-en="Review">מרכז הבדיקות</a>
+      <a href="index.html#method" data-en="Methodology">שיטת הבדיקה</a>
+      <a class="mobile-repo" href="https://github.com/matanpaul/lean-israel-law"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+    </nav>
+    <div class="actions">
+      <a class="repo" href="https://github.com/matanpaul/lean-israel-law" dir="ltr" aria-label="GitHub">
+        <svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg class="small" aria-hidden="true"><use href="#out"/></svg>
+      </a>
+      <button id="lang" type="button"><svg aria-hidden="true"><use href="#globe"/></svg><span data-en="עברית">English</span></button>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="navigation">
+        <span class="sr" data-en="Menu">תפריט</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wrap lab">
+  <a class="link" href="rules.html#pension" data-en="Calculators / Pension seniority">מחשבונים / תוספת ותק</a>
+  <h1 data-en="How would my pension change?">איך תשתנה קצבת האזרח הוותיק שלי?</h1>
+  <p data-en="January 2026 model · Assumes eligibility for the full pension. Estimates pending legal review.">מודל ינואר 2026 · החישוב מניח זכאות לקצבה מלאה. האומדנים ממתינים לבדיקה משפטית.</p>
+  <div id="modes">
+    <button type="button" data-mode="today" data-en="Today">היום</button>
+    <button type="button" data-mode="bills" data-en="Proposed bills">הצעות חוק</button>
+    <button type="button" data-mode="sandbox" data-en="Sandbox">ניסוי עצמאי</button>
+  </div>
+  <noscript>JavaScript required · נדרש JavaScript</noscript>
+  <button id="edit" aria-controls="facts" aria-expanded="false" data-en="Edit household and assumptions">עריכת משק הבית והנחות החישוב</button>
+  <div class="lab-grid">
+    <form id="facts" autocomplete="off">
+      <h2 data-en="Your household">משק הבית שלכם</h2>
+      <label><input type="checkbox" name="older"><span data-en="Age 80 or older">גיל 80 ומעלה</span></label>
+      <label><input type="checkbox" name="partner" checked><span data-en="Eligible dependent spouse">בן או בת זוג הזכאים לתוספת</span></label>
+      <label><span data-en="Eligible children">ילדים זכאים</span><select name="kids" dir="ltr"><option>0</option><option>1</option><option value="2" selected>2+</option></select></label>
+      <label><span data-en="Insurance years">שנות ביטוח מוכרות</span><input name="years" type="number" min="0" max="60" value="0" required></label>
+      <label><span data-en="Deferral years">שנות דחייה מוכרות</span><input name="delay" type="number" min="0" max="10" value="0" required></label>
+      <div id="assume">
+        <h2 data-en="Model assumptions">הנחות החישוב</h2>
+        <label><span data-en="Average wage (₪)">שכר ממוצע (₪)</span><select name="wage"><option value="13566">13,566</option><option value="13769" selected>13,769</option></select></label>
+        <label><input name="keep" type="checkbox"><span data-en="Keep today's age-80 supplement">שמירת התוספת הקיימת מגיל 80</span></label>
+      </div>
+      <div id="custom" hidden>
+        <h2 data-en="Your amendment">התיקון שלכם</h2>
+        <label><span data-en="Start from">התחלה מתוך</span><select id="preset"><option value="" selected disabled data-en="Choose a template">בחירת תבנית</option><option value="0" data-en="Today">היום</option><option>359</option><option>402</option><option>601</option></select></label>
+        <label><span data-en="Index to">הצמדה</span><select name="basis"><option value="basic" data-en="Basic amount">סכום בסיסי</option><option value="wage" data-en="Average wage">שכר ממוצע</option></select></label>
+        <label><span data-en="Personal rate (%)">שיעור אישי (%)</span><input type="number" name="own" min="0" max="100" step="0.1" value="17.7" required></label>
+        <label><span data-en="Spouse (%)">בן או בת זוג (%)</span><input type="number" name="spouse" min="0" max="100" step="0.1" value="8.9" required></label>
+        <label><span data-en="Each child (%)">לכל ילד (%)</span><input type="number" name="child" min="0" max="100" step="0.1" value="5.6" required></label>
+        <label><span data-en="Seniority cap (%)">תקרת ותק (%)</span><input type="number" name="cap" min="0" max="100" value="50" required></label>
+      </div>
+      <button type="button" id="done" data-en="View results">הצגת התוצאות</button>
+      <button type="reset" data-en="Reset inputs">איפוס הנתונים</button>
+    </form>
+    <div>
+      <div id="answer" tabindex="-1" aria-live="polite"></div>
+      <aside id="readings" hidden>
+        <h2 data-en="How we treat dependants">איך חישבנו את תוספת התלויים?</h2>
+        <p data-en="We apply seniority to the spouse and each eligible child. Section 248 does not explicitly name these supplements. Where it changes the result, we also show the total without seniority on these supplements.">החישוב מחיל את תוספת הוותק גם על התוספות לבן או בת זוג ולכל ילד זכאי. סעיף 248 אינו מזכיר אותן במפורש. בחישוב החלופי הוותק אינו חל על תוספות אלה.</p>
+        <p><a class="link" href="https://www.kolzchut.org.il/he/תוספת_ותק_לקצבת_זיקנה#שיעורי_תוספת_הוותק" data-en="Kol Zchut">כל זכות</a>
+          <span data-en="includes both. The">כולל את שתיהן.</span>
+          <a class="link" href="https://www.btl.gov.il/Publications/booklet/hebrew_booklet/Documents/EzrahVatik.pdf#page=2" data-en="National Insurance example">הדוגמה בחוברת הביטוח הלאומי</a>
+          <span data-en="supports the spouse calculation. We found no equivalent official example for children.">תומכת בחישוב לבני זוג. לא מצאנו דוגמה רשמית מקבילה לילדים.</span></p>
+        <p data-en="We provisionally exclude both supplements from the deferral increase.">עד לבירור נוסף, תוספת הדחייה אינה חלה במודל על תוספות התלויים.</p>
+        <p id="age-note" data-en="The age-80 supplement is uncertain. All three bills raise the personal rate above 18.7% but leave §247א unchanged. For ages 80+ we show both outcomes, zero or 1% of today’s basic amount.">התוספת בגיל 80 אינה ברורה. שלוש ההצעות מעלות את השיעור מעל 18.7% בלי לשנות את סעיף 247א. מוצגות שתי אפשרויות, ללא תוספת או שמירת תוספת של 1% מהסכום הבסיסי.</p>
+      </aside>
+      <div id="distribution"></div>
+      <button id="share" data-en="Copy scenario link">העתקת קישור לתרחיש</button>
+      <small data-en="The link includes your inputs. Calculations stay in your browser.">הקישור כולל את הנתונים שהזנתם. החישוב מתבצע בדפדפן בלבד.</small>
+      <details>
+        <summary data-en="Formula, sources and limits">נוסחה, מקורות ומגבלות</summary>
+        <p data-en="Today we use basic amount 3 (₪10,382). For the bills we use the §2 wage (₪13,769) by default. The §1 wage (₪13,566) is an alternative. Only the first two eligible children count.">המודל משתמש בסכום בסיסי 3 (10,382 ₪). בהצעות ברירת המחדל היא השכר לפי סעיף 2 (13,769 ₪). אפשר לבחור גם בשכר לפי סעיף 1 (13,566 ₪). רק שני הילדים הזכאים הראשונים נכללים.</p>
+        <p data-en="First round the personal amount including the age supplement, the spouse amount and each child amount separately to whole shekels, halves up. Apply 2% seniority per year up to the cap. Add 5% per credited deferral year to the personal amount including age and seniority. The rounding sequence is a model assumption.">תחילה מעגלים בנפרד את הקצבה האישית כולל תוספת הגיל, את התוספת לבן או בת הזוג ואת התוספת לכל ילד לשקל הקרוב, חצי שקל כלפי מעלה. מוסיפים 2% ותק לשנה עד התקרה. לכל שנת דחייה מוכרת מוסיפים 5% לקצבה האישית כולל גיל וותק. סדר העיגול הוא הנחת מודל.</p>
+        <p data-en="At age 80 the sandbox fills any gap to 18.7% of the selected base or keeps 1% of today's basic amount. Displayed changes compare rounded totals. The sample scan compares amounts before final rounding. Income tests, partial pensions and deductions are excluded.">מגיל 80 הניסוי משלים את השיעור עד 18.7% מהבסיס שנבחר או שומר על 1% מהסכום הבסיסי של היום. השינויים בתצוגה מחושבים מהסכומים המעוגלים. הסריקה משווה לפני העיגול הסופי. מבחני הכנסה, קצבאות חלקיות וניכויים אינם כלולים.</p>
+        <a class="link" href="https://github.com/matanpaul/lean-israel-law/blob/main/blocks/old-age-pension.md" data-en="Read the assumptions and open questions">הנחות ושאלות פתוחות</a>
+      </details>
+    </div>
+  </div>
+</div>
+<script type="module" src="impact.js?v=176209b910"></script>
+
+</main>
+<footer>
+  <div class="wrap footer-row">
+    <div>
+      <a class="brand" href="index.html"><img src="mark.svg" width="26" height="26" alt="">Lean Israel Law</a>
+      <p data-en="Independent research. Consult the official text before relying on any finding.">מחקר עצמאי. יש לעיין בנוסח הרשמי לפני שמסתמכים על ממצא.</p>
+    </div>
+    <div>
+      <p><a href="https://github.com/matanpaul/lean-israel-law/blob/main/CHANGELOG.md" data-en="Changelog">יומן שינויים</a> · <a href="https://github.com/matanpaul/lean-israel-law/actions/workflows/live-knesset.yml" data-en="Bill impact reports">דוחות על הצעות חוק</a></p>
+      <p><span data-en="Wikisource snapshot">תמונת מצב מוויקיטקסט</span> <bdi>2026-12-01</bdi></p>
+      <p><a href="https://github.com/matanpaul/lean-israel-law/blob/main/LICENSE" data-en="Code under MIT">קוד ברישיון MIT</a>
+      · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-en="Markup under CC BY-SA 4.0">סימון הטקסט ברישיון CC BY-SA 4.0</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

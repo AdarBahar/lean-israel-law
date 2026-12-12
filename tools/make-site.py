@@ -168,6 +168,8 @@ def write_site(out, counts, special, verified, laws):
     review_data = json.dumps(reviews, ensure_ascii=False).replace("<", "\\u003c")
     assets.update(review_data.encode("utf-8"))
     special.update({
+        "impact_version": hashlib.sha256(b"".join((SRC / name).read_bytes() for name in
+            ("impact.js", "impact.css", "pension-model.js"))).hexdigest()[:10],
         "title_groups": f'{data["external"]["total"]:,}',
         "review_data": review_data,
         "validation": progress(laws),
@@ -188,10 +190,12 @@ def write_site(out, counts, special, verified, laws):
     for path in out.glob("*.html"):
         page = path.stem
         content = path.read_text(encoding="utf-8")
-        special["title"] = {"index": "", "findings": "Findings · ", "laws": "Legislation · ",
+        special["title"] = {"index": "", "impact": "Pension simulator · ", "findings": "Findings · ", "laws": "Legislation · ",
                             "review": "Review · ", "rules": "Calculators · "}[page] + "Lean Israel Law"
         special["page_css"] = (f'<link rel="stylesheet" href="{page}.css?v={special["assets"]}">'
                                if page in ("rules", "review") else "")
+        if page == "impact":
+            special["page_css"] = f'<link rel="stylesheet" href="impact.css?v={special["impact_version"]}">'
         html = layout.replace("{{content}}", content).replace("{{page}}", page)
         html = html.replace(f'<a href="{path.name}" data-nav', f'<a href="{path.name}" aria-current="page" data-nav')
         path.write_text(render(html, counts, special), encoding="utf-8")
