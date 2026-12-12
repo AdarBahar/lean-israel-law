@@ -36,6 +36,22 @@ def triple(a, b, n):
     return f"({q(a)}, {q(b)}, {n})"
 
 
+def section_ref(site, ctx, label, pos):
+    return f"⟨{q(site)}, {q(ctx)}, {q(label)}, {pos}⟩"
+
+
+def section_fault(site, ctx, label):
+    return f"({q(site)}, {q(ctx)}, {q(label)})"
+
+
+def internal_positions(sections, refs):
+    first = {}
+    for n, s in enumerate(sections):
+        first.setdefault((s["ctx"], s["label"]), n)
+    return [(r["site"], r["target_ctx"], r["label"],
+             first.get((r["target_ctx"], r["label"]), len(sections))) for r in refs]
+
+
 def main():
     insts = json.load(open(os.path.join(B, "instruments.json"), encoding="utf-8"))
     R = json.load(open(os.path.join(B, "refs.json"), encoding="utf-8"))
@@ -60,23 +76,19 @@ def main():
     faults = {}
     for k, (inst, rec) in enumerate(zip(insts, refs)):
         secs = [s for s in inst["sections"] if s["label"]]
-        labels = [s["label"] for s in secs]
-        first = {}
-        for n, lb in enumerate(labels):
-            first.setdefault(lb, n)
-        internal = [(r["site"], r["label"], first.get(r["label"], len(labels))) for r in rec["internal"]]
+        internal = internal_positions(secs, rec["internal"])
         external = [(r["site"], titles[r["to"]] if r["to"] is not None else r["name"],
                      r["to"] if r["to"] is not None else len(titles)) for r in rec["external"]]
-        f_int = [(s, t) for (s, t, p) in internal if not (p < len(labels) and labels[p] == t)]
+        f_int = [(s, ctx, lb) for s, ctx, lb, p in internal if p == len(secs)]
         f_ext = [(s, t) for (s, t, p) in external if not (p < len(titles) and titles[p] == t)]
         faults[str(inst["pageid"])] = {"internal": f_int, "external": f_ext}
         name = f"i{inst['pageid']}"
         body = []
         body.append(f"def {name} : Instr := {{ id := {q(str(inst['pageid']))}, title := {q(inst['title'])}, "
                     f"sections := {lst('⟨%s, %s, %s⟩' % (q(s['ctx']), q(s['label']), lst(q(x) for x in s['subs'])) for s in secs)}, "
-                    f"internalRefs := {lst(triple(*r) for r in internal)}, "
+                    f"internalRefs := {lst(section_ref(*r) for r in internal)}, "
                     f"externalRefs := {lst(triple(*r) for r in external)} }}\n")
-        body.append(f"theorem {name}_internal : internalFaults {name} = {lst(pair(*x) for x in f_int)} := by decide +kernel\n")
+        body.append(f"theorem {name}_internal : internalFaults {name} = {lst(section_fault(*x) for x in f_int)} := by decide +kernel\n")
         body.append(f"theorem {name}_external : externalFaults titles {name} = {lst(pair(*x) for x in f_ext)} := by decide +kernel\n")
         weight = len(secs) + sum(len(s["subs"]) for s in secs) // 3 + len(internal) * 2 + len(external) * 6 + 5
         items.append((weight, "".join(body)))

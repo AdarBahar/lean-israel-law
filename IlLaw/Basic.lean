@@ -26,41 +26,50 @@ structure Section where
   subs : List Sub
   deriving DecidableEq, Repr
 
+/-- A decoded reference to a section of this instrument. The proposed
+    position is a witness into the original section list. -/
+structure SectionRef where
+  site : String
+  targetCtx : String
+  label : String
+  position : Nat
+  deriving DecidableEq, Repr
+
 /-- One consolidated instrument (a law, ordinance, regulation or
     order) as structural data.
 
-    References are (site, target, position) triples.
-    - `internalRefs`: the target is a section label of this
-      instrument, and the position is its place in `labels`.
-    - `externalRefs`: the target is the title of another instrument,
-      and the position is its place in the title index
-      (`IlLaw.titles`).
-    A target that is not in its list carries the length of the list
-    as its position, which is out of range. The generator assigns
-    the position; the checks below prove the assignment right or
-    wrong against the list itself.
+    Internal references name both a context and a section number.
+    External references carry a site, a title and its proposed position
+    in the title index. An absent target gets an out-of-range position.
 
-    A site is `"ctx:label"` of the citing section, or `"front"` for
-    text before the first section. -/
+    A site is "ctx:label" of the citing section, "ctx:" for unnumbered
+    text, or "front" before the first body section. -/
 structure Instr where
   id : String
   title : String
   sections : List Section
-  internalRefs : List (String × String × Nat)
+  internalRefs : List SectionRef
   externalRefs : List (String × String × Nat)
   deriving DecidableEq, Repr
 
-/-- The flat list of section labels of an instrument. -/
-def labels (i : Instr) : List String :=
-  i.sections.map fun s => s.label
-
-/-- Internal references that point at no section of this instrument:
-    the position carried by the reference must hold exactly the
-    label it names. An empty list is a pass. -/
-def internalFaults (i : Instr) : List (String × String) :=
-  let ls := labels i
+/-- Return (site, target context, label) for each failed lookup.
+    A matching number in another schedule or in the body cannot
+    validate a proposed position. -/
+def internalFaults (i : Instr) : List (String × String × String) :=
   i.internalRefs.filterMap fun r =>
-    if ls[r.2.2]? == some r.2.1 then none else some (r.1, r.2.1)
+    let matchesTarget := match i.sections[r.position]? with
+      | some s => s.ctx == r.targetCtx && s.label == r.label
+      | none => false
+    if matchesTarget then none else some (r.site, r.targetCtx, r.label)
+
+-- Exercise correct and incorrect witnesses with identical section numbers.
+example : internalFaults
+    ⟨"1", "Test", [⟨"body", "7", []⟩, ⟨"sch1", "7", []⟩],
+      [⟨"front", "body", "7", 0⟩, ⟨"front", "sch1", "7", 1⟩,
+       ⟨"front", "body", "7", 1⟩, ⟨"front", "sch2", "7", 1⟩,
+       ⟨"front", "sch1", "8", 1⟩, ⟨"front", "body", "7", 2⟩], []⟩ =
+    [("front", "body", "7"), ("front", "sch2", "7"),
+     ("front", "sch1", "8"), ("front", "body", "7")] := by decide +kernel
 
 /-- External references that do not resolve against the title
     index: the index position carried by the reference must hold

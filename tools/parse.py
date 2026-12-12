@@ -86,14 +86,19 @@ def parse_page(pageid, title, text):
             htext = clean_title(LINK.sub(lambda m: m.group(2) or m.group(1), hm.group(2)))
             heading_path = [h for h in heading_path if h[0] < level] + [(level, htext)]
             inst["headings"].append({"level": level, "text": htext, "line": lineno})
+            previous_ctx = ctx
             if SCHEDULE.match(htext):
                 if sched_level is None or level <= sched_level:
                     sched_n += 1
                     sched_level = level
                     ctx = f"sch{sched_n}"
+                    inst["headings"][-1]["schedule_ctx"] = ctx
             elif sched_level is not None and level <= sched_level:
                 ctx = "body"
                 sched_level = None
+            if ctx != previous_ctx:
+                # A heading and its preamble no longer belong to the preceding section.
+                site = f"{ctx}:"
             cur = None
             stack = []
             body = hm.group(2)
@@ -129,7 +134,7 @@ def parse_page(pageid, title, text):
         prev_end = None
         for m in LINK.finditer(body):
             inst["links"].append({
-                "site": site if cur is not None else ("front" if not inst["sections"] else site),
+                "site": site,
                 "target": m.group(1) if m.group(2) is not None else None,
                 "text": m.group(2) if m.group(2) is not None else m.group(1),
                 # text between the previous reference on this line and this one

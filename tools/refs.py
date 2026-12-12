@@ -8,7 +8,8 @@ claims to point at. Whether the claim holds is checked afterwards, in
 Lean for section and instrument existence, and in tools/checks.py.
 
 Classes written out, per reference:
-  internal   a section of the same instrument
+  internal   a section of the same instrument, with a target context
+  ambiguous  an unqualified number in both the body and the citing schedule
   cross      a section of another, named instrument
   external   another instrument as a whole
   self       the instrument itself ("חוק זה")
@@ -209,6 +210,56 @@ def split_spec(spec):
         return anchor, (kind + tail).strip(), "name"
 
 
+# A parsed schedule index is an encounter order, not its printed ordinal.
+# Bind named schedules through their actual headings, never by ordinal arithmetic.
+SCHEDULE_NAME = r"ה?תוספת(?:\s+[\w׳']+)?"
+SCHEDULE_SUFFIX = re.compile(r"\s+(?:ש?[בל])?(" + SCHEDULE_NAME + r")$")
+SCHEDULE_PREFIX = re.compile(r"^(" + SCHEDULE_NAME + r")\s+(?=סעיף|תקנה|כלל)")
+
+
+def schedule_name(text):
+    text = norm(text.replace("__NOSUB__", ""))
+    text = re.sub(r"^ה?תוספת(?:\s+ה?)?", "", text)
+    return text.replace("שנייה", "שניה")
+
+
+def schedule_anchor(anchor):
+    """Recognize only a simple section plus a schedule, in either order."""
+    anchor = anchor.strip(" .,;")
+    match = SCHEDULE_SUFFIX.search(anchor) or SCHEDULE_PREFIX.search(anchor)
+    if match:
+        section = anchor[:match.start()] + anchor[match.end():]
+        if SECWORD.fullmatch(section):
+            return schedule_name(match[1]), parse_anchor(section)
+    return None
+
+
+class SectionIndex:
+    def __init__(self, inst):
+        self.keys = {(s["ctx"], s["label"]) for s in inst["sections"] if s["label"]}
+        self.numbered = {ctx for ctx, _ in self.keys}
+        self.schedules = collections.defaultdict(list)
+        for h in inst["headings"]:
+            if "schedule_ctx" in h and re.match(r"^ה?תוספת\b", h["text"]):
+                self.schedules[schedule_name(h["text"])].append(h["schedule_ctx"])
+
+    def named_schedule(self, name, source_ctx):
+        if name in ("זו", "זאת"):
+            return source_ctx if source_ctx in self.numbered and source_ctx != "body" else None
+        candidates = self.schedules.get(name, [])
+        if name == "":
+            candidates = [ctx for group in self.schedules.values() for ctx in group]
+        if len(candidates) == 1 and candidates[0] in self.numbered:
+            return candidates[0]
+        return None
+
+    def unqualified(self, source_ctx, label):
+        """A schedule may cite itself or the body, never a sibling by accident."""
+        if source_ctx != "body" and (source_ctx, label) in self.keys:
+            return None if ("body", label) in self.keys else source_ctx
+        return "body"
+
+
 def check_alignment(instruments, decoded):
     """References use positional indices. Reject partial or reordered tables before zipping."""
     titles = decoded["titles"]
@@ -222,6 +273,7 @@ def check_alignment(instruments, decoded):
 def decode(insts, redirects):
     """Decode the linked citations of an ordered collection of parsed pages."""
     idx = Index(insts, redirects)
+    sections = [SectionIndex(i) for i in insts]
     stats = collections.Counter()
     out = []
 
@@ -290,6 +342,16 @@ def decode(insts, redirects):
             if "forced_law" in d:
                 law_text, law_mode = d["forced_law"], "name"
             unit = STRUCT.search(anchor_text) if kind == "struct" else None
+            if unit:
+                d["schedule"] = schedule_anchor(anchor_text)
+            if kind == "section" and anchor_override is not None:
+                # A numeric anchor may display a schedule qualifier, even across laws.
+                shown = split_spec(text)[0]
+                if re.search(r"\b[שבלוה]{0,3}תוספת\b", shown):
+                    kind = "struct"
+                    qualified = schedule_anchor(shown)
+                    if qualified and qualified[1][1] == labels:
+                        d["schedule"] = qualified
             d.update(kind=kind, labels=labels, sub=sub, law_text=law_text, law_mode=law_mode,
                      numbered_unit=bool(unit and re.match(r"\s+\d", anchor_text[unit.end():])),
                      explicit_anchor=anchor_override is not None)
@@ -355,6 +417,9 @@ def decode(insts, redirects):
                 # heading or explicit section target must not start such a list.
                 d["numbered_unit"] = bool(prev and prev["numbered_unit"])
                 kind = "struct" if d["numbered_unit"] else "section"
+                if prev and prev.get("schedule"):
+                    d["schedule"] = (prev["schedule"][0], ("section", d["labels"], d["sub"]))
+                    kind = "struct"
             d["akind"] = kind
 
             # which law?
@@ -375,8 +440,8 @@ def decode(insts, redirects):
                 law = prev["chain_law"]
             # A bare continuation may carry the context through several links,
             # including a + marker whose target will be resolved in the next pass.
-            if (law and (kind == "section" or d["marker"]) and
-                    (law[0] in ("ok", "forward") or
+            if (law and (kind == "section" or d.get("schedule") or d["marker"]) and
+                    (law[0] in ("ok", "self", "forward") or
                      (law[0] in ("year", "none", "ambiguous") and not d["explicit_anchor"]))):
                 d["chain_law"] = law
             d["law"] = law
@@ -407,7 +472,7 @@ def decode(insts, redirects):
                         and CONNECT.match(links[j + 1]["gap"]) and dec[j + 1]["cls"] != "skip" \
                         and dec[j + 1]["kind"] == "bare" and dec[j + 1]["marker"] is None:
                     j += 1
-                    if dec[j].get("law") is not None and dec[j]["law_mode"] == "name":
+                    if dec[j].get("law") is not None and dec[j]["law_mode"] in ("name", "self"):
                         d["law"] = dec[j]["law"]
                         d["heur"] = "chain"
                         break
@@ -416,32 +481,50 @@ def decode(insts, redirects):
                     nxt = dec[j + 1] if j + 1 < len(dec) and links[j + 1]["line"] == links[n]["line"] else None
                     if nxt is not None and nxt["cls"] != "skip" and links[j + 1]["gap"] is not None \
                             and re.match(r"^\s*(?:של\s+|ש?ל|ש?ב|מ)?$", links[j + 1]["gap"]) \
-                            and nxt["kind"] == "none" and nxt.get("law") is not None and nxt["law_mode"] in ("name", "prev"):
+                            and nxt["kind"] == "none" and nxt.get("law") is not None and nxt["law_mode"] in ("name", "prev", "self"):
                         d["law"] = nxt["law"]
                         d["heur"] = "next-link"
                     else:
                         am = AFTER_LAW.match(after)
-                        if am and not SELF_TAIL.match(am.group(2)):
+                        if am and SELF_TAIL.match(am.group(2)):
+                            d["law"] = ("self", k, "")
+                        elif am:
                             d["law"] = ("plain-text", None, am.group(1))
                             d["heur"] = "plain-text"
 
         # classify
-        rec = {"internal": [], "external": [], "cross": [], "struct": 0}
+        rec = {"internal": [], "ambiguous": [], "external": [], "cross": [], "struct": 0}
         for d in dec:
             if d["cls"] == "skip":
                 continue
             law, kind = d["law"], d["akind"]
             site = d["site"]
+            source_ctx = site.partition(":")[0] if site != "front" else "body"
+            target_ctx = "body" if law is not None else None
+            if d.get("schedule") and (law is None or law[0] in ("self", "ok")):
+                name, parsed = d["schedule"]
+                to = law[1] if law and law[0] == "ok" else k
+                target_ctx = sections[to].named_schedule(name, source_ctx if to == k else None)
+                # Unidentified or unnumbered schedules remain structural links.
+                if target_ctx:
+                    kind, d["labels"], d["sub"] = parsed
+
             if kind == "section":
                 if law is None or law[0] == "self":
                     cls = "internal"
                     for lb in d["labels"]:
-                        rec["internal"].append({"site": site, "label": lb, "sub": d["sub"] if lb == d["labels"][0] else "",
-                                                "line": d["line"], "text": d["text"]})
+                        ctx = target_ctx or sections[k].unqualified(source_ctx, lb)
+                        ref = {"site": site, "label": lb, "sub": d["sub"] if lb == d["labels"][0] else "",
+                               "line": d["line"], "text": d["text"]}
+                        if ctx is None:
+                            cls = "ambiguous"
+                            rec["ambiguous"].append(dict(ref, candidates=["body", source_ctx]))
+                        else:
+                            rec["internal"].append(dict(ref, target_ctx=ctx))
                 elif law[0] == "ok":
                     cls = "cross"
                     for lb in d["labels"]:
-                        rec["cross"].append({"site": site, "to": law[1], "label": lb,
+                        rec["cross"].append({"site": site, "to": law[1], "label": lb, "target_ctx": target_ctx,
                                              "sub": d["sub"] if lb == d["labels"][0] else "",
                                              "line": d["line"], "text": d["text"], "heur": d.get("heur")})
                     if d["law_mode"] == "name":

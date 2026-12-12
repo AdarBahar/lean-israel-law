@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from ci_proofs import combine
+from generate import internal_positions
 from parse import parse_page
 from proof_inputs import ROOT, fingerprint, record_matches
 from refs import check_alignment, decode, parse_anchor
@@ -81,6 +82,49 @@ class CitationLists(unittest.TestCase):
         self.assertEqual(self.classes["cross-unresolved"], 2)
         self.assertEqual(self.internal, [])
         self.assertEqual(self.external, [None])
+
+
+class ScheduleTargets(unittest.TestCase):
+    def decode_pages(self, first, other="@ 1. Other"):
+        pages = [parse_page(1, "מקור:חוק דוגמה", first), parse_page(2, "מקור:חוק אחר", other)]
+        refs = decode(pages, {})[0]["refs"][0]
+        self.sections = pages[0]["sections"]
+        self.citations = refs["internal"]
+        self.internal = [(r["target_ctx"], r["label"]) for r in self.citations]
+        self.cross = [(r["target_ctx"], r["label"]) for r in refs["cross"]]
+        self.ambiguous = refs["ambiguous"]
+        self.structural = refs["struct"]
+
+    def test_body_and_sibling_cannot_borrow_a_schedule_number(self):
+        self.decode_pages("[[סעיף 7]]\n@ 1. Body\n[[סעיף 7]]\n= תוספת ראשונה =\n@ 7. Only here\n"
+                          "= תוספת שנייה =\n@ 1. Second\n[[סעיף 7]]")
+        self.assertEqual(self.internal, [("body", "7")] * 3)
+        self.assertEqual([r[-1] for r in internal_positions(self.sections, self.citations)], [3, 3, 3])
+
+    def test_ambiguity_is_separate_and_heading_does_not_inherit_last_site(self):
+        self.decode_pages("@ 1. Body\n@ 2. Body\n= תוספת =\n[[סעיף 1]]\n@ 1. Also here\n"
+                          "[[סעיף 1 לחוק זה]]\n[[סעיף 2]]\n[[סעיף 3]]\n@ 3. Only here")
+        self.assertEqual(self.internal, [("body", "1"), ("body", "2"), ("sch1", "3")])
+        self.assertEqual([(r["site"], r["label"], r["candidates"]) for r in self.ambiguous],
+                         [("sch1:", "1", ["body", "sch1"])])
+
+    def test_explicit_schedule_uses_heading_not_encounter_order(self):
+        self.decode_pages("@ 1. Main\n[[סעיף 1(א) לתוספת הראשונה]]\n[[תוספת שניה סעיף 1|לשם]]\n"
+                          "= תוספת שנייה =\n@ 1. Second\n= תוספת ראשונה =\n@ 1. First\n"
+                          "[[סעיף 1 לתוספת זו]]\n[[סעיף 1 לתוספת השלישית]]\n[[סעיף 1 לתוספת]]")
+        self.assertEqual(self.internal, [("sch2", "1"), ("sch1", "1"), ("sch2", "1")])
+        self.assertEqual(self.citations[0]["sub"], "(א)")
+        self.assertEqual([r[-1] for r in internal_positions(self.sections, self.citations)], [2, 1, 2])
+        self.assertEqual(self.structural, 2)
+
+    def test_cross_instrument_and_named_body_lists(self):
+        self.decode_pages("@ 1. Main\n@ 2. Main\n= תוספת =\n@ 1. Schedule\n@ 2. Schedule\n"
+                          "[[סעיף 1 לחוק זה]], [[2]]\n[[סעיף 1 לחוק אחר]]\n"
+                          "[[#1|סעיף 1 לתוספת הראשונה לחוק אחר]]",
+                          "@ 2. Other\n= תוספת ראשונה =\n@ 1. Schedule")
+        self.assertEqual(self.internal, [("body", "1"), ("body", "2")])
+        self.assertEqual(self.cross, [("body", "1"), ("sch1", "1")])
+        self.assertFalse(self.ambiguous)
 
 
 class ProofRecords(unittest.TestCase):
