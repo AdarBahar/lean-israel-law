@@ -12,7 +12,7 @@ results files.
 """
 import json
 import os
-import sys
+from refs import check_alignment
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, "build")
@@ -40,7 +40,7 @@ def main():
     insts = json.load(open(os.path.join(B, "instruments.json"), encoding="utf-8"))
     R = json.load(open(os.path.join(B, "refs.json"), encoding="utf-8"))
     titles, refs = R["titles"], R["refs"]
-    assert len(set(titles)) == len(titles), "index titles must be unique"
+    check_alignment(insts, R)
 
     # the index, in chunks so no single literal is huge
     chunks = [titles[i:i + 400] for i in range(0, len(titles), 400)]

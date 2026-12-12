@@ -21,7 +21,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from refs import norm, split_year  # noqa: E402
+from refs import check_alignment, norm, split_year  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, "build")
@@ -48,6 +48,7 @@ def main():
     R = json.load(open(os.path.join(B, "refs.json"), encoding="utf-8"))
     classes = json.load(open(os.path.join(B, "ref-classes.json"), encoding="utf-8"))
     lean = json.load(open(os.path.join(B, "lean-faults.json"), encoding="utf-8"))
+    check_alignment(insts, R)
     titles, refs = R["titles"], R["refs"]
     laws = json.load(open(os.path.join(KN, "KNS_IsraelLaw.json"), encoding="utf-8"))
     names = json.load(open(os.path.join(KN, "KNS_IsraelLawName.json"), encoding="utf-8"))
@@ -102,8 +103,7 @@ def main():
             if r["to"] is not None:
                 continue
             n = norm(r["name"])
-            base, year = split_year(n)
-            in_reg = reg_names.get(n) or (reg_names.get(base) if not year else None)
+            _, year = split_year(n)
             if r["status"] == "year":
                 cls = "same name as a corpus instrument, different year"
             elif r["status"] == "ambiguous":
@@ -118,8 +118,9 @@ def main():
             ext_rows.append([titles[k], r["site"], r["name"], cls,
                              titles[r["near"]] if r.get("near") is not None else "", r["line"]])
     n_ext = write_csv("external-faults.csv", ["instrument", "site", "cited_name", "class", "nearest_corpus_title", "source_line"], ext_rows)
-    assert n_ext == sum(len(v["external"]) for v in lean.values()), "results must match the proved lists"
-    assert n_int + n_int_nosec == sum(len(v["internal"]) for v in lean.values())
+    if (n_ext != sum(len(v["external"]) for v in lean.values()) or
+            n_int + n_int_nosec != sum(len(v["internal"]) for v in lean.values())):
+        raise ValueError("Results disagree with the generated reference counts")
 
     # ---- E1 duplicates
     dup_rows = []
@@ -170,14 +171,17 @@ def main():
 
     # ---- E4 references to laws not in force
     notinforce = collections.Counter()
+    citing_status = {"in_force": 0, "unknown": 0}
     nif_rows_c = collections.Counter()
     for k, rec in enumerate(refs):
-        if status(k) not in ("", "תקף"):
+        source_status = status(k)
+        if source_status not in ("", "תקף"):
             continue    # the citing instrument is itself no longer in force
         for r in rec["external"]:
             if r["to"] is not None and r["to"] != k and status(r["to"]) not in ("", "תקף", "טרם נכנס לתוקף"):
                 nif_rows_c[(titles[k], titles[r["to"]], status(r["to"]))] += 1
                 notinforce[status(r["to"])] += 1
+                citing_status["in_force" if source_status else "unknown"] += 1
     nif_rows = [[a, b, c, n] for (a, b, c), n in sorted(nif_rows_c.items(), key=lambda x: -x[1])]
     write_csv("not-in-force-refs.csv", ["instrument", "cited_law", "registry_status", "references"], nif_rows)
 
@@ -190,7 +194,10 @@ def main():
 
     # ---- counts
     all_secs = [s for i in insts for s in i["sections"]]
+    with open(os.path.join(ROOT, "source", "wikisource", "manifest.json"), encoding="utf-8") as f:
+        latest = max(page["timestamp"] for page in json.load(f))
     counts = {
+        "latest_revision": latest[:10],
         "instruments": len(insts),
         "by_kind": dict(collections.Counter(kindof(i["title"]) for i in insts).most_common()),
         "sections": sum(numbered),
@@ -218,6 +225,7 @@ def main():
             "subdivision_refs_checked": n_sub_checked,
             "subdivision_faults": len(sub_rows),
             "refs_to_laws_not_in_force": sum(notinforce.values()),
+            "refs_to_laws_not_in_force_by_source": citing_status,
             "refs_to_laws_not_in_force_by_status": dict(notinforce),
             "pairs_citing_law_not_in_force": len(nif_rows),
         },

@@ -159,7 +159,8 @@ def parse_anchor(a):
         return "none", [], ""
     sm = SECWORD.search(a)
     st = STRUCT.search(a)
-    if st and (not sm or st.start() <= sm.start() or True):
+    # Treat anchors naming both a section and a structural unit conservatively.
+    if st:
         return "struct", [], ""
     if sm:
         labels = [sm.group(1)]
@@ -206,6 +207,16 @@ def split_spec(spec):
         if PREV_TAIL.match(tail):
             return anchor, None, "prev"
         return anchor, (kind + tail).strip(), "name"
+
+
+def check_alignment(instruments, decoded):
+    """References use positional indices. Reject partial or reordered tables before zipping."""
+    titles = decoded["titles"]
+    if (len(decoded["refs"]) != len(instruments) or
+            titles != [i["page"].split(":", 1)[1] for i in instruments]):
+        raise ValueError("Instrument and reference tables disagree. Run tools/refs.py again.")
+    if len(set(titles)) != len(titles):
+        raise ValueError("The title index must have unique entries")
 
 
 def main():

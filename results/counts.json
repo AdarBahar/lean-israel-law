@@ -1,4 +1,5 @@
 {
+ "latest_revision": "2026-12-01",
  "instruments": 6239,
  "by_kind": {
   "regulations": 3219,
@@ -58,6 +59,10 @@
   "subdivision_refs_checked": 47738,
   "subdivision_faults": 211,
   "refs_to_laws_not_in_force": 1061,
+  "refs_to_laws_not_in_force_by_source": {
+   "in_force": 419,
+   "unknown": 642
+  },
   "refs_to_laws_not_in_force_by_status": {
    "בטל": 560,
    "פקע": 355,

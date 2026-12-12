@@ -52,7 +52,8 @@ def parse_section_head(rest):
 
 
 def parse_page(pageid, title, text):
-    text = COMMENT.sub("", text)
+    # The CSV source_line must refer to the original Wikisource revision.
+    text = COMMENT.sub(lambda m: "\n" * m[0].count("\n"), text)
     name_m = NAME.search(text)
     name = clean_title(name_m.group(1)) if name_m else title.split(":", 1)[1]
     kn = KNESSET.search(text)

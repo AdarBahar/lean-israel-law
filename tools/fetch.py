@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch the two sources into source/ (not committed; see source/manifest.json).
+"""Fetch the two sources into source/ (not committed; see source/wikisource/manifest.json).
 
 1. Knesset national legislation database, OData API:
    the registry of laws, their validity status, and replacement links.
