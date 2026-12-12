@@ -1,0 +1,62 @@
+type Title = [id: string, title: string, displayTitle: string];
+type Excerpt = [titleOffset: number, site: string, field: string, text: string];
+
+export function normalizeSearch(text: string): string {
+  return text.normalize("NFKD").toLowerCase()
+    .replace(/['"׳״‘’“”]|\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+// Each generated line is JSON metadata, a tab, and normalized search keys.
+// Search only the keys and decode metadata only for matches.
+function* matchingLines(index: string, query: string) {
+  let cursor = 0;
+  for (;;) {
+    const hit = index.indexOf(query, cursor);
+    if (hit === -1) return;
+    const end = index.indexOf("\n", hit);
+    const separator = index.lastIndexOf("\t", end);
+    if (hit < separator) {
+      cursor = separator + 1;
+      continue;
+    }
+    cursor = end + 1;
+    yield { start: index.lastIndexOf("\n", hit) + 1, separator, end };
+  }
+}
+
+export function findMatches(titles: string, excerpts: string, query: string, offset: number, limit: number) {
+  const exact: number[] = [];
+  const partial: number[] = [];
+  const titleMatches = new Set<number>();
+  const firstKey = query + "|";
+  const secondKey = "|" + query;
+  for (const { start, separator, end } of matchingLines(titles, query)) {
+    const keys = titles.slice(separator + 1, end);
+    (keys === query || keys.startsWith(firstKey) || keys.endsWith(secondKey) ? exact : partial).push(start);
+    titleMatches.add(start);
+  }
+
+  const excerptMatches = new Map<number, number>();
+  for (const { start } of matchingLines(excerpts, query)) {
+    // The first field is a numeric title offset. Decode the full excerpt
+    // only when its instrument survives deduplication and lands on this page.
+    const titleOffset = Number(excerpts.slice(start + 1, excerpts.indexOf(",", start)));
+    if (!titleMatches.has(titleOffset) && !excerptMatches.has(titleOffset)) {
+      excerptMatches.set(titleOffset, start);
+    }
+  }
+
+  const order = [...exact, ...partial, ...excerptMatches.keys()];
+  const items = order.slice(offset, offset + limit).map(start => {
+    const [id, title, display_title]: Title = JSON.parse(titles.slice(start, titles.indexOf("\t", start)));
+    const excerptStart = excerptMatches.get(start);
+    if (excerptStart === undefined) return { id, title, display_title, matched_on: "title" };
+    const [, site, field, text]: Excerpt = JSON.parse(
+      excerpts.slice(excerptStart, excerpts.indexOf("\t", excerptStart)),
+    );
+    return { id, title, display_title, matched_on: "citation_excerpt", excerpt: { site, field, text } };
+  });
+  return { items, total: order.length };
+}

@@ -1,0 +1,26 @@
+{
+  "name": "lean-israel-law-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:data": "python3 -B scripts/build-data.py",
+    "check": "tsc --noEmit",
+    "dev": "wrangler dev --local --ip 127.0.0.1",
+    "test": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "wrangler": "4.173.1"
+  }
+}
