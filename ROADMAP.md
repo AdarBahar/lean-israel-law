@@ -4,6 +4,22 @@ The [live site](https://matanpaul.github.io/lean-israel-law/) includes a
 searchable corpus, reference reports and four 2026 calculators. The next
 priority is to make findings easier to verify against their sources.
 
+## Proposals for review on December 12, 2026
+
+- **GitHub Actions for Live Knesset bills.** Evaluate a pilot with
+  [Live Knesset](https://github.com/sefer-hachukim/laws) that compares
+  citation checks before and after each proposed amendment. Report newly
+  broken references on the pull request. Test a fully applied proposal
+  ([#781](https://github.com/sefer-hachukim/laws/pull/781)) alongside
+  [#779](https://github.com/sefer-hachukim/laws/pull/779), where the
+  amendment could not be applied. Mark incomplete comparisons explicitly
+  so readers can tell which changes went unchecked.
+- **Judicial interpretation.** Pick one statutory provision and a ruling
+  that affects how it applies. Explore linking the relevant passage of
+  the judgment to the version of the provision the court considered.
+  Decide how a legal reviewer would document the ruling’s scope and
+  distinguish that interpretation from what Lean verifies.
+
 ## Citation checks
 
 The [decoder](tools/refs.py) carries item labels and law names across
