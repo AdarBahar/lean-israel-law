@@ -13,6 +13,7 @@ import tempfile
 from proof_inputs import record_matches, shards
 from refs import check_alignment
 from validation import progress
+import search_index
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
@@ -224,6 +225,12 @@ def main():
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
             out = Path(tmp) / "docs"
             write_site(out, counts, special, verified, laws)
+            index = out / "data/search"
+            if args.ui_only:
+                shutil.copytree(SITE / "data/search", index)
+            else:
+                search_index.build(laws, index)
+            search_index.validate(laws, index)
             previous = Path(tmp) / "previous"
             if SITE.exists():
                 SITE.rename(previous)
