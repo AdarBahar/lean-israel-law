@@ -15,7 +15,36 @@ URL = 'https://github.com/sefer-hachukim/laws'
 API = 'https://api.github.com/repos/sefer-hachukim/laws/pulls'
 SECTION = re.compile(r'^### (' + LABEL + r')\.(?:\s|$)')
 # Exclude obvious external targets. Unqualified references are candidates only.
-EXTERNAL = re.compile(r'^\s+(?:ל|ב)(?:חוק|פקוד|תקנ|צו|כללי|תוספת|נספח)')
+EXTERNAL = re.compile(r'^\s+[לבמ](?:חוק|פקוד|תקנ|צו|כללי|תוספת|נספח|דבר(?:י)? המלך)')
+ANAPHORA = re.compile(r'^\s+(?:[בלמ]אות[וה]\s+ה?(?:חוק|פקודה|צו|תקנות)|שב[וה](?![א-ת]))')
+SERIES = re.compile(r'^\s*(?:,\s*)?(?:(?:עד|או)\s+|ו\s*[-־–]?\s*|[-־–]\s*)?(?:\d|\()')
+INCORPORATED = re.compile(r'[לב](?:חוק|פקודת|תקנות)\s+.*(?:יחולו|בשינויים המחויבים|בשינויים המחוייבים)')
+SELF = re.compile(r'^\s+[לבמ](?:חוק זה|פקודה זו|תקנות אלה)\b')
+PLURAL = re.compile(r'(?:סעיפים|סעיפי|תקנות|כללים)\s+$')
+
+
+def body_citations(lines):
+    # Only an explicit, singular body label can be treated as a lookup.
+    # Preserve skipped targets for audit rather than guessing the referent.
+    imported = False
+    for line in lines:
+        for match in SECWORD.finditer(line):
+            tail = line[match.end():]
+            prefix = line[match.start():match.start(1)]
+            reason = None
+            if PLURAL.search(prefix) or SERIES.match(tail):
+                reason = 'list or range'
+            elif ANAPHORA.match(tail):
+                reason = 'indirect target'
+            elif EXTERNAL.match(tail) and not SELF.match(tail):
+                reason = 'other instrument or schedule'
+            elif (imported or INCORPORATED.search(line[:match.start()])) and not SELF.match(tail):
+                reason = 'incorporated provision'
+            yield match[1], reason
+        if line.rstrip().endswith(':') and INCORPORATED.search(line):
+            imported = True
+
+
 RULES = {
     2000198: {'children': ['68'], 'pension': ['1','2','244','247א','248','249']},
     2000193: {'support': ['5','6']},
@@ -52,7 +81,7 @@ def bill_metadata(doc):
 
 def snapshot(doc, law_id):
     if doc is None:
-        return dict(sections=[], citations=[], duplicates=[]), {}, [], []
+        return dict(sections=[], citations=[], duplicates=[], skipped=[]), {}, [], []
     header, body = split_document(doc)
     if field(header, 'israel_law_id') != str(law_id):
         raise ValueError('law ID disagrees with path')
@@ -82,13 +111,15 @@ def snapshot(doc, law_id):
             sections[current].append(line)
     if not sections:
         reasons.append('no numbered sections parsed')
-    pairs = set()
+    pairs, skipped = set(), set()
     for site, lines in sections.items():
-        for line in lines[1:]:
-            for match in SECWORD.finditer(line):
-                if not EXTERNAL.match(line[match.end():]):
-                    pairs.add((site, match[1]))
-    data = dict(sections=list(sections), duplicates=sorted(duplicates), citations=[list(x) for x in sorted(pairs)])
+        for target, reason in body_citations(lines[1:]):
+            if reason:
+                skipped.add((site, target, reason))
+            else:
+                pairs.add((site, target))
+    data = dict(sections=list(sections), duplicates=sorted(duplicates),
+                citations=[list(x) for x in sorted(pairs)], skipped=sorted(skipped))
     return data, sections, outside, reasons
 
 
@@ -130,7 +161,8 @@ def compare_law(law_id, old, new):
     a, b = missing(before), missing(after)
     return dict(id=law_id, before=before, after=after, changed=changed, added=added,
                 removed=removed, new_missing=sorted(b-a), resolved=sorted(a-b),
-                recheck=recheck, reasons=sorted(set(reasons)))
+                recheck=recheck, new_skipped=sorted(set(after['skipped']) - set(before['skipped'])),
+                reasons=sorted(set(reasons)))
 
 
 def compare_pull(number, base, head, paths, read):
@@ -206,33 +238,55 @@ def collect(numbers, folder):
     return results
 
 
-def markdown(report):
+def totals(report):
     counts = Counter(pr['status'] for pr in report['pulls'])
+    summary = {k: counts[k] for k in ('compared', 'incomplete', 'error')}
+    complete = [(pr['number'], law) for pr in report['pulls']
+                if pr['status'] == 'compared' for law in pr['laws']]
+    for key in ('new_missing', 'resolved', 'new_skipped'):
+        summary[key] = sum(len(law[key]) for _, law in complete)
+    summary['model_rechecks'] = len({
+        (n, law['id'], item.get('calculator') or item.get('theorem'))
+        for n, law in complete for item in law['recheck']
+        if item.get('calculator') or item.get('theorem')})
+    summary['section_rechecks'] = len({
+        (n, law['id'], item['section']) for n, law in complete for item in law['recheck']})
+    return summary
+
+
+def markdown(report):
+    counts = totals(report)
     lines = ['# Live Knesset · בדיקת הצעות חוק', '',
              f"{counts['compared']} compared · {counts['incomplete']} incomplete · {counts['error']} errors", '',
+             f"Compared proposals · {counts['new_missing']} newly missing pairs · {counts['resolved']} pairs cleared or reclassified · "
+             f"{counts['model_rechecks']} model rechecks · {counts['section_rechecks']} mapped sections to review", '',
+             f"{counts['new_skipped']} new skipped candidate groups have unknown target status. "
+             "See new_skipped in the artifact for each reason.", '',
              'Each proposal is compared with its own Git merge base. Checks cover explicit body '
              'section numbers only. Unqualified references may refer to another law. Lists, '
              'subsections, schedules, implicit links and legal meaning require separate review. '
-             'A cleared lookup may mean its citation was removed. Partial proposals are excluded '
+             'A cleared lookup may reflect a removed or reclassified citation. Partial proposals are excluded '
              'from totals of changed lookups. Recheck flags identify dependencies only.', '',
              f'[Live Knesset source]({URL}) · CC BY-SA 4.0 · See report.json for revisions and evidence.', '',
-             '| PR | Applied | Result | Law and affected sections | New missing / cleared | Recheck |',
-             '|---|---|---|---|---|---|']
+             '| PR | Applied | Result | Law and affected sections | New missing / cleared | New skipped | Recheck |',
+             '|---|---|---|---|---|---|---|']
     for pr in report['pulls']:
         complete = pr['status'] == 'compared'
         applied = ', '.join(b['applied'] or '?' for b in pr['bills'])
         status = ', '.join(pr['reasons']) or 'compared'
         for law in pr['laws'] or [None]:
-            changed = review = lookups = 'unknown'
+            changed = review = lookups = skipped = 'unknown'
             if law:
                 labels = law['changed'] + ['+'+s for s in law['added']] + ['−'+s for s in law['removed']]
                 changed = f"{law['id']} · "+', '.join(labels)
                 if complete:
-                    lookups = f"{len(law['new_missing'])} / {len(law['resolved'])}"
+                    skipped = len(law['new_skipped'])
+                    if law['after']['citations'] or law['before']['citations']:
+                        lookups = f"{len(law['new_missing'])} / {len(law['resolved'])}"
                 review = ', '.join(str(item.get('theorem') or item.get('calculator') or item['section'])
                                    for item in law['recheck']) or 'no mapped match'
             num = pr['number']
-            lines.append(f'| [#{num}]({URL}/pull/{num}) | {applied} | {status} | {changed} | {lookups} | {review} |')
+            lines.append(f'| [#{num}]({URL}/pull/{num}) | {applied} | {status} | {changed} | {lookups} | {skipped} | {review} |')
     return '\n'.join(lines)+'\n'
 
 
@@ -247,6 +301,7 @@ def main():
     numbers = sorted(set(map(int, args.pulls.split()))) if args.pulls else open_pulls()
     with tempfile.TemporaryDirectory() as folder:
         report = dict(source=URL, licence='CC BY-SA 4.0', pulls=collect(numbers, folder))
+    report['totals'] = totals(report)
     summary = markdown(report)
     if args.lean:
         from bill_dependencies import enrich
@@ -255,9 +310,15 @@ def main():
     (args.out/'report.json').write_text(json.dumps(report, ensure_ascii=False)+'\n', encoding='utf-8')
     (args.out/'summary.md').write_text(summary, encoding='utf-8')
     if len(summary.encode()) > 950000:
-        summary = summary.splitlines()[2]+' · See the live-knesset-impact artifact for the full report.\n'
+        summary = '\n'.join(summary.splitlines()[:5])+' · See the live-knesset-impact artifact for the full report.\n'
     (args.out/'step.md').write_text(summary, encoding='utf-8')
     print(summary[:2000])
+    for pr in report['pulls']:
+        if pr['status'] == 'compared':
+            for law in pr['laws']:
+                if law['new_missing'] or law['resolved'] or law['recheck']:
+                    print(f"#{pr['number']} law {law['id']} · newly missing {law['new_missing']}, "
+                          f"cleared {law['resolved']}, recheck {law['recheck']}")
     if any(pr['status'] == 'error' for pr in report['pulls']):
         raise SystemExit('Some proposals could not be processed. See the artifact.')
 

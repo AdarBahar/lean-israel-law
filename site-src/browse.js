@@ -36,6 +36,7 @@
     [2000247, ["חוק ההגבלים העסקיים"]], // חוק התחרות הכלכלית
     [2000249, ["חוק ההוצל\"פ", "חוק הוצל\"פ"]], // חוק ההוצאה לפועל
     [2000285, ["חוק הקופאיות", "חוק הכיסאות"]], // חוק הזכות לעבודה בישיבה ובתנאים הולמים
+    [2000322, ["דיני ירושה", "חוק ירושה"]], // חוק הירושה
     [2000323, ["חוק המאגר הביומטרי", "חוק הביומטריה", "החוק הביומטרי"]], // חוק הכללת אמצעי זיהוי ביומטריים ונתוני זיהוי ביומטריים במסמכי זיהוי ובמאגר מידע
     [2000325, ["חוק מופז"]], // חוק הכנסת
     [2000326, ["חזקת הגיל הרך"]], // חוק הכשרות המשפטית והאפוטרופסות
@@ -123,7 +124,103 @@
     }
   }
 
+  // Shards are generated from the catalog snapshot by tools/search_index.py.
+  const files = new Map();
+  const matchedText = new Map();
+  let searchKey, pending, timer;
+  function bucket(word) {
+    while (word.length > 3 && "ובכלמשה".includes(word[0])) word = word.slice(1);
+    let h = 0;
+    for (const char of word) h = (31*h + char.charCodeAt(0)) % 256;
+    return h.toString(16).padStart(2,"0");
+  }
+
+  // Include common inflections when searching for wills. The same word index
+  // handles other topics, with prefixes such as ב, ל and ה.
+  const wills = ["צוואה", "צוואות", "צוואת", "צוואתו", "צוואתה", "צוואותיהם", "צוואותיהן"];
+  function variants(term) {
+    return /^(?:ו?[הבכלמש]?)?צווא(?:ה|ות|ת|תו|תה|ותיהם|ותיהן)$/.test(term) ? wills : [term];
+  }
+  function readSearchFile(key) {
+    if (!files.has(key)) {
+      if (files.size >= 24) files.delete(files.keys().next().value);
+      files.set(key, fetch("data/search/"+key+".json"+version)
+        .then(response => {
+          if (!response.ok) throw Error("Search data unavailable");
+          return response.json();
+        }).catch(error => {
+          files.delete(key);
+          throw error;
+        }));
+    }
+    return files.get(key);
+  }
+
+  async function postings(term) {
+    const forms = variants(term);
+    const shards = await Promise.all([...new Set(forms.map(bucket))].map(readSearchFile));
+    const matches = new Map();
+    for (const shard of shards) {
+      for (const [word, flat] of Object.entries(shard)) {
+        if (!forms.some(form => word.endsWith(form) &&
+            /^[ובכלמשה]{0,3}$/.test(word.slice(0, -form.length)))) continue;
+        for (let i=0; i<flat.length; i+=3) {
+          const id = flat[i], n = flat[i+1];
+          const entry = matches.get(id) || {total:0, peak:0};
+          entry.total += n;
+          if (n > entry.peak) Object.assign(entry, {word, section:flat[i+2], peak:n});
+          matches.set(id, entry);
+        }
+      }
+    }
+    return matches;
+  }
+
+  function updateTextSearch(query, terms) {
+    if (searchKey === query) return;
+    searchKey = query;
+    clearTimeout(timer);
+    matchedText.clear();
+    pending = "";
+    // Keep known titles and aliases precise. For topics, intersect the
+    // posting lists so every word must occur in the same instrument.
+    if (!terms.length || !terms.every(t => /^[א-ת]{3,}$/.test(t)) ||
+        [...lawIndex.values()].some(v => v.titles.includes(query) ||
+          v.aliases.some(alias => alias.key === query))) return;
+    pending = "loading";
+    timer = setTimeout(async () => {
+      try {
+        const [metadata,...lists] = await Promise.all([readSearchFile("manifest"),
+          ...[...new Set(terms)].map(postings)]);
+        if (searchKey !== query) return;
+        if (metadata.revisions.length !== data.length) throw Error("Index mismatch");
+        lists.sort((a,b) => a.size-b.size);
+        for (const [id, first] of lists[0]) {
+          if (!lists.every(list => list.has(id))) continue;
+          const score = lists.reduce((s, list) => s + Math.log1p(list.get(id).total), 0);
+          matchedText.set(data[id], {...first, score, revision:metadata.revisions[id]});
+        }
+        pending = "";
+      } catch {
+        if (searchKey !== query) return;
+        pending = "error";
+      }
+      draw();
+    }, 220);
+  }
+
+  function evidenceText(hit) {
+    const node = el("small", null, "body-match");
+    const source = "https://he.wikisource.org/w/index.php?oldid="+hit.revision;
+    node.append(tr("בנוסח המקור · ", "In source text · "), el("bdi",hit.word), " · ",
+      el("bdi",fmt(hit.peak)), tr(" מופעים", hit.peak === 1 ? " occurrence" : " occurrences"),
+      hit.section ? tr(" · סעיף ", " · § ")+hit.section : "", " · ",
+      link(source+"#:~:text="+encodeURIComponent(hit.word), tr("למקור", "View source"), "link"));
+    return node;
+  }
+
   function searchLaws(query, terms) {
+    updateTextSearch(query, terms);
     matchedAliases.clear();
     if (!terms.length) return rows;
     const official = [], exact = [], partial = [];
@@ -140,7 +237,11 @@
       else if (direct) exact.push(row);
       else partial.push(row);
     }
-    return official.concat(exact, partial);
+    const titles = official.concat(exact, partial);
+    const seen = new Set(titles);
+    const body = rows.filter(row => matchedText.has(row) && !seen.has(row));
+    if (!$("#sort").value) body.sort((a,b) => matchedText.get(b).score - matchedText.get(a).score);
+    return titles.concat(body);
   }
 
   function el(tag, text, cls) {
@@ -457,7 +558,10 @@
           hint.append(el("bdi", matchedAliases.get(row)));
           content.append(hint);
         }
-        if (laws && col.cls === "instrument") content.append(lawStatus(row));
+        if (laws && col.cls === "instrument") {
+          if (matchedText.has(row)) content.append(evidenceText(matchedText.get(row)));
+          content.append(lawStatus(row));
+        }
         cell.append(el("span", col.title, "cell-label"), content);
       }
     }
@@ -468,14 +572,17 @@
 
   function draw() {
     if (!data) return;
-    const query = normalize(q.value);
+    // Vocalized צַוָּאָה uses a single vav where unpointed צוואה uses two.
+    const query = normalize(laws ? q.value.replace(/צ[ַָּ]+ו[ָּ]+א[ַָ]*ה/g, "צוואה") : q.value);
     const terms = query.split(" ").filter(Boolean);
+    if (laws) $("#sort").options[0].textContent = query ? tr("לפי התאמה", "Best match") :
+      tr("הכי הרבה הפניות", "Most references");
     const filtered = laws ? searchLaws(query, terms) : !terms.length ? rows : rows.filter(row => {
       const index = normalize(row.join(" ") + " " + row.map(label).join(" "));
       return terms.every(term => index.includes(term));
     });
     const pages = Math.ceil(filtered.length / pageSize);
-    page = Math.max(1, Math.min(pages, Math.trunc(page)));
+    if (!laws || pending !== "loading") page = Math.max(1, Math.min(pages, Math.trunc(page)));
     history.replaceState(null, "", urlFor(page));
     const start = (page - 1) * pageSize;
     const visible = filtered.slice(start, start + pageSize);
@@ -498,12 +605,21 @@
       line.append(clear);
     }
     results.replaceChildren(line);
+    if (laws && pending) {
+      const hint = pending === "loading"
+        ? tr("מחפשים גם בגוף הטקסט…", "Searching source texts…")
+        : tr("חיפוש בתוכן אינו זמין כרגע. מוצגות התאמות לשמות בלבד.", "Text search is unavailable. Showing title matches only.");
+      count.append(visible.length ? " · " : "",hint);
+      if (!visible.length) return;
+    }
     if (visible.length) {
       results.append(tableFor(visible));
       if (pages > 1) results.append(pager(pages));
     } else {
       count.textContent = tr("אין תוצאות", "No results");
-      results.append(el("div", tr("נסו שם קצר יותר או הסירו מסננים.", "Try a shorter Hebrew title or clear the filters."), "panel message"));
+      const hint = laws ? tr("נסו מילה בעברית בת שלוש אותיות לפחות או הסירו מסננים.", "Try a Hebrew word of at least three letters or clear the filters.")
+        : tr("נסו שם קצר יותר או הסירו מסננים.", "Try a shorter Hebrew title or clear the filters.");
+      results.append(el("div", hint, "panel message"));
     }
   }
 

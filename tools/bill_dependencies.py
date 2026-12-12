@@ -105,6 +105,7 @@ def enrich(report):
     if len(checked) != len(snapshots):
         raise ValueError('Incomplete Lean replay')
     report['incoming_by_law'] = refs
+    tested = lost = 0
     for i, (pr, law) in enumerate(laws):
         old, new = [set(map(tuple,checked[k])) for k in keys[2*i:2*i+2]]
         if new-old != set(map(tuple,law['new_missing'])) or old-new != set(map(tuple,law['resolved'])):
@@ -113,18 +114,26 @@ def enrich(report):
         law['lean'] = {'before_missing':len(old),'after_missing':len(new),
                        'incoming_sites':None if cites is None else len(cites)}
         incoming = 'unknown' if cites is None else str(len(cites))
+        detail = (f"{len(new-old)} newly missing, {len(old-new)} cleared"
+                  if law['before']['citations'] or law['after']['citations']
+                  else "no candidate pairs, lookup impact unknown")
         lines.append(f"- #{pr['number']} · {law['id']} · {len(law['after']['citations'])} proposed pairs checked, "
-                     f"{len(new-old)} newly missing, {len(old-new)} cleared. Incoming title citations: {incoming}.")
+                     f"{detail}. Incoming title citations: {incoming}.")
         if i in probes:
             theorem, shard, k = probes[i]
             failures = checked[k]
             count = len(snapshots[k]['citations'])
             law['lean']['baseline'] = dict(theorem=theorem, shard=shard, tested=count,
                                            lost_targets=failures)
+            tested += count
+            lost += len(failures)
             lines.append(f"  * Tested {count} resolved body citations from the baseline `{theorem}` "
                          f"against proposed numbering, with {len(failures)} lost targets.")
             if failures:
                 lines.append(f"  * Recheck `{theorem}` in `{shard}`. See `baseline.lost_targets` in the JSON.")
         else:
             lines.append("  * No unique baseline instrument available for replay.")
+    report['baseline_totals'] = {'mapped_comparisons': len(probes), 'tested': tested, 'lost_targets': lost}
+    lines.insert(2, f"Baseline body lookups across {len(probes)} mapped law comparisons: "
+                    f"{tested} tested, {lost} lost targets. Each proposal is counted separately.\n")
     return '\n'.join(lines)

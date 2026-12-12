@@ -23,6 +23,13 @@ link to rate tables from the National Insurance Institute and the Israel
 Tax Authority. The [pension model notes](blocks/old-age-pension.md)
 record the draft's sources and assumptions.
 
+The search index derives from the same Wikisource texts. Bill impact
+reports compare the Git revisions identified in each report from
+[Live Knesset](https://github.com/sefer-hachukim/laws), which combines
+Wikisource text with parliamentary records and proposed amendments.
+Reports credit the source and share derived data under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## Fonts and acknowledgements
 
 The bundled [DM Sans](site-src/fonts/dm-sans-LICENSE.txt) and

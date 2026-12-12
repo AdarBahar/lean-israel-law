@@ -1,0 +1,42 @@
+# Changelog
+
+## 2026-12-12
+
+### מה השתנה
+
+- אפשר לחפש מילים מתוך סעיפים. חיפוש [צוואה](https://matanpaul.github.io/lean-israel-law/laws.html?q=צוואה) מוביל לחוק הירושה.
+- [בדיקת הצעות החוק](https://github.com/matanpaul/lean-israel-law/actions/workflows/live-knesset.yml)
+  משווה את השינויים במאגר של Live Knesset לנוסח שעליו התבססה כל הצעה.
+  אם חלק מהתיקונים לא הוחלו, הדוח מסמן שהבדיקה חלקית.
+- [מרכז הבדיקות](https://matanpaul.github.io/lean-israel-law/review.html)
+  מציג את ההתקדמות בחוק הלאום לפי סעיפים. לכל סעיף יש שאלה לבודקים וקישור להוכחה ב־Lean.
+
+### Search
+
+- Search for [צוואה](https://matanpaul.github.io/lean-israel-law/laws.html?q=צוואה)
+  to find חוק הירושה through the text. The catalog also recognizes common
+  names such as [חוק הלאום](https://matanpaul.github.io/lean-israel-law/laws.html?q=חוק+הלאום).
+- Search results show review progress where a section record exists.
+  You can start a new review directly from a result.
+
+### Proposed legislation
+
+- The [Live Knesset check](README.md#check-proposed-amendments) compares
+  proposed bill edits with the version each proposal started from.
+  The report flags missing citation targets and points reviewers to affected
+  models. Incomplete amendments have their own status.
+- The [first comparison](https://github.com/matanpaul/lean-israel-law/actions/runs/49005644210)
+  checked 257 citation pairs in #781 and found no newly missing targets.
+  The three proposed edits in #779 could not be applied, so its impact remains unknown.
+- The [workflow](https://github.com/matanpaul/lean-israel-law/actions/workflows/live-knesset.yml)
+  supports checks of selected pull requests and scheduled scans of open bills.
+
+### Community review
+
+- The [review center](https://matanpaul.github.io/lean-israel-law/review.html)
+  supports section reviews, finding reports and calculator checks in Hebrew
+  and English. Contributors can download AI instructions and request public
+  credit in their evidence draft.
+- [חוק הלאום](blocks/nation-state.md) is the first law with section-level
+  tracking. The site reports AI comparisons and human approvals separately.
+  Each section links to a Lean proof and a question for a human reviewer.

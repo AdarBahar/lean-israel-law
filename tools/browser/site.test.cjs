@@ -369,3 +369,41 @@ for (const language of ["he", "en"]) {
     assert.match(await page.innerText(".law-status:has(a)"), /Partial Lean model|מידול חלקי/);
   });
 }
+
+for (const language of ["he","en"]) {
+  test(language + " search from the homepage by a word in the law's text", async t => {
+    const page = await open(t, language, "");
+    await page.fill("#home-q", "צוואה");
+    await page.press("#home-q", "Enter");
+    await page.waitForSelector(".body-match");
+    const first = page.locator("td.instrument").first();
+    assert.match(await first.innerText(), /חוק הירושה/);
+    assert.match(await first.locator(".body-match").innerText(), /צווא/);
+    assert.match(await first.locator(".body-match a").getAttribute("href"),
+      /^https:\/\/he\.wikisource\.org\/w\/index\.php\?oldid=\d+#:~:text=/);
+    assert.ok(await page.locator(".body-match").count() > 1);
+    for (const term of ["צוואות", "הצוואה","צַוָּאָה"]) {
+      await page.fill("#q", term);
+      await page.waitForSelector(".body-match");
+      assert.match(await first.innerText(), /חוק הירושה/);
+    }
+    await page.fill("#q", "דיני ירושה");
+    assert.match(await first.innerText(), /חוק הירושה/);
+    await page.fill("#q", "התפטרות");
+    await page.waitForSelector(".body-match");
+    assert.match(await page.locator(".body-match").first().innerText(), /התפטרות/);
+    await page.fill("#q","חוק הלאום");
+    assert.match(await first.innerText(), /מדינת הלאום/);
+    assert.equal(await page.locator(".body-match").count(),0);
+  });
+}
+
+test("missing text shards leave title and alias search available", async t => {
+  const page = await open(t,"en","laws.html");
+  await page.waitForSelector("tbody tr");
+  await page.route("**/data/search/**", route => route.abort());
+  await page.fill("#q","צוואה");
+  await page.getByText(/Text search is unavailable/).waitFor();
+  await page.fill("#q","חוק הלאום");
+  assert.match(await page.innerText("td.instrument"),/מדינת הלאום/);
+});

@@ -2,15 +2,15 @@
   <img class="page-art" src="courtyard.webp" alt="" width="2172" height="724" fetchpriority="high">
   <div class="wrap">
     <h1 data-en="Legislation">מאגר החקיקה</h1>
-    <p data-en="Search {{instruments}} laws, regulations and other instruments by Hebrew title. Open a source for the full text.">חפשו לפי שם בין {{instruments}} חוקים, תקנות ודברי חקיקה נוספים. לקריאת הנוסח המלא, פתחו את קישורי המקור.</p>
+    <p data-en="Search {{instruments}} laws and regulations by Hebrew title or keyword. Try צוואה to find the Inheritance Law.">חפשו לפי שם או מילה מתוך {{instruments}} דברי חקיקה. למשל, חיפוש ״צוואה״ יוביל לחוק הירושה.</p>
   </div>
 </section>
 <section class="wrap browse">
   <div class="tools">
     <label class="search">
       <svg aria-hidden="true"><use href="#search"/></svg>
-      <span class="sr" data-en="Search legislation by Hebrew title">חיפוש לפי שם דבר החקיקה</span>
-      <input type="search" id="q" placeholder="חיפוש חוק, תקנה או צו…" data-placeholder="Search by Hebrew title…" autocomplete="off">
+      <span class="sr" data-en="Search by Hebrew title or keyword">חיפוש לפי שם או מילת מפתח</span>
+      <input type="search" id="q" placeholder="שם חוק או מילת מפתח…" data-placeholder="Hebrew title or keyword…" autocomplete="off">
     </label>
     <label class="control">
       <span class="sr" data-en="Filter by findings">סינון לפי ממצאים</span>
@@ -31,10 +31,11 @@
       </select>
     </label>
   </div>
+  <p class="caption" data-en="Title matches appear first. For topics, use Hebrew words of at least three letters. Each word must occur in the same source, in any order. Counts refer to the displayed spelling in the Wikisource snapshot.">התאמות לשם מוצגות תחילה. לחיפוש בתוכן השתמשו במילים בנות שלוש אותיות לפחות. כל המילים צריכות להופיע באותו מסמך, בכל סדר. הספירה מתייחסת לצורת המילה המוצגת בגרסת ויקיטקסט שבמאגר.</p>
   <div id="results" tabindex="-1"></div>
   <p class="caption" data-en="The last two counts show failed lookups in Lean, including {{kernel_proved.internal_refs_in_instruments_without_numbered_sections}} references in texts without numbered sections. The findings report lists these separately.">שתי עמודות הממצאים כוללות את כל ההפניות שלא נמצא להן יעד בבדיקת Lean, כולל {{kernel_proved.internal_refs_in_instruments_without_numbered_sections}} הפניות בטקסטים ללא מספור סעיפים שנספרו בנפרד בדוח.</p>
   <p class="caption"><a class="link" href="findings.html?type=ambiguous" data-en="{{executable.ambiguous_section_refs}} citations with two possible targets are listed separately and excluded from Lean totals.">{{executable.ambiguous_section_refs}} הפניות עם שני יעדים אפשריים מוצגות בנפרד ואינן נכללות בספירה של Lean.</a></p>
   <noscript>יש להפעיל JavaScript כדי לחפש. <a href="data/laws.json">Download JSON</a></noscript>
 </section>
-<script src="browse.js?v={{assets}}" defer></script>
+<script src="browse.js?v={{assets}}&amp;source={{dump_date}}" defer></script>
 <script type="application/json" id="validation">{{validation}}</script>

@@ -37,7 +37,7 @@ jobs:
           build-args: 'IlLaw.Basic'
       - name: Compare upstream bills without checking out or running upstream code
         env:
-          PULLS: ${{ github.event_name == 'push' && '779 781' || inputs.pulls }}
+          PULLS: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && '779 781' || inputs.pulls }}
         run: |
           python3 tools/live_knesset.py --lean --pulls "$PULLS"
       - name: Show report

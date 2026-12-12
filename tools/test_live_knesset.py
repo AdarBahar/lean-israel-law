@@ -1,6 +1,6 @@
 import unittest
 
-from live_knesset import compare_pull, markdown
+from live_knesset import compare_pull, markdown, totals, body_citations
 
 
 BILL = '---\nproposed_applied: "1/1"\nproposed_not_applied: []\n---\n'
@@ -46,3 +46,26 @@ class LiveKnesset(unittest.TestCase):
         old = BASE+'### 3. C\n### 3. D\n'
         self.assertEqual(fixture(old+'### 4. E\n', old=old)['status'], 'compared')
         self.assertEqual(fixture(old+'### 4. E\nסעיף 3\n', old=old)['status'], 'incomplete')
+
+    def test_totals_by_proposal_and_scope(self):
+        pr = fixture(BASE.split('### 2')[0])
+        pr['laws'][0]['recheck'] *= 2
+        partial = dict(pr, number=2, status='incomplete')
+        result = totals(dict(pulls=[pr, partial]))
+        self.assertEqual(result, dict(compared=1, incomplete=1, error=0,
+                                      new_missing=1, resolved=0, new_skipped=0, model_rechecks=1, section_rechecks=1))
+
+    def test_ambiguous_or_external_citations_remain_unknown(self):
+        for line in ['סעיפים 144א עד 144ה לחוק האמור','סעיף 214(ב) עד (ב3) לחוק העונשין',
+                     'סעיף 352 שבו','סעיף 7א באותו החוק','בסעיפים 345, 346',
+                     'סעיף 345 ו-348', 'סעיף 75א לחוק בתי המשפט', 'סעיף 77 לאותו חוק']:
+            refs = list(body_citations([line]))
+            self.assertEqual(len(refs), 1, line)
+            self.assertTrue(refs[0][1], line)
+        prior = list(body_citations(['סעיפים 68 עד 81 לחוק בתי המשפט יחולו בשינויים למעט סעיף 72.']))
+        self.assertIn(('72', 'incorporated provision'), prior)
+        pr = fixture(BASE+'סעיפים 68 עד 81 לחוק בתי המשפט יחולו בשינויים אלה:\n'
+                     '(2) לפי סעיף 75א(ב) יחול האמור.\nסעיף 83 לחוק זה\n')
+        law = pr['laws'][0]
+        self.assertIn(('2','75א','incorporated provision'), law['new_skipped'])
+        self.assertEqual(law['new_missing'], [('2','83')])
