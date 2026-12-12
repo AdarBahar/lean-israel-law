@@ -6,7 +6,9 @@ from bill_dependencies import inbound, replay, enrich
 
 class BillChecks(unittest.TestCase):
     def test_known_incoming(self):
-        refs = inbound({2000944, -1})
+        baseline = {}
+        refs = inbound({2000944, 2000002, -1}, baseline=baseline)
+        self.assertTrue(baseline[2000002][2])
         self.assertNotIn(-1, refs)
         self.assertTrue(refs[2000944])
         self.assertTrue(all(r['theorem'].endswith('_external') for r in refs[2000944]))
@@ -16,6 +18,20 @@ class BillChecks(unittest.TestCase):
         pairs = [['7','2'], ['7','4א']]
         self.assertEqual(replay([dict(sections=['2','4א'], citations=pairs),
                                  dict(sections=['2'], citations=pairs)]), [[],[['7','4א']]])
+
+    @patch('bill_dependencies.inbound')
+    @patch('bill_dependencies.replay', return_value=[[], [], [['1','2']]])
+    def test_removed_target_impacts_only_retained_sites(self, run, refs):
+        def sample(ids, baseline):
+            baseline[55] = ('i10_internal','shard-01.lean',[('1','2'),('3','2'),('2','2'),('1','9')])
+            return {55: []}
+        refs.side_effect = sample
+        law = dict(id=55, before=dict(sections=['1','2','3'], citations=[]),
+                   after=dict(sections=['1','3'], citations=[]), changed=['3'], new_missing=[], resolved=[])
+        summary = enrich(dict(pulls=[dict(number=1, status='compared',laws=[law])]))
+        self.assertIn('i10_internal',summary)
+        self.assertEqual(run.call_args.args[0][-1]['citations'], [['1','2']])
+        self.assertEqual(law['lean']['baseline']['lost_targets'], [['1','2']])
 
     @patch('bill_dependencies.inbound', return_value={})
     @patch('bill_dependencies.replay', return_value=[[], [['1','2']]])
