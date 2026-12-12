@@ -11,6 +11,10 @@ session-free initialization. [MCP transport specification](https://modelcontextp
 | `get_findings` | Rows from nine upstream reports, with optional filters for report kind and citing instrument. |
 | `project_stats` | Corpus and report totals, snapshot provenance and the status of the recorded reference proof run. |
 
+`search_laws` accepts the same [Hebrew spelling pairs](../site-src/hebrew-spelling.js)
+as the website. Exact titles rank first, followed by spelling variants,
+partial titles and citation excerpts. The original spelling stays in the response.
+
 For the first three tools, pass `next_offset` as `offset` with the same
 query or filters to retrieve the next page. `null` marks the end. A
 `get_findings` kind is the CSV filename stem in [results/](../results/).

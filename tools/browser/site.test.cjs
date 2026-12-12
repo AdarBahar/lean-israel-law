@@ -298,6 +298,67 @@ test("Hebrew law aliases resolve to parent laws and preserve ambiguous names", a
   assert.equal(await titles.count(), 25);
 });
 
+test("Hebrew spelling variants preserve the law, source and results across filters", async t => {
+  const page = await open(t, "he", "laws.html?q=" + encodeURIComponent("פקודת המיסים"));
+  const title = "פקודת המסים (גביה)";
+  const first = page.locator("td.instrument").first();
+  const titleText = () => first.evaluate(cell => cell.querySelector("bdi").firstChild.textContent);
+  const source = page.locator("td.source").first().locator("a").first();
+  const status = page.locator(".result-line [role=status]");
+  const settled = () => page.waitForFunction(() =>
+    !document.querySelector(".result-line [role=status]")?.textContent.includes("מחפשים") &&
+    document.querySelector("tbody tr .body-match"));
+  await settled();
+  assert.equal(await titleText(), title);
+  const total = await status.textContent();
+  const url = await source.getAttribute("href");
+  assert.equal(decodeURIComponent(url).split("/").pop(), "פקודת_המסים_(גביה)");
+  await page.fill("#q", "פקודת המסים");
+  await settled();
+  assert.equal(await status.textContent(), total);
+  assert.equal(await titleText(), title);
+  for (const q of [title, "פקודת המיסים (גביה)", "פקודת המסים (גבייה)", "פקודת המיסים (גבייה)"]) {
+    await page.fill("#q", q);
+    assert.equal(await page.locator("tbody tr").count(), 1);
+    assert.equal(await titleText(), title);
+    assert.equal(await source.getAttribute("href"), url);
+    assert.equal(new URL(page.url()).searchParams.get("q"), q);
+  }
+  await page.fill("#q", "חוק קיזוז מיסים");
+  assert.equal(await titleText(), "חוק קיזוז מסים, תש״ם–1980");
+  await page.fill("#q", "פקודת המיסים (גבייה).*");
+  assert.equal(await page.locator("tbody tr").count(), 0);
+  await page.goto(base + "findings.html?type=external&q=" + encodeURIComponent("המיסים"));
+  await page.waitForSelector("td.cited_name");
+  const names = page.locator("td.cited_name");
+  const rows = await names.allTextContents();
+  assert.ok(rows.some(name => name.includes("חוק המסים")));
+  await page.fill("#q", "המסים");
+  assert.deepEqual(await names.allTextContents(), rows);
+});
+
+test("spelling variants retain exact title precedence and distinct Hebrew words", async t => {
+  const page = await open(t, "en", "laws.html");
+  await page.route("**/data/laws.json*", route => route.fulfill({json: [
+    ["חוק המסים", "חוק המסים", 0, 1, 10, 0, 0],
+    ["חוק המיסים", "חוק המיסים", 0, 1, 1, 0, 0],
+    ["חוק צוואה", "חוק צוואה", 0, 1, 1, 0, 0],
+    ["חוק צואה", "חוק צואה", 0, 1, 1, 0, 0]
+  ]}));
+  await page.reload();
+  await page.waitForSelector("td.instrument");
+  const titles = () => page.locator("td.instrument > bdi").evaluateAll(
+    cells => cells.map(cell => cell.firstChild.textContent));
+  await page.fill("#q", "חוק המיסים");
+  assert.deepEqual(await titles(), ["חוק המיסים", "חוק המסים"]);
+  await page.fill("#q", "חוק המסים");
+  assert.deepEqual(await titles(), ["חוק המסים", "חוק המיסים"]);
+  await page.fill("#q", "חוק צוואה");
+  assert.deepEqual(await titles(), ["חוק צוואה"]);
+  await page.fill("#q", "חוק צואה");
+  assert.deepEqual(await titles(), ["חוק צואה"]);
+});
+
 test("a corrupted answer clears verification and recovers after a valid choice", async t => {
   const page = await open(t, "en", "rules.html", true);
   await rejects(page);

@@ -159,7 +159,7 @@ def write_site(out, counts, special, verified, laws):
     registry = counts["knesset_registry"]
     coverage = 100 * registry["in_force_with_text_here"] / registry["by_status"]["תקף"]
     assets = hashlib.sha256()
-    for name in ("style.css", "app.js", "browse.js", "rules.css", "rules.js", "review.js", "review.css"):
+    for name in ("style.css", "app.js", "browse.js", "hebrew-spelling.js", "rules.css", "rules.js", "review.js", "review.css"):
         assets.update((SRC / name).read_bytes())
     reviews = read_json(ROOT / "blocks/reviews.json")
     for contribution in reviews["accepted"]:

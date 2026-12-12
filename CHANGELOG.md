@@ -4,6 +4,9 @@
 
 ### מה השתנה
 
+- חיפוש בכתיב מלא או חסר מזהה כעת גם צורות נפוצות כמו
+  [פקודת המיסים](https://matanpaul.github.io/lean-israel-law/laws.html?q=פקודת+המיסים)
+  ופקודת המסים. התוצאות שומרות על הכתיב שבמקור.
 - אפשר לחפש מילים מתוך סעיפים. חיפוש [צוואה](https://matanpaul.github.io/lean-israel-law/laws.html?q=צוואה) מוביל לחוק הירושה.
 - [בדיקת הצעות החוק](https://github.com/matanpaul/lean-israel-law/actions/workflows/live-knesset.yml)
   משווה את השינויים במאגר של Live Knesset לנוסח שעליו התבססה כל הצעה.
@@ -13,6 +16,8 @@
 
 ### Search
 
+- The catalog, findings filter and MCP search now recognize common Hebrew
+  spelling variants such as מסים and מיסים. Results keep the source spelling.
 - Search for [צוואה](https://matanpaul.github.io/lean-israel-law/laws.html?q=צוואה)
   to find חוק הירושה through the text. The catalog also recognizes common
   names such as [חוק הלאום](https://matanpaul.github.io/lean-israel-law/laws.html?q=חוק+הלאום).

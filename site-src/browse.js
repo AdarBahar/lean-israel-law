@@ -1,4 +1,6 @@
 // Shared navigation, search and pagination for the two data pages.
+import { spellings, spellingPattern } from "./hebrew-spelling.js";
+
 (() => {
   const $ = selector => document.querySelector(selector);
   const laws = document.body.classList.contains("laws");
@@ -13,6 +15,13 @@
   const normalize = text => text.toLowerCase().replace(/["'\u05f3\u05f4“”]/g, "")
     .replace(/[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
     .replace(/[:־–—-]/g, " ").replace(/\s+/g, " ").trim();
+
+  function searchTest(text, exact = false) {
+    const pattern = spellingPattern(text);
+    if (!pattern) return exact ? value => value === text : value => value.includes(text);
+    const re = new RegExp(exact ? "^" + pattern + "$" : pattern);
+    return value => re.test(value);
+  }
 
   // Search hints only. Nicknames may describe past amendments or multiple laws.
   // Keys are Knesset IDs. Keep the source titles and proof inputs unchanged.
@@ -139,7 +148,7 @@
   // handles other topics, with prefixes such as ב, ל and ה.
   const wills = ["צוואה", "צוואות", "צוואת", "צוואתו", "צוואתה", "צוואותיהם", "צוואותיהן"];
   function variants(term) {
-    return /^(?:ו?[הבכלמש]?)?צווא(?:ה|ות|ת|תו|תה|ותיהם|ותיהן)$/.test(term) ? wills : [term];
+    return /^(?:ו?[הבכלמש]?)?צווא(?:ה|ות|ת|תו|תה|ותיהם|ותיהן)$/.test(term) ? wills : spellings(term);
   }
   function readSearchFile(key) {
     if (!files.has(key)) {
@@ -176,7 +185,7 @@
     return matches;
   }
 
-  function updateTextSearch(query, terms) {
+  function updateTextSearch(query, terms, sameTitle) {
     if (searchKey === query) return;
     searchKey = query;
     clearTimeout(timer);
@@ -185,8 +194,8 @@
     // Keep known titles and aliases precise. For topics, intersect the
     // posting lists so every word must occur in the same instrument.
     if (!terms.length || !terms.every(t => /^[א-ת]{3,}$/.test(t)) ||
-        [...lawIndex.values()].some(v => v.titles.includes(query) ||
-          v.aliases.some(alias => alias.key === query))) return;
+        [...lawIndex.values()].some(v => v.titles.some(sameTitle) ||
+          v.aliases.some(alias => sameTitle(alias.key)))) return;
     pending = "loading";
     timer = setTimeout(async () => {
       try {
@@ -219,25 +228,33 @@
     return node;
   }
 
-  function searchLaws(query, terms) {
-    updateTextSearch(query, terms);
+  function searchLaws(query, terms, tests) {
+    const sameTitle = searchTest(query, true);
+    updateTextSearch(query, terms, sameTitle);
     matchedAliases.clear();
     if (!terms.length) return rows;
-    const official = [], exact = [], partial = [];
+    const official = [], alternate = [], exactAlias = [], partial = [];
     for (const row of rows) {
       const { titles, aliases } = lawIndex.get(row);
-      const missing = terms.filter(term => !titles.some(title => title.includes(term)));
-      const direct = aliases.find(alias => alias.key === query);
+      if (titles.includes(query)) {
+        official.push(row);
+        continue;
+      }
+      if (titles.some(sameTitle)) {
+        alternate.push(row);
+        continue;
+      }
+      const missing = tests.filter(test => !titles.some(test));
+      const direct = aliases.find(alias => sameTitle(alias.key));
       // Require one alias to cover all terms missing from the official title.
       const match = direct || (missing.length && aliases.find(alias =>
-        missing.every(term => alias.key.includes(term))));
+        missing.every(test => test(alias.key))));
       if (missing.length && !match) continue;
-      if (match && !titles.includes(query)) matchedAliases.set(row, match.name);
-      if (titles.includes(query)) official.push(row);
-      else if (direct) exact.push(row);
+      if (match) matchedAliases.set(row, match.name);
+      if (direct) exactAlias.push(row);
       else partial.push(row);
     }
-    const titles = official.concat(exact, partial);
+    const titles = official.concat(alternate, exactAlias, partial);
     const seen = new Set(titles);
     const body = rows.filter(row => matchedText.has(row) && !seen.has(row));
     if (!$("#sort").value) body.sort((a,b) => matchedText.get(b).score - matchedText.get(a).score);
@@ -577,9 +594,10 @@
     const terms = query.split(" ").filter(Boolean);
     if (laws) $("#sort").options[0].textContent = query ? tr("לפי התאמה", "Best match") :
       tr("הכי הרבה הפניות", "Most references");
-    const filtered = laws ? searchLaws(query, terms) : !terms.length ? rows : rows.filter(row => {
+    const tests = terms.map(term => searchTest(term));
+    const filtered = laws ? searchLaws(query, terms, tests) : !terms.length ? rows : rows.filter(row => {
       const index = normalize(row.join(" ") + " " + row.map(label).join(" "));
-      return terms.every(term => index.includes(term));
+      return tests.every(test => test(index));
     });
     const pages = Math.ceil(filtered.length / pageSize);
     if (!laws || pending !== "loading") page = Math.max(1, Math.min(pages, Math.trunc(page)));
@@ -647,7 +665,7 @@
   });
   results.textContent = tr("טוען נתונים…", "Loading…");
   document.addEventListener("langchange", refresh);
-  const version = new URL(document.currentScript.src).search;
+  const version = new URL(import.meta.url).search;
   fetch((laws ? "data/laws.json" : "data/results.json") + version)
     .then(response => {
       if (!response.ok) throw Error(response.status);

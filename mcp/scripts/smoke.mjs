@@ -112,6 +112,13 @@ try {
   assert.notEqual(next.laws[0].id, insurance.id);
   const vocalized = await call("search_laws", { query: "חוֹק הַבִּיטּוּחַ הַלְּאוּמִּי", limit: 1 });
   assert.equal(vocalized.laws[0].id, insurance.id);
+  const taxes = await call("search_laws", { query: "פקודת המסים (גביה)" });
+  assert.equal(taxes.laws[0].title, "פקודת המסים (גביה)");
+  for (const query of ["פקודת המיסים (גביה)", "פקודת המסים (גבייה)", "פקודת המיסים (גבייה)"]) {
+    const variant = await call("search_laws", { query });
+    assert.deepEqual(variant.laws, taxes.laws);
+    assert.equal(variant.total, taxes.total);
+  }
   const fragment = await call("search_laws", {
     query: "גמלאות זקנה ושאירים מיוחדות לתושבי ישראל",
   });
@@ -121,7 +128,7 @@ try {
   assert.equal(pastSearchEnd.total, search.total);
   assert.equal(pastSearchEnd.next_offset, null);
   assert.deepEqual(pastSearchEnd.laws, []);
-  console.log("PASS search_laws title, niqqud, excerpt and pagination");
+  console.log("PASS search_laws title, Hebrew spelling, niqqud, excerpt and pagination");
 
   const law = await call("get_law", { id: insurance.id, limit: 1 });
   assert.equal(law.sections[0].label, "1");

@@ -30,6 +30,13 @@ spelling and its occurrence count. The source link opens the pinned
 Wikisource revision. This is a word search with common prefixes and
 selected variants, so synonyms can still yield different results.
 
+Search accepts common Hebrew spelling variants in titles, source words
+and the findings filter. For example, [פקודת המיסים](https://matanpaul.github.io/lean-israel-law/laws.html?q=פקודת+המיסים)
+finds פקודת המסים (גביה). The website and MCP server share a
+[list of spelling pairs](site-src/hebrew-spelling.js). Results retain
+the source spelling. These search hints have no effect on citation
+resolution or Lean proofs.
+
 The [index builder](tools/search_index.py) splits the text index into 256
 files so a query only needs the relevant ones. A UI-only rebuild checks and
 reuses the committed index. A full build requires matching source pages
