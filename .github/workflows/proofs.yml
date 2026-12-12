@@ -1,0 +1,91 @@
+name: Reference proofs
+on:
+  push:
+    paths: &proof-paths
+      - 'Gen/**'
+      - 'IlLaw/Basic.lean'
+      - 'IlLaw/Index.lean'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - 'tools/parse.py'
+      - 'tools/refs.py'
+      - 'tools/generate.py'
+      - 'tools/check-shard.sh'
+      - 'tools/build-all.sh'
+      - 'tools/proof_inputs.py'
+      - 'tools/ci_proofs.py'
+      - '.github/workflows/proofs.yml'
+  pull_request:
+    paths: *proof-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shards:
+    name: Lean batch ${{ matrix.batch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: 'false'
+          use-github-cache: 'false'
+          build: 'true'
+          build-args: '--wfail'
+      - name: Check each assigned shard in a fresh Lean process
+        shell: bash
+        env:
+          INDEX: ${{ strategy.job-index }}
+          COUNT: ${{ strategy.job-total }}
+          BATCH: ${{ matrix.batch }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          shards=(Gen/shard-*.lean)
+          digest=$(python3 tools/proof_inputs.py)
+          echo "proof inputs sha256: $digest" > "batch-$BATCH.txt"
+          for ((i=INDEX; i<${#shards[@]}; i+=COUNT)); do
+            file=${shards[i]}
+            echo "Checking $file"
+            sh tools/check-shard.sh "$file"
+            echo "PASS $file" | tee -a "batch-$BATCH.txt"
+          done
+          test "$digest" = "$(python3 tools/proof_inputs.py)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: batch-${{ matrix.batch }}
+          path: batch-${{ matrix.batch }}.txt
+          if-no-files-found: error
+          retention-days: 5
+
+  record:
+    name: Verify coverage and publish proof log
+    needs: shards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: batch-*
+          merge-multiple: true
+          path: batches
+      - run: python3 tools/ci_proofs.py | tee build-log.txt
+        shell: bash
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reference-proof-log
+          path: build-log.txt
+          if-no-files-found: error

@@ -4,4 +4,4 @@
 # Usage: sh tools/check-shard.sh Gen/shard-17.lean
 set -e
 cd "$(dirname "$0")/.."
-lake env lean "${1:?shard file}"
+lake env lean -DwarningAsError=true "${1:?shard file}"

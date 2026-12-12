@@ -10,7 +10,7 @@ import unittest
 
 from parse import parse_page
 from proof_inputs import ROOT, fingerprint, record_matches
-from refs import check_alignment, parse_anchor
+from refs import check_alignment, decode, parse_anchor
 
 
 class Parsing(unittest.TestCase):
@@ -30,6 +30,56 @@ class Parsing(unittest.TestCase):
         for titles, refs in [(["B", "A"], [{}, {}]), (["A", "B"], [{}])]:
             with self.assertRaises(ValueError):
                 check_alignment(pages, {"titles": titles, "refs": refs})
+
+
+class CitationLists(unittest.TestCase):
+    def decode_line(self, text):
+        pages = [
+            parse_page(1, "מקור:חוק דוגמה", "@ 1. Test\n" + text),
+            parse_page(2, "מקור:חוק אחר", "@ 1. Target"),
+            parse_page(3, "מקור:חוק שני", "@ 1. Second"),
+        ]
+        result, classes = decode(pages, {})
+        refs = result["refs"][0]
+        self.internal = [r["label"] for r in refs["internal"]]
+        self.cross = [(r["label"], r["to"]) for r in refs["cross"]]
+        self.external = [r["to"] for r in refs["external"]]
+        self.classes = classes
+
+    def test_list_items_are_not_section_references(self):
+        self.decode_line("[[בפרטים 4]], [[5]], [[ו-6]] או [[7]]")
+        self.assertEqual(self.classes["struct"], 4)
+        self.assertEqual(self.internal, [])
+        self.assertEqual(self.cross, [])
+
+    def test_forward_range_follows_law_named_at_end(self):
+        self.decode_line("[[+|סעיפים 16א]], [[+|17א]], [[18א עד 18ג]], [[+|24(ג)]] [[ו־37(ג) לחוק אחר]]")
+        self.assertEqual(self.cross, [(n, 1) for n in ("16א", "17א", "18א", "18ג", "24", "37")])
+        self.assertEqual(self.external, [1])
+        self.assertEqual(self.internal, [])
+
+    def test_previous_law_and_explicit_change_of_target(self):
+        self.decode_line("[[בחוק אחר]] - [[-|תקנות 8]], [[10]], [[14]], [[סעיף 2 לחוק שני]] [[ו-3]]")
+        self.assertEqual(self.cross, [("8", 1), ("10", 1), ("14", 1), ("2", 2), ("3", 2)])
+        self.assertEqual(self.external, [1, 2])
+
+    def test_explicit_targets_break_an_item_list(self):
+        self.decode_line("[[בפרטים 4]], [[#5|5]], [[6]], [[סימן ד' לפרק 11]], [[+|7]], [[8 לחוק אחר]]")
+        self.assertEqual(self.internal, ["5", "6"])
+        self.assertEqual(self.cross, [("7", 1), ("8", 1)])
+
+    def test_skip_words_cells_and_line_breaks_end_a_list(self):
+        for separator in (" [[https://example.com|link]] ", " עבור ", " || ", "\n"):
+            with self.subTest(separator=separator):
+                self.decode_line("[[סעיף 3 לחוק אחר]]" + separator + "[[4]]")
+                self.assertEqual(self.cross, [("3", 1)])
+                self.assertEqual(self.internal, ["4"])
+
+    def test_unresolved_law_does_not_become_local(self):
+        self.decode_line("[[סעיף 3 לחוק חסר]] [[ו-4]]")
+        self.assertEqual(self.classes["cross-unresolved"], 2)
+        self.assertEqual(self.internal, [])
+        self.assertEqual(self.external, [None])
 
 
 class ProofRecords(unittest.TestCase):
