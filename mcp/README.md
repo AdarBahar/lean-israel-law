@@ -11,9 +11,10 @@ session-free initialization. [MCP transport specification](https://modelcontextp
 | `get_findings` | Rows from nine upstream reports, with optional filters for report kind and citing instrument. |
 | `project_stats` | Corpus and report totals, snapshot provenance and the status of the recorded reference proof run. |
 
-`search_laws` accepts the same [Hebrew spelling pairs](../site-src/hebrew-spelling.js)
+`search_laws` uses the same [corpus-derived spelling index](../tools/hebrew_spelling.py)
 as the website. Exact titles rank first, followed by spelling variants,
-partial titles and citation excerpts. The original spelling stays in the response.
+partial titles and citation excerpts. Pass `exact_spelling: true` to turn
+off spelling expansion. Results retain the original Hebrew text.
 
 For the first three tools, pass `next_offset` as `offset` with the same
 query or filters to retrieve the next page. `null` marks the end. A
@@ -47,7 +48,8 @@ Streamable HTTP client at `http://127.0.0.1:8794/mcp`.
 The data build reads the committed `results/`, `docs/data/`,
 `IlLaw/Index.lean` and `Gen/` inputs. It checks the catalog, report counts,
 Lean definitions and recorded proof inputs, then writes `mcp/assets/`. It
-uses the last commit that changed the snapshot inputs for the source links.
+checks the spelling index against its manifest and uses the last commit
+that changed the snapshot inputs for the source links.
 The build works offline and requires no Lean installation. The proof flag
 reports whether the recorded run matches the checked-in inputs. To refresh
 the assets, check out the desired corpus revision, rerun `npm run build:data`

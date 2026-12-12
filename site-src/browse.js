@@ -1,5 +1,4 @@
 // Shared navigation, search and pagination for the two data pages.
-import { spellings, spellingPattern } from "./hebrew-spelling.js";
 
 (() => {
   const $ = selector => document.querySelector(selector);
@@ -9,7 +8,20 @@ import { spellings, spellingPattern } from "./hebrew-spelling.js";
   const params = new URLSearchParams(location.search);
   const pageSize = 25;
   let page = Number(params.get("page")) || 1;
-  let data, rows, columns;
+  let data, rows, columns, spelling;
+  let exactSpelling = params.get("exact") === "1";
+  const spellingOptions = el("div", null, "spelling-options");
+  spellingOptions.hidden = true;
+  const spellingHint = el("span");
+  const spellingToggle = el("button", null, "link");
+  spellingToggle.type = "button";
+  spellingToggle.onclick = () => {
+    exactSpelling = !exactSpelling;
+    page = 1;
+    draw();
+  };
+  spellingOptions.append(spellingHint, spellingToggle);
+  results.before(spellingOptions);
   const tr = (he, en) => document.documentElement.lang === "he" ? he : en;
   const fmt = n => n.toLocaleString("en-US");
   const normalize = text => text.toLowerCase().replace(/["'\u05f3\u05f4“”]/g, "")
@@ -17,10 +29,27 @@ import { spellings, spellingPattern } from "./hebrew-spelling.js";
     .replace(/[:־–—-]/g, " ").replace(/\s+/g, " ").trim();
 
   function searchTest(text, exact = false) {
-    const pattern = spellingPattern(text);
+    const pattern = !exactSpelling && spelling.spellingPattern(text);
     if (!pattern) return exact ? value => value === text : value => value.includes(text);
     const re = new RegExp(exact ? "^" + pattern + "$" : pattern);
     return value => re.test(value);
+  }
+
+  function showSpellings(query) {
+    const words = new Set(query.match(/[א-ת]+/g) || []);
+    const others = new Set();
+    for (const word of words) {
+      for (const form of spelling.spellings(word).slice(1)) others.add(form);
+    }
+    spellingOptions.hidden = !query || (!others.size && !exactSpelling);
+    if (spellingOptions.hidden) return;
+    spellingHint.textContent = exactSpelling
+      ? tr("החיפוש מוגבל לכתיב שהוקלד", "Using the spelling you entered")
+      : tr("החיפוש כולל גם ", "Also searching for ");
+    if (!exactSpelling) spellingHint.append(el("bdi", [...others].join(", ")));
+    spellingToggle.textContent = exactSpelling
+      ? tr("חיפוש גם בכתיב חלופי", "Include spelling variants")
+      : tr("כתיב מדויק בלבד", "Use exact spelling");
   }
 
   // Search hints only. Nicknames may describe past amendments or multiple laws.
@@ -148,7 +177,8 @@ import { spellings, spellingPattern } from "./hebrew-spelling.js";
   // handles other topics, with prefixes such as ב, ל and ה.
   const wills = ["צוואה", "צוואות", "צוואת", "צוואתו", "צוואתה", "צוואותיהם", "צוואותיהן"];
   function variants(term) {
-    return /^(?:ו?[הבכלמש]?)?צווא(?:ה|ות|ת|תו|תה|ותיהם|ותיהן)$/.test(term) ? wills : spellings(term);
+    if (exactSpelling) return [term];
+    return /^(?:ו?[הבכלמש]?)?צווא(?:ה|ות|ת|תו|תה|ותיהם|ותיהן)$/.test(term) ? wills : spelling.spellings(term);
   }
   function readSearchFile(key) {
     if (!files.has(key)) {
@@ -186,8 +216,9 @@ import { spellings, spellingPattern } from "./hebrew-spelling.js";
   }
 
   function updateTextSearch(query, terms, sameTitle) {
-    if (searchKey === query) return;
-    searchKey = query;
+    const key = JSON.stringify([query, exactSpelling]);
+    if (searchKey === key) return;
+    searchKey = key;
     clearTimeout(timer);
     matchedText.clear();
     pending = "";
@@ -201,7 +232,7 @@ import { spellings, spellingPattern } from "./hebrew-spelling.js";
       try {
         const [metadata,...lists] = await Promise.all([readSearchFile("manifest"),
           ...[...new Set(terms)].map(postings)]);
-        if (searchKey !== query) return;
+        if (searchKey !== key) return;
         if (metadata.revisions.length !== data.length) throw Error("Index mismatch");
         lists.sort((a,b) => a.size-b.size);
         for (const [id, first] of lists[0]) {
@@ -211,7 +242,7 @@ import { spellings, spellingPattern } from "./hebrew-spelling.js";
         }
         pending = "";
       } catch {
-        if (searchKey !== query) return;
+        if (searchKey !== key) return;
         pending = "error";
       }
       draw();
@@ -518,6 +549,8 @@ import { spellings, spellingPattern } from "./hebrew-spelling.js";
       if (input.value) url.searchParams.set(input.id, input.value);
       else url.searchParams.delete(input.id);
     }
+    if (exactSpelling) url.searchParams.set("exact", "1");
+    else url.searchParams.delete("exact");
     if (n > 1) url.searchParams.set("page", n);
     else url.searchParams.delete("page");
     return url;
@@ -592,6 +625,7 @@ import { spellings, spellingPattern } from "./hebrew-spelling.js";
     // Vocalized צַוָּאָה uses a single vav where unpointed צוואה uses two.
     const query = normalize(laws ? q.value.replace(/צ[ַָּ]+ו[ָּ]+א[ַָ]*ה/g, "צוואה") : q.value);
     const terms = query.split(" ").filter(Boolean);
+    showSpellings(query);
     if (laws) $("#sort").options[0].textContent = query ? tr("לפי התאמה", "Best match") :
       tr("הכי הרבה הפניות", "Most references");
     const tests = terms.map(term => searchTest(term));
@@ -616,6 +650,7 @@ import { spellings, spellingPattern } from "./hebrew-spelling.js";
       const clear = el("button", tr("ניקוי סינון", "Clear filters"), "link");
       clear.onclick = () => {
         q.value = "";
+        exactSpelling = false;
         if (laws) $("#filter").value = "";
         reset();
         q.focus();
@@ -652,27 +687,38 @@ import { spellings, spellingPattern } from "./hebrew-spelling.js";
     refresh();
   }
   q.value = params.get("q") || "";
-  q.addEventListener("input", () => { page = 1; draw(); });
+  q.addEventListener("input", () => {
+    if (!q.value.trim()) exactSpelling = false;
+    page = 1;
+    draw();
+  });
   document.querySelectorAll(".browse select").forEach(input => {
     if (laws && params.has(input.id)) {
       input.value = params.get(input.id);
       if (input.selectedIndex < 0) input.selectedIndex = 0;
     }
     input.addEventListener("change", () => {
-      if (!laws) q.value = "";
+      if (!laws) { q.value = ""; exactSpelling = false; }
       reset();
     });
   });
   results.textContent = tr("טוען נתונים…", "Loading…");
   document.addEventListener("langchange", refresh);
   const version = new URL(import.meta.url).search;
-  fetch((laws ? "data/laws.json" : "data/results.json") + version)
+  const records = fetch((laws ? "data/laws.json" : "data/results.json") + version)
     .then(response => {
       if (!response.ok) throw Error(response.status);
       return response.json();
-    })
-    .then(payload => {
+    });
+  // A missing spelling file must leave literal titles, aliases and reports usable.
+  const spellingIndex = Promise.all([
+    import("./hebrew-spelling.js" + version), readSearchFile("spelling")
+  ]).then(([module, index]) => module.createSpellingSearch(index))
+    .catch(() => ({spellings: word => [word], spellingPattern: () => null}));
+  Promise.all([records, spellingIndex])
+    .then(([payload, index]) => {
       data = payload;
+      spelling = index;
       if (laws) indexLaws();
       refresh();
     })

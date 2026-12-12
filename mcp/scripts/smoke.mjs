@@ -119,6 +119,16 @@ try {
     assert.deepEqual(variant.laws, taxes.laws);
     assert.equal(variant.total, taxes.total);
   }
+  for (const [query, title] of [
+    ["חוק שרות התעסוקה", "חוק שירות התעסוקה"],
+    ["חוק פקוח על בתי ספר", "חוק פיקוח על בתי ספר"],
+    ["חוק מסוי מיקרקעין", "חוק מיסוי מקרקעין (שבח ורכישה)"],
+  ]) {
+    const expanded = await call("search_laws", {query, limit: 1});
+    assert.equal(expanded.laws[0].title, title);
+    const literal = await call("search_laws", {query, exact_spelling: true});
+    assert.ok(!literal.laws.some(law => law.title === title));
+  }
   const fragment = await call("search_laws", {
     query: "גמלאות זקנה ושאירים מיוחדות לתושבי ישראל",
   });

@@ -359,6 +359,60 @@ test("spelling variants retain exact title precedence and distinct Hebrew words"
   assert.deepEqual(await titles(), ["חוק צואה"]);
 });
 
+for (const language of ["he", "en"]) {
+  test(language + " learned spellings, unseen queries and exact-only mode", async t => {
+    const page = await open(t, language, "laws.html");
+    const titles = page.locator("td.instrument > bdi");
+    await page.waitForSelector("td.instrument");
+    for (const [query, expected] of [
+      ["חוק פקוח על בתי ספר", "חוק פיקוח על בתי ספר"],
+      ["חוק שרות התעסוקה", "חוק שירות התעסוקה"],
+      ["חוק חנוך ממלכתי", "חוק חינוך ממלכתי"],
+      ["חוק מסוי מיקרקעין", "חוק מיסוי מקרקעין"]
+    ]) {
+      await page.fill("#q", query);
+      assert.ok((await titles.first().textContent()).includes(expected), query);
+      assert.ok(await page.isVisible(".spelling-options"));
+    }
+    const toggle = page.locator(".spelling-options button");
+    await page.fill("#q", "פקודת המיסים (גבייה)");
+    await checkLayout(page);
+    assert.match(await page.innerText(".spelling-options"), /המסים/);
+    await toggle.click();
+    assert.equal(await titles.count(), 0);
+    assert.equal(new URL(page.url()).searchParams.get("exact"), "1");
+    await page.reload();
+    await page.waitForSelector(".message");
+    assert.equal(await titles.count(), 0);
+    await toggle.click();
+    assert.equal(await titles.count(), 1);
+    assert.match(await titles.first().innerText(), /פקודת המסים/);
+    assert.equal(new URL(page.url()).searchParams.has("exact"), false);
+
+    // The generated vocabulary contains both forms, with no evidence for a merge.
+    for (const word of ["צואה", "פטורים", "פיטורים", "שכר", "שכיר", "שוכר", "קלות", "קולות"]) {
+      await page.fill("#q", word);
+      assert.ok(await page.isHidden(".spelling-options"), word);
+    }
+    await page.goto(base + "findings.html?type=external&q=" + encodeURIComponent("המיסים"));
+    await page.waitForSelector("td.cited_name");
+    await toggle.click();
+    assert.equal(await page.locator("td.cited_name").count(), 0);
+    await toggle.click();
+    assert.match(await page.locator("td.cited_name").first().textContent(), /חוק המסים/);
+  });
+}
+
+test("an unavailable spelling index leaves the literal catalog usable", async t => {
+  const page = await open(t, "he", "laws.html");
+  await page.route("**/data/search/spelling.json*", route => route.abort());
+  await page.goto(base + "laws.html?q=" + encodeURIComponent("פקודת המסים (גביה)"));
+  await page.waitForSelector("td.instrument");
+  assert.match(await page.innerText("td.instrument"), /פקודת המסים/);
+  await page.fill("#q", "חוק הלאום");
+  assert.match(await page.innerText("td.instrument"), /מדינת הלאום/);
+});
+
 test("a corrupted answer clears verification and recovers after a valid choice", async t => {
   const page = await open(t, "en", "rules.html", true);
   await rejects(page);

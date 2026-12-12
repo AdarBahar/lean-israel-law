@@ -1,4 +1,7 @@
-import { spellingPattern } from "../../site-src/hebrew-spelling.js";
+import { createSpellingSearch } from "../../site-src/hebrew-spelling.js";
+import spellingData from "../../docs/data/search/spelling.json";
+
+const { spellingPattern } = createSpellingSearch(spellingData);
 
 type Title = [id: string, title: string, displayTitle: string];
 type Excerpt = [titleOffset: number, site: string, field: string, text: string];
@@ -30,11 +33,11 @@ function* matchingLines(index: string, query: string, pattern: string | null) {
   }
 }
 
-export function findMatches(titles: string, excerpts: string, query: string, offset: number, limit: number) {
+export function findMatches(titles: string, excerpts: string, query: string, offset: number, limit: number, exactSpelling = false) {
   const exact: number[] = [];
   const alternate: number[] = [];
   const partial: number[] = [];
-  const pattern = spellingPattern(query);
+  const pattern = exactSpelling ? null : spellingPattern(query);
   const wholeKey = pattern ? new RegExp("(?:^|[|])" + pattern + "(?:[|]|$)") : null;
   const titleMatches = new Set<number>();
   const firstKey = query + "|";
