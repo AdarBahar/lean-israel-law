@@ -1,0 +1,90 @@
+<section class="page-heading">
+  <img class="page-art" src="reading.webp" alt="" width="2172" height="724">
+  <div class="wrap">
+    <h1 data-en="Review center">מרכז הבדיקות</h1>
+    <p data-en="Check one question against a source. You can work on your own or ask AI for a second reading. No Lean experience needed.">בחרו שאלה אחת ובדקו אותה מול המקור. אפשר לעבוד לבד או להיעזר בבינה מלאכותית. אין צורך בידע ב־Lean.</p>
+  </div>
+</section>
+<div class="wrap review-wrap">
+  <div class="rv-head">
+    <h2 data-en="Choose a calculation">בחרו חישוב לבדיקה</h2>
+    <a class="link" href="#credits" data-en="Contributor credits">קרדיט לתורמים</a>
+  </div>
+  <p data-en="Lean checked the arithmetic. We need people to check how the rules apply and whether the 2026 rates match the sources.">Lean בדקה את החישובים. אנחנו צריכים עזרה בבדיקת הפרשנות של הכללים ובהשוואת הסכומים למקורות לשנת 2026.</p>
+  <div id="queue"></div>
+  <noscript><a class="link" href="https://github.com/matanpaul/lean-israel-law/blob/main/CONTRIBUTING.md">הנחיות לבדיקה ללא JavaScript · Review without JavaScript</a></noscript>
+  <section id="task" class="panel">
+    <div class="rv-brief">
+      <p id="topic"></p>
+      <p id="by-task"></p>
+      <label for="question" id="choose" data-en="Select a pension question">בחירת שאלה על קצבת אזרח ותיק</label>
+      <select id="question"></select>
+      <h2 id="ask" tabindex="-1"></h2>
+      <p id="status"></p>
+      <p id="scope"></p>
+      <div id="refs"></div>
+      <a class="link" id="claim" target="_blank" rel="noopener" data-en="See existing reviews on GitHub">לבדיקות קודמות ב־GitHub</a>
+    </div>
+    <div class="rv-work">
+      <h3 data-en="1. Read the source">1. קראו את המקור</h3>
+      <p data-en="Open the source link. Find the relevant section or table and note when it applied. Work out your answer before revealing ours. Use fictional cases only.">פתחו את קישור המקור, מצאו את הסעיף או הטבלה ובדקו מתי חלו. נסחו תשובה לפני שתחשפו את שלנו. השתמשו בדוגמאות בדויות בלבד.</p>
+      <fieldset id="method">
+        <legend data-en="How will you review?">איך תרצו לבדוק?</legend>
+        <label><input type="radio" name="mode" value="solo" checked><span data-en="On my own">באופן עצמאי</span></label>
+        <label><input type="radio" name="mode" value="ai"><span data-en="With AI">בעזרת AI</span></label>
+      </fieldset>
+      <div id="assisted" hidden>
+        <p data-en="Copy this prompt into a new AI chat. Add the official text if the assistant cannot open it. Keep our answer out of that chat until you get an independent answer.">הדביקו את ההנחיה בשיחה חדשה עם כלי AI. אם הכלי לא מצליח לפתוח את המקור, צרפו את הטקסט הרשמי. חכו לתשובה עצמאית לפני שתשתפו את תשובת האתר.</p>
+        <label for="prompt" data-en="Prompt for this question">הנחיה לשאלה שבחרתם</label>
+        <textarea id="prompt" dir="auto" readonly rows="5"></textarea>
+        <div class="rv-actions"><button type="button" class="rv-btn" id="copy" data-en="Copy prompt">העתקת ההנחיה</button>
+          <a class="link" download id="download" data-en="Download review kit">הורדת ערכת בדיקה</a>
+          <span id="copied" role="status"></span></div>
+      </div>
+      <h3 data-en="2. Compare the answers">2. השוו בין התשובות</h3>
+      <details id="compare">
+        <summary data-en="Reveal the model’s assumption and evidence">הצגת ההנחה של המודל והמקורות לבדיקה</summary>
+        <p id="model"></p>
+        <div id="model-links"></div>
+      </details>
+      <p id="human-step"></p>
+      <h3 data-en="3. Share your review">3. שתפו את הבדיקה</h3>
+      <p data-en="Check the draft on GitHub, then sign in and select Create to post publicly. Leave personal details out, including information about benefit claims.">בדקו את הטיוטה ב־GitHub. התחברו לחשבון ולחצו על Create לפרסום. התוכן יהיה פומבי, לכן השמיטו מידע אישי ופרטים על תביעות לקצבאות.</p>
+      <form id="report">
+        <label for="verdict" data-en="Your conclusion">המסקנה שלכם</label>
+        <select id="verdict" required>
+          <option value="" data-en="Choose an outcome">בחרו תוצאה</option>
+          <option value="agree" data-en="The source supports the model">המקור תומך במודל</option>
+          <option value="change" data-en="I suggest a correction">אני מציע או מציעה תיקון</option>
+          <option value="unsure" data-en="I need a specialist’s opinion">נדרשת חוות דעת של מומחה</option>
+        </select>
+        <label for="evidence" data-en="Source link or publication, section and effective date">קישור או שם פרסום, סעיף ותאריך תחולה</label>
+        <input id="evidence" dir="auto" required maxlength="320" pattern=".*\S.*">
+        <label for="reason" data-en="What did you find? Include your calculation or the relevant wording.">מה מצאתם? צרפו חישוב או ציטוט קצר מהמקור.</label>
+        <textarea id="reason" dir="auto" rows="3" maxlength="600" required></textarea>
+        <label id="bot-label" for="bot" data-en="AI tool and model used">כלי ה־AI והמודל שבהם השתמשתם</label>
+        <input id="bot" maxlength="60" dir="auto" pattern=".*\S.*">
+        <label class="rv-check"><input id="confirmed" type="checkbox" required><span data-en="I opened the source myself and checked the evidence I’m submitting.">פתחתי בעצמי את המקור ובדקתי את האסמכתאות שצירפתי.</span></label>
+        <label class="rv-check"><input id="optin" type="checkbox"><span data-en="Credit me on the site if this contribution is accepted.">אם התרומה תתקבל, אני רוצה לקבל קרדיט באתר.</span></label>
+        <label id="by-label" for="by" data-en="Public name or handle">שם או כינוי לפרסום</label>
+        <input id="by" dir="auto" maxlength="60" pattern=".*\S.*">
+        <p data-en="Site credit is optional. GitHub shows your username on every public issue.">קרדיט באתר הוא לבחירתכם. שם המשתמש שלכם ב־GitHub יוצג בכל דיווח פומבי.</p>
+        <div class="rv-actions">
+          <button class="rv-btn" type="submit" data-en="Review draft on GitHub">לבדיקת הטיוטה ב־GitHub</button>
+          <button class="link" id="save" type="button" data-en="Save draft as text">שמירת טיוטה כקובץ טקסט</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <aside class="rv-head">
+    <a class="link" href="findings.html?type=ambiguous" data-en="Explore {{executable.ambiguous_section_refs}} ambiguous citations">עיון ב־{{executable.ambiguous_section_refs}} הפניות עם שני יעדים אפשריים</a>
+    <a class="link" href="https://github.com/matanpaul/lean-israel-law/blob/main/CONTRIBUTING.md" data-en="Contribution guide">מדריך לתורמים</a>
+  </aside>
+  <section id="credits">
+    <h2 data-en="Contributor credits">קרדיט לתורמים</h2>
+    <p data-en="Maintainers check the evidence before publishing credit. With permission, we list the reviewer’s chosen name alongside the question, version and review method. A review covers only the question shown.">צוות הפרויקט בודק את האסמכתאות לפני פרסום הקרדיט. בהסכמת הבודקים נציג את השם שבחרו לצד השאלה, הגרסה ואופן הבדיקה. כל בדיקה מתייחסת לשאלה המסוימת בלבד.</p>
+    <div id="roll"></div>
+  </section>
+</div>
+<script type="application/json" id="review-data">{{review_data}}</script>
+<script src="review.js?v={{assets}}" defer></script>

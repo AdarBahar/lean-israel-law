@@ -1,6 +1,7 @@
 "use strict";
 const get = id => document.getElementById(id);
 const fmt = value => value.toLocaleString("en-US");
+const reviewRecords = JSON.parse(get("review-data").textContent);
 let rates;
 try {
   rates = JSON.parse(get("rates").textContent);
@@ -234,6 +235,20 @@ function draw() {
   const selected = location.hash.slice(1);
   const active = Object.hasOwn(calculators, selected) ? selected : "children";
   get("unit").textContent = headings[active];
+  get("review-rule").href = "review.html#" + active;
+  const credits = get("rule-credits");
+  credits.replaceChildren();
+  for (const entry of reviewRecords.accepted.filter(c => c.name && c.block === active)) {
+    const row = document.createElement("p");
+    const link = document.createElement("a");
+    link.href = "review.html#credit-" + entry.issue;
+    link.textContent = "#" + entry.issue;
+    const name = document.createElement("bdi");
+    name.textContent = entry.name;
+    row.append(translate("תודה על הבדיקה: ", "Review by "), name,
+      entry.ai ? translate(" בסיוע AI", " with AI") : "", " · v" + entry.version + " · ", link);
+    credits.append(row);
+  }
   for (const choice of choices) {
     const rule = choice.dataset.rule;
     const current = rule === active;

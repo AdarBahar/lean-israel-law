@@ -1,0 +1,278 @@
+(() => {
+  "use strict";
+  const el = id => document.getElementById(id);
+  const tr = (he, en) => document.documentElement.lang === "he" ? he : en;
+  const repo = "https://github.com/matanpaul/lean-israel-law";
+  const {version, accepted} = JSON.parse(el("review-data").textContent);
+  const knesset = "https://main.knesset.gov.il/Activity/Legislation/Laws/Pages/LawPrimary.aspx?t=lawlaws&st=lawlaws&lawitemid=";
+  const btl = "https://www.btl.gov.il/";
+  const pension = knesset + "2000198";
+  const age = btl + "benefits/Old_age/Pages/tosefetVetek.aspx";
+  const bill = "https://fs.knesset.gov.il/26/law/26_lst_16768234.docx";
+  const basic = btl + "Mediniyut/GeneralData/Pages/הסכום הבסיסי לחישוב קצבאות.aspx";
+  const wage = btl + "MEDINIYUT/GENERALDATA/Pages/שכר ממוצע.aspx";
+  const blocks = {
+    children: ["קצבת ילדים", "Child allowance"],
+    pension: ["קצבת אזרח ותיק", "Old-age pension"],
+    support: ["הבטחת הכנסה לזוג", "Couple income support"],
+    tax: ["נקודות זיכוי לתושב", "Resident tax credits"]
+  };
+  // Stable task IDs link the review record to the exact question asked.
+  const tasks = {
+    children: {
+      ask: ["עבור אילו ילדים משולמת התוספת?", "Which children receive the supplement?"],
+      scope: ["סעיף 68 לחוק הביטוח הלאומי. השוו בין משפחות עם 3, 4 ו־5 ילדים זכאים בשנת 2026. ההורה זכאי לתוספת. חשבו את הסכום החודשי לפני קיזוזים.",
+        "National Insurance Law §68. Compare 3, 4 and 5 eligible children in 2026. Assume the parent qualifies for the supplement. Calculate gross monthly amounts."],
+      model: ["המודל מוסיף 113 ₪ לילד השלישי והרביעי בלבד. הסכומים שחושבו הם 724, 1,056 ו־1,229 ₪ בהתאמה.",
+        "The model adds ₪113 for the third and fourth children only. It returns ₪724, ₪1,056 and ₪1,229 respectively."],
+      refs: [[btl + "benefits/children/pages/שיעורי%20הקצבה.aspx", "תעריפי הביטוח הלאומי", "National Insurance rates"], [pension,"נוסח החוק בכנסת","Knesset law record"]]
+    },
+    pension: {
+      short: ["ותק ותלויים", "Seniority and dependants"],
+      ask: ["האם תוספת הוותק חלה גם על התוספת לתלויים?", "Does seniority increase the dependants’ supplement?"],
+      scope: ["בדקו את סעיפים 244(ב) ו־248 לחוק הביטוח הלאומי לשנת 2026. חשבו קצבה לזוג עם בן זוג תלוי, 25 שנות ביטוח, ללא ילדים, מתחת לגיל 80 וללא דחייה.",
+        "Check National Insurance Law §§244(b) and 248 for 2026. Use a pensioner under 80 with a dependent spouse, 25 qualifying years, no children and no deferral."],
+      model: ["הטיוטה מחילה את הוותק על הקצבה הבסיסית בלבד בדוגמה זו. התוצאה לפני עיגול היא 3,680.42 ₪. החלה גם על התוספת לתלויים נותנת 4,142.42 ₪.",
+        "For this case the draft applies seniority to the base pension only. It gives ₪3,680.42 before rounding. Including the spouse supplement gives ₪4,142.42."],
+      refs: [[age,"תוספת ותק","Seniority guidance"]]
+    },
+    deferral: {
+      short: ["דחיית קצבה", "Deferral"],
+      ask: ["על אילו תוספות חלה תוספת הדחייה?", "Which supplements increase with deferral?"],
+      scope: ["בדקו את סעיף 249 לחוק הביטוח הלאומי לשנת 2026. האם התוספת בגיל 80 והתוספת לתלויים נכללות בבסיס לחישוב הדחייה?",
+        "Check §249 of the National Insurance Law for 2026. Consider the age-80 supplement and the dependants’ supplement separately."],
+      model: ["הטיוטה כוללת את תוספת גיל 80 בחישוב הדחייה ומחריגה את התוספת לתלויים. מה בנוסח מצדיק את ההבחנה?",
+        "The draft includes the age-80 supplement and excludes the dependants’ supplement. What wording supports that distinction?"]
+    },
+    base: {
+      short: ["הסכום הבסיסי", "Basic amount"],
+      ask: ["איזה סכום בסיסי חל על קצבת אזרח ותיק?", "Which basic amount applies to the pension?"],
+      scope: ["השוו את ההגדרות בסעיף 1 לחוק הביטוח הלאומי לסעיף 244 ולסכומים שפורסמו בינואר 2026.",
+        "Compare the definitions in §1 of the National Insurance Law with §244 and the rates published for January 2026."],
+      model: ["הטיוטה משתמשת בסכום בסיסי 3, בסך 10,382 ₪, לפי התאמה לתעריפים. דרוש אישור מההגדרה בחוק.",
+        "The draft uses basic amount 3 (₪10,382) because it matches the rates. Check this choice against the statutory definition."],
+      refs: [[basic,"טבלת הסכומים הבסיסיים","Basic amounts table"]]
+    },
+    wage: {
+      short: ["השכר בהצעת החוק", "Wage in the bill"],
+      ask: ["לאיזה שכר ממוצע מתייחסת הצעת החוק?", "Which average wage does the bill refer to?"],
+      scope: ["קראו את הצעת החוק 2246035 בנוסח שהונח ואת ההגדרות בסעיפים 1 ו־2 לחוק הביטוח הלאומי. בדקו אם אפשר לזהות את נתון השכר לשנת 2026.",
+        "Read bill 2246035 as tabled and §§1–2 of the National Insurance Law. Can you identify which 2026 wage figure the proposal would use?"],
+      model: ["הטיוטה מציגה שתי חלופות, 13,566 ו־13,769 ₪. ההפרש בקצבה האישית לפי ההצעה הוא 40.60 ₪ בחודש.",
+        "The draft tests ₪13,566 and ₪13,769. The difference in the proposed individual pension is ₪40.60 a month."],
+      refs: [[bill,"הצעת החוק (Word)","Bill (Word)"],[wage,"טבלת השכר","Wage table"]]
+    },
+    rounding: {
+      short: ["עיגול סכומים", "Rounding"],
+      ask: ["באיזה שלב מעגלים את סכום הקצבה?", "When is the pension rounded?"],
+      scope: ["חפשו הוראה רשמית לשנת 2026 לגבי עיגול רכיבי קצבת אזרח ותיק. נסו למצוא מקרה שבו שיטות העיגול נותנות סכומים שונים.",
+        "Look for an official 2026 rounding instruction for old-age pensions. Find a case where rounding individual amounts changes the total."],
+      model: ["שתי שיטות העיגול מתאימות לשמונה הדוגמאות שפורסמו. המודל שומר את הערכים המדויקים עד לבירור.",
+        "Both rounding methods fit the eight published examples. The draft keeps exact amounts pending review."],
+      refs: [[btl+"benefits/old_age/Pages/default.aspx","ביטוח לאומי","National Insurance"]]
+    },
+    currency: {
+      short: ["עדכניות הנוסח", "Text currency"],
+      ask: ["האם הנוסח במאגר כולל את התיקונים הרלוונטיים?", "Does the snapshot include the applicable amendments?"],
+      scope: ["השוו את סעיפים 244, 247א, 248 ו־249 לחוק הביטוח הלאומי בגרסת המאגר מ־1.12.2026 לפרסומים הרשמיים. ציינו את מועד התחולה של כל שינוי.",
+        "Compare National Insurance Law §§244, 247א, 248 and 249 in the December 1, 2026 snapshot with official publications. Record effective dates for any changes."],
+      model: ["הטיוטה נשענת על ויקיטקסט. נדרשת השוואה לפרסום הרשמי של כל תיקון רלוונטי.",
+        "The draft uses Wikisource. Check each applicable amendment against its official publication."],
+      refs: [["https://he.wikisource.org/wiki/חוק_הביטוח_הלאומי?action=history","היסטוריית גרסאות בוויקיטקסט","Wikisource history"]]
+    },
+    support: {
+      ask: ["איזה תעריף חל כשאחד מבני הזוג עבר את גיל 55?", "Which rate applies when one partner is over 55?"],
+      scope: ["סעיפים 5–6 לחוק הבטחת הכנסה. בשנת 2026 בני הזוג בני 54 ו־56, ויש להם ילד זכאי אחד. חשבו את התעריף הרגיל לפני מבחן הכנסה וקיזוזים. החליפו את סדר בני הזוג וחזרו על החישוב.",
+        "Income Support Law §§5–6. Use ages 54 and 56 with one qualifying child in 2026. Calculate the standard rate before income tests and deductions. Swap the partners and repeat."],
+      model: ["בשני המקרים המודל בוחר בתעריף הגבוה, 4,516 ₪. הדוגמה אינה כוללת מקבלי גמלה ברצף מדצמבר 2002.",
+        "The model takes the higher rate, ₪4,516, in either order. The example excludes continuous claims dating to December 2002."],
+      refs: [[btl+"benefits/Income_support/Pages/סכומי%20הקצבה.aspx","סכומי הקצבה","Benefit rates"],[knesset+"2000193","רשומת החוק","Knesset law record"]]
+    },
+    tax: {
+      ask: ["מה השווי השנתי של נקודות הזיכוי הבסיסיות?", "What is the annual value of basic credit points?"],
+      scope: ["בדקו את סעיפים 33א, 34, 36 ו־36א לפקודת מס הכנסה לשנת 2026. חשבו לתושב ולתושבת לשנה מלאה, ללא זיכויים אחרים ולפני מגבלת חבות המס.",
+        "Use Income Tax Ordinance §§33א, 34, 36 and 36א for 2026. Compare a male and a female resident for a full year before the tax-liability limit. Exclude other credits."],
+      model: ["המודל משתמש ב־2,904 ₪ לנקודה בשנה. לפי 2.25 ו־2.75 נקודות מתקבלים 6,534 ו־7,986 ₪.",
+        "The model uses ₪2,904 per point per year. At 2.25 and 2.75 points it returns ₪6,534 and ₪7,986."],
+      refs: [["https://www.gov.il/he/pages/tax-return-application-guide?chapterIndex=6","מדריך רשות המסים","Tax Authority guide"],[knesset+"2000944","רשומת הפקודה","Knesset ordinance record"]]
+    }
+  };
+  const group = id => tasks[id].short ? "pension" : id;
+  const entries = Object.keys(tasks);
+  const params = new URLSearchParams(location.search);
+  const mode = () => el("method").querySelector(":checked").value;
+  const current = () => entries.includes(location.hash.slice(1)) ? location.hash.slice(1) : "children";
+  const make = (tag, text) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  };
+  function link(url, label) {
+    const a = make("a", label);
+    a.href = url;
+    if (!url.startsWith("#")) {
+      a.target = "_blank";
+      a.rel = "noopener";
+    }
+    return a;
+  }
+  const drafts = new Map();
+  const inputs = Array.from(el("report").elements).filter(input => input.tagName !== "BUTTON");
+  let last;
+  function toggleFields() {
+    for (const [key, show] of [["bot",mode() === "ai"],["by",el("optin").checked]]) {
+      el(key).hidden = el(key+"-label").hidden = !show;
+      el(key).required = show;
+      el(key).disabled = !show;
+    }
+    el("assisted").hidden = mode() !== "ai";
+    el("human-step").textContent = mode() === "ai"
+      ? tr("פתחו בעצמכם כל קישור שהכלי הציע. ודאו שהציטוט קיים ושהתאריך מתאים. חשבו שוב בעצמכם. אם נשאר ספק, בקשו חוות דעת של מומחה.",
+          "Open each source the AI cites. Check the exact wording and effective date, then redo the calculation yourself. If anything remains unclear, request a specialist’s opinion.")
+      : tr("השוו את התוצאה שלכם להנחת המודל. אם יש פער, ציינו באיזה שלב הוא נוצר.",
+          "Compare your result with the model. If they differ, identify the first step where they diverge.");
+  }
+  function draw() {
+    const id = current(), task = tasks[id], block = group(id);
+    if (last !== id) {
+      if (last) drafts.set(last, inputs.map(i => i.type === "checkbox" ? i.checked : i.value));
+      el("report").reset();
+      el("reason").setCustomValidity("");
+      inputs.forEach((i,n) => {
+        if (drafts.has(id)) i[i.type === "checkbox" ? "checked" : "value"] = drafts.get(id)[n];
+      });
+      el("compare").open = false;
+      last = id;
+    }
+    el("queue").replaceChildren();
+    for (const [key, name] of Object.entries(blocks)) {
+      const card = link("#"+key, "");
+      if (key === block) card.setAttribute("aria-current","true");
+      const count = entries.filter(k => group(k) === key &&
+        !accepted.some(c => c.task === k && c.version === version && c.resolved)).length;
+      card.append(make("strong",tr(...name)),
+        make("span",key === "pension" ? tr("שתי בדיקות AI תועדו", "Two AI reviews recorded") :
+          tr("פתוח לבדיקה בסיוע AI", "AI review open")),
+        make("b",tr("שאלות פתוחות: "+count, count+" open "+(count === 1 ? "question" : "questions"))));
+      card.addEventListener("click", e => {
+        if (location.hash === card.hash) { e.preventDefault(); focusTask(); }
+      });
+      el("queue").append(card);
+    }
+    el("question").replaceChildren(...entries.filter(k => tasks[k].short).map((k,i) =>
+      new Option((i+1)+" · "+tr(...tasks[k].short),k)));
+    el("question").hidden = el("choose").hidden = block !== "pension";
+    el("question").value = id;
+    el("topic").textContent = tr(...blocks[block])+" · "+(block === "pension" ?
+      tr("למומחי ביטוח לאומי", "Specialist review") : tr("בדיקת תעריף", "Rate check"));
+    el("ask").textContent = tr(...task.ask);
+    const resolved = accepted.some(c => c.task === id && c.version === version && c.resolved);
+    el("status").textContent = resolved ? tr("הבדיקה הושלמה לגרסה זו", "Reviewed for this version") :
+      tr("ממתין לבדיקה אנושית", "Awaiting human review");
+    el("status").append(" · v"+version);
+    el("by-task").replaceChildren();
+    for (const c of accepted.filter(c => c.task === id && c.name)) {
+      el("by-task").append(link("#credit-"+c.issue, tr("בדיקה של ", "Reviewed by ")+c.name+" · v"+c.version), " ");
+    }
+    el("scope").textContent = tr(...task.scope);
+    const refs = [...(task.refs || [])];
+    if (block === "pension") refs.push([pension,"רשומת החוק בכנסת","Knesset law record"]);
+    el("refs").replaceChildren(...refs.map(([url,he,en]) => link(url,tr(he,en))));
+    el("claim").href = repo+"/issues?q="+encodeURIComponent('is:issue in:title "review-'+id+'"');
+    const prompt = [
+      tr("בדקו את השאלה באופן עצמאי לפי המקורות המצורפים. השתמשו בדוגמאות בדויות בלבד.",
+        "Answer independently from the supplied sources. Use fictional cases only."),
+      tr(...task.ask), tr(...task.scope), ...refs.map(r => r[0]),
+      tr("אם אין גישה למקור, בקשו ממני את הטקסט ועצרו. ציינו את הסעיף, הקישור ותאריך התחולה. הביאו ציטוט קצר והראו את החישוב שלב אחר שלב אם רלוונטי. הציגו קריאה חלופית אפשרית ומה ישתנה לפיה. סמנו מה נשאר לא ודאי. אל תפרסמו דבר.",
+        "If a source is inaccessible, stop and ask me for its text. Give the section, URL, effective date and a short quotation. Show arithmetic step by step where relevant. Test a competing reading and explain its effect. Flag anything unresolved. Do not post anything.")
+    ].join("\n\n");
+    el("prompt").value = prompt;
+    el("copied").textContent = "";
+    el("download").download = "review-"+id+"-"+version+".txt";
+    el("download").href = fileUrl(prompt+"\n\n"+tr("לבודק האנושי: פתחו את המקור, בדקו את התשובה וחזרו לכאן להשוואה ולהגשה.",
+      "Human reviewer: open the source, check the answer and return here to compare and submit.")+"\n"+location.href);
+    el("model").textContent = tr(...task.model);
+    el("model-links").replaceChildren(link("rules.html#"+block,block === "pension" ?
+      tr("מחשבון אחוז הוותק בלבד","Seniority percentage only") : tr("למחשבון","Try the calculator")),
+      link(repo+"/blob/main/"+(block === "pension" ? "blocks/old-age-pension.md" : "IlLaw/Rules.lean"),
+        tr("פרטי המודל","Model details")));
+    toggleFields();
+    el("roll").replaceChildren();
+    const published = accepted.filter(c => c.name);
+    if (!published.length) el("roll").append(make("p",tr("עדיין אין בדיקות שפורסמו עם קרדיט. אפשר להתחיל בשאלה אחת.",
+      "No credited reviews yet. You can start with one question.")));
+    for (const c of published) {
+      const line = make("p","");
+      line.id = "credit-"+c.issue;
+      line.append(make("bdi",c.name), " · ",link("#"+c.task,tr(...tasks[c.task].ask)), " · ",
+        c.ai ? tr("בסיוע AI","AI-assisted") : tr("בדיקה עצמאית","Independent review"),
+        " · ", c.date, " · v"+c.version+" · ",link(repo+"/issues/"+c.issue,"#"+c.issue));
+      el("roll").append(line);
+    }
+  }
+  function focusTask() {
+    el("task").scrollIntoView({block:"start"});
+    el("ask").focus({preventScroll:true});
+  }
+  const fileUrl = value => "data:text/plain;charset=utf-8,"+encodeURIComponent(value);
+  el("question").onchange = e => { location.hash = e.target.value; };
+  el("method").onchange = () => {
+    el("confirmed").checked = false;
+    const url = new URL(location.href);
+    if (mode() === "ai") url.searchParams.set("mode","ai");
+    else url.searchParams.delete("mode");
+    history.replaceState(null,"",url);
+    draw();
+  };
+  el("optin").onchange = toggleFields;
+  el("evidence").oninput = () => { el("confirmed").checked = false; };
+  el("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(el("prompt").value);
+      el("copied").textContent = tr("הועתק","Copied");
+    } catch {
+      el("prompt").select();
+      el("copied").textContent = tr("הטקסט נבחר. בחרו בהעתקה.","Text selected. Use Copy.");
+    }
+  };
+  function report() {
+    const id = current();
+    return [
+      tr(...tasks[id].ask), "v"+version+" · "+new URL("review.html#"+id,location.href).href,
+      el("verdict").selectedOptions[0].textContent,
+      tr("אסמכתה","Source")+" — "+el("evidence").value.trim(),
+      el("reason").value.trim(),
+      mode() === "ai" ? tr("בסיוע AI","AI-assisted")+" · "+el("bot").value.trim() : tr("בדיקה עצמאית","Independent review"),
+      el("confirmed").checked ? tr("בדקתי את המקור בעצמי.","I checked the source myself.") : "",
+      el("optin").checked ? tr("קרדיט באתר בהסכמתי","Site credit requested")+" · "+el("by").value.trim() :
+        tr("ללא קרדיט באתר","No site credit")
+    ].join("\n\n");
+  }
+  el("save").onclick = () => {
+    const a = document.createElement("a");
+    a.download = "review-"+current()+".txt";
+    a.href = fileUrl(report());
+    a.click();
+  };
+  el("reason").oninput = () => el("reason").setCustomValidity("");
+  el("report").onsubmit = e => {
+    e.preventDefault();
+    if (!el("reason").value.trim()) {
+      el("reason").setCustomValidity(tr("כתבו מה מצאתם","Describe your finding"));
+      el("reason").reportValidity();
+      return;
+    }
+    const url = new URL(repo+"/issues/new");
+    url.searchParams.set("title","[review-"+current()+"] "+tr(...tasks[current()].ask));
+    url.searchParams.set("body",report());
+    window.open(url.href,"_blank","noopener,noreferrer");
+  };
+  if (params.get("mode") === "ai") el("method").querySelector('[value="ai"]').checked = true;
+  addEventListener("hashchange", () => {
+    draw();
+    if (entries.includes(location.hash.slice(1))) focusTask();
+  });
+  document.addEventListener("langchange", draw);
+  draw();
+  if (entries.includes(location.hash.slice(1))) focusTask();
+})();

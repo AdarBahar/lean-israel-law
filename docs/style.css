@@ -388,3 +388,32 @@ select:hover { border-color: var(--blue) }
   .shortcuts { display: grid; grid-template-columns: 1fr 1fr; margin-top: 1.4rem }
   .shortcuts a:first-child { grid-column: 1 / -1; padding-bottom: .8rem; border-bottom: 1px solid var(--line) }
 }
+
+/* Community review */
+.invite { display:flex; align-items:center; justify-content:space-between; gap:2rem; margin-top:2rem; background:linear-gradient(105deg,#112954,#163b84); color:white; border-radius:18px; padding:clamp(1.4rem,3vw,2.5rem) }
+.invite p { color:#e2edff; margin-top:.6rem; max-width:63ch }
+.invite-links,.rv-actions { display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap }
+.invite-links { flex-shrink:0 }
+.rv-btn { display:inline-flex; justify-content:center; align-items:center; gap:.65rem; padding:.8rem 1.15rem; border-radius:10px; color:white; background:var(--blue); font-weight:620 }
+.rv-btn:hover { color:white; background:#113ecb }
+.invite .rv-btn { color:var(--link); background:white }
+.invite .rv-btn:hover { background:var(--ice) }
+.invite .link { color:white; text-decoration:underline; text-underline-offset:4px }
+#review-rule { margin-bottom: .8rem }
+#rule-credits:not(:empty) { margin-bottom:.9rem; overflow-wrap:anywhere }
+#rule-credits a { color:var(--link); text-decoration:underline }
+@media(max-width:1160px) {
+  .bar { flex-wrap:wrap; gap:0; min-height:66px }
+  #menu { display:inline-grid; width:2.25rem; height:2.75rem; place-items:center }
+  nav { display:none; order:3; flex-basis:100%; padding-block:.5rem 1.25rem; gap:0 }
+  nav a { padding:.75rem .5rem; border-radius:6px }
+  nav a[aria-current] { background:var(--ice) }
+  nav a[aria-current]::after { content:none }
+  .open nav { display:grid }
+  .open { padding-top:.685rem }
+  .invite-links { flex-direction:column }
+}
+@media(max-width:740px) {
+  .invite { display:grid; gap:1rem }
+  .invite-links { flex-direction:row; gap:1rem }
+}

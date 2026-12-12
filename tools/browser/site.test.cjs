@@ -98,6 +98,52 @@ async function checkLayout(page) {
 }
 
 for (const language of ["he", "en"]) {
+  test(language + " community review keeps answers separate and asks for credit consent", async t => {
+    const page = await open(t, language, "");
+    await page.click(".invite-links .link");
+    await page.waitForSelector("#prompt");
+    assert.equal(await page.locator("#queue a").count(), 4);
+    assert.equal(await page.locator("#question option").count(), 6);
+    assert.equal(await page.getAttribute("html","lang"), language);
+    assert.ok(!(await page.inputValue("#prompt")).includes("724"));
+    assert.ok((await page.inputValue("#prompt")).includes("btl.gov.il"));
+    await page.click("#compare summary");
+    assert.match(await page.innerText("#model"), /724/);
+    await checkLayout(page);
+    await page.fill("#reason", "Independent example");
+    await page.click('#queue a[href="#pension"]');
+    await page.waitForSelector("#question");
+    assert.equal(await page.inputValue("#reason"), "");
+    await page.selectOption("#question", "wage");
+    await page.waitForFunction(() => document.querySelector("#prompt").value.includes("2246035"));
+    await page.click('#queue a[href="#children"]');
+    await page.waitForFunction(() => document.querySelector("#reason").value === "Independent example");
+    await page.selectOption("#verdict", "change");
+    await page.fill("#bot", "Test assistant");
+    await page.fill("#evidence", "Test source, section 68, 2026");
+    await page.evaluate(() => { window.open = url => { window.draft = url; }; });
+    await page.click("#report button[type=submit]");
+    assert.equal(await page.evaluate(() => window.draft), undefined);
+    await page.check("#confirmed");
+    await page.check("#optin");
+    await page.fill("#by", "Test Reviewer");
+    const draft = async () => {
+      await page.click("#report button[type=submit]");
+      const url = new URL(await page.evaluate(() => window.draft));
+      assert.equal(url.pathname, "/matanpaul/lean-israel-law/issues/new");
+      return url.searchParams.get("body");
+    };
+    assert.match(await draft(), /Test Reviewer/);
+    await page.uncheck("#optin");
+    assert.doesNotMatch(await draft(), /Test Reviewer/);
+    await page.check('[value="solo"]');
+    await page.check("#confirmed");
+    assert.doesNotMatch(await draft(), /Test assistant/);
+    await page.click("#lang");
+    assert.equal(await page.inputValue("#reason"), "Independent example");
+    assert.equal(await page.getAttribute("html","lang"), language === "he" ? "en" : "he");
+  });
+
   test(language + " calculators agree with the replayed Lean statements", async t => {
     const page = await open(t, language, "rules.html");
     const select = async name => {
@@ -218,4 +264,27 @@ test("a corrupted answer clears verification and recovers after a valid choice",
   await verify(page, "₪724", ["childAllowance 3 true = 724"]);
   await page.uncheck("#extra");
   await rejects(page);
+});
+
+test("a consented review appears on its calculator and review page only", async t => {
+  const page = await open(t, "he", "rules.html");
+  await page.route("**/*.html", route => {
+    const name = path.basename(new URL(route.request().url()).pathname);
+    const body = read(name).replace(/(<script type="application\/json" id="review-data">).*?(<\/script>)/,
+      (_, start, end) => start + JSON.stringify({version:"test", accepted:[
+        {issue:1, block:"children", task:"children", name:"Test Credit", version:"test", date:"2026-12-12", ai:true, resolved:true},
+        {issue:2, block:"children", task:"children", name:null, version:"test", date:"2026-12-12", ai:false, resolved:false}
+      ]}) + end);
+    return route.fulfill({contentType:"text/html; charset=utf-8", body});
+  });
+  await page.reload();
+  assert.match(await page.innerText("#rule-credits"), /Test Credit/);
+  await page.click('[data-rule="tax"]');
+  await page.waitForFunction(() => document.querySelector("#review-rule").hash === "#tax");
+  assert.equal(await page.innerText("#rule-credits"), "");
+  await page.goto(base+"review.html");
+  assert.equal(await page.locator("#roll p").count(),1);
+  assert.match(await page.innerText("#roll"), /Test Credit/);
+  await page.click("#lang");
+  assert.match(await page.innerText("#status"), /Reviewed for this version/);
 });

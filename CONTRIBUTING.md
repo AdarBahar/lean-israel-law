@@ -141,3 +141,42 @@ changed and include a small regression example.
   citing instrument. The cited law's status is a separate field.
 
 See [NOTICE.md](NOTICE.md) for source attribution and licences.
+
+## Review one calculation
+
+Open the [review center](https://matanpaul.github.io/lean-israel-law/review.html).
+Choose one question. Read the official source for the applicable year and
+write down the section, effective date and your independent result. Work with
+fictional cases. For AI assistance, paste the supplied prompt in a new chat
+before opening the model answer. Check each quotation yourself, repeat the
+arithmetic and record the model used. An agent's answer alone cannot settle
+a legal question.
+
+Compare your result with the model. Use the form to prepare a GitHub issue,
+check the draft and submit it. GitHub publishes your account name. Credit on
+the site is optional. To work without JavaScript, use the same steps and
+[open an issue](https://github.com/matanpaul/lean-israel-law/issues/new)
+with the question, evidence, method and credit preference.
+
+## Record an accepted contribution
+
+Maintainers check the evidence in the issue. For a specialist question,
+record the specialist's decision in the block notes before marking it resolved.
+Append an entry to `accepted` in [blocks/reviews.json](blocks/reviews.json).
+Use a positive GitHub issue number and the exact display name the reviewer
+authorized. Use JSON null for `name` if they declined site credit. Omit private
+details. This example illustrates the format only.
+
+```json
+{"issue":123,"task":"deferral","block":"pension","version":"2026-12-12.1","date":"2026-12-12","name":null,"ai":true,"resolved":false}
+```
+
+Use the task ID from the issue title after `review-`. The pension block
+covers `pension`, `deferral`, `base`, `wage`, `rounding` and `currency`.
+For `children`, `support` and `tax`, the block and task IDs match.
+Set `ai` for AI-assisted work. A useful correction can earn credit while
+the question remains open. Set `resolved` only after verifying the answer.
+When the underlying rules or review assumptions change, bump the review
+version and preserve old entries. Earlier reviews retain credit and leave
+the new version open. Rebuild with `python3 tools/make-site.py --ui-only`
+and commit the generated pages. Honor removal requests by clearing the name.

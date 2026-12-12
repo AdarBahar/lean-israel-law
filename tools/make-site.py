@@ -157,9 +157,13 @@ def write_site(out, counts, special, verified, laws):
     registry = counts["knesset_registry"]
     coverage = 100 * registry["in_force_with_text_here"] / registry["by_status"]["תקף"]
     assets = hashlib.sha256()
-    for name in ("style.css", "app.js", "browse.js", "rules.css", "rules.js"):
+    for name in ("style.css", "app.js", "browse.js", "rules.css", "rules.js", "review.js", "review.css"):
         assets.update((SRC / name).read_bytes())
+    reviews = read_json(ROOT / "blocks/reviews.json")
+    review_data = json.dumps(reviews, ensure_ascii=False).replace("<", "\\u003c")
+    assets.update(review_data.encode("utf-8"))
     special.update({
+        "review_data": review_data,
         "rules_data": rules,
         "assets": assets.hexdigest()[:10],
         "coverage": f"{coverage:.1f}%",
@@ -178,9 +182,9 @@ def write_site(out, counts, special, verified, laws):
         page = path.stem
         content = path.read_text(encoding="utf-8")
         special["title"] = {"index": "", "findings": "Findings · ", "laws": "Legislation · ",
-                            "rules": "Calculators · "}[page] + "Lean Israel Law"
-        special["page_css"] = (f'<link rel="stylesheet" href="rules.css?v={special["assets"]}">'
-                               if page == "rules" else "")
+                            "review": "Review · ", "rules": "Calculators · "}[page] + "Lean Israel Law"
+        special["page_css"] = (f'<link rel="stylesheet" href="{page}.css?v={special["assets"]}">'
+                               if page in ("rules", "review") else "")
         html = layout.replace("{{content}}", content).replace("{{page}}", page)
         html = html.replace(f'<a href="{path.name}" data-nav', f'<a href="{path.name}" aria-current="page" data-nav')
         path.write_text(render(html, counts, special), encoding="utf-8")

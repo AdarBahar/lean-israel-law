@@ -177,10 +177,13 @@
       </div>
     </div>
     <div class="explain">
+      <a class="link" id="review-rule" href="review.html#children" data-en="Review this calculation">בדקו את החישוב הזה</a>
+      <div id="rule-credits"></div>
       <h3 data-en="How verification works">איך מתבצע האימות?</h3>
       <p data-en="Lean checks the formulas when we build this page. Your browser calculates the result independently and checks for a match. We assume eligibility. The agency decides the final amount.">בבניית האתר Lean בודקת את התוצאות מול הנוסחאות. הדפדפן מחשב מחדש ומשווה בין התוצאות. החישוב מניח שקיימת זכאות. הרשות המוסמכת קובעת את הסכום הסופי.</p>
     </div>
   </div>
 </div>
 <script type="application/json" id="rates">{{rules_data}}</script>
+<script type="application/json" id="review-data">{{review_data}}</script>
 <script src="rules.js?v={{assets}}" defer></script>
