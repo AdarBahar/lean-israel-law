@@ -144,6 +144,31 @@ for (const language of ["he", "en"]) {
     assert.equal(await page.getAttribute("html","lang"), language === "he" ? "en" : "he");
   });
 
+  test(language + " published AI evidence stays separate from human decisions", async t => {
+    const page = await open(t, language, "review.html");
+    const ledger = JSON.parse(read("review.html").match(/id="review-data">(.*?)<\/script>/)[1]);
+    const aiLabel = language === "en" ? "AI-only check" : "בדיקת AI בלבד";
+    for (const record of ledger.accepted.filter(c => c.automated && c.name)) {
+      const credit = page.locator("#credit-" + record.issue);
+      assert.ok((await credit.innerText()).includes(aiLabel));
+      assert.ok((await credit.innerText()).includes(record.name));
+      await credit.locator("a").first().click();
+      await page.waitForFunction(id => location.hash === "#" + id, record.task);
+      await page.waitForFunction(n => document.querySelector("#by-task a[href='#credit-" + n + "']"), record.issue);
+      if (!ledger.accepted.some(c => c.task === record.task && c.version === ledger.version && c.resolved)) {
+        assert.match(await page.innerText("#status"), /Awaiting human review|ממתין לבדיקה אנושית/);
+      }
+      if (record.task === "pension") {
+        assert.match(await page.textContent("#model"), /3,680[.]419/);
+        assert.match(await page.textContent("#model"), /4,142[.]418/);
+      }
+      await page.goto(base + "rules.html#" + record.block);
+      assert.ok((await page.innerText("#rule-credits")).includes(aiLabel));
+      await page.click("#review-rule");
+      await page.waitForSelector("#queue a");
+    }
+  });
+
   test(language + " calculators agree with the replayed Lean statements", async t => {
     const page = await open(t, language, "rules.html");
     const select = async name => {

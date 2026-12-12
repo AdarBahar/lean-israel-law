@@ -32,8 +32,8 @@
       ask: ["האם תוספת הוותק חלה גם על התוספת לתלויים?", "Does seniority increase the dependants’ supplement?"],
       scope: ["בדקו את סעיפים 244(ב) ו־248 לחוק הביטוח הלאומי לשנת 2026. חשבו קצבה לזוג עם בן זוג תלוי, 25 שנות ביטוח, ללא ילדים, מתחת לגיל 80 וללא דחייה.",
         "Check National Insurance Law §§244(b) and 248 for 2026. Use a pensioner under 80 with a dependent spouse, 25 qualifying years, no children and no deferral."],
-      model: ["הטיוטה מחילה את הוותק על הקצבה הבסיסית בלבד בדוגמה זו. התוצאה לפני עיגול היא 3,680.42 ₪. החלה גם על התוספת לתלויים נותנת 4,142.42 ₪.",
-        "For this case the draft applies seniority to the base pension only. It gives ₪3,680.42 before rounding. Including the spouse supplement gives ₪4,142.42."],
+      model: ["הטיוטה מחילה את הוותק על הקצבה הבסיסית בלבד בדוגמה זו. התוצאה לפני עיגול היא 3,680.419 ₪. החלה גם על התוספת לתלויים נותנת 4,142.418 ₪. הסכומים הם תוצאות המודל וההכרעה לגבי אופן התשלום עדיין פתוחה.",
+        "For this case the draft applies seniority to the base pension only. Before rounding, the model gives ₪3,680.419. Including the spouse supplement gives ₪4,142.418. The payment rule still needs specialist review."],
       refs: [[age,"תוספת ותק","Seniority guidance"]]
     },
     deferral: {
@@ -150,9 +150,12 @@
       if (key === block) card.setAttribute("aria-current","true");
       const count = entries.filter(k => group(k) === key &&
         !accepted.some(c => c.task === k && c.version === version && c.resolved)).length;
+      const automated = accepted.some(c => c.block === key && c.version === version && c.automated);
+      const reviewLabel = automated ? tr("יש ממצאי AI לעיון", "AI evidence available") :
+        key === "pension" ? tr("שתי בדיקות AI תועדו", "Two AI reviews recorded") :
+          tr("פתוח לבדיקה בסיוע AI", "AI review open");
       card.append(make("strong",tr(...name)),
-        make("span",key === "pension" ? tr("שתי בדיקות AI תועדו", "Two AI reviews recorded") :
-          tr("פתוח לבדיקה בסיוע AI", "AI review open")),
+        make("span", reviewLabel),
         make("b",tr("שאלות פתוחות: "+count, count+" open "+(count === 1 ? "question" : "questions"))));
       card.addEventListener("click", e => {
         if (location.hash === card.hash) { e.preventDefault(); focusTask(); }
@@ -172,7 +175,7 @@
     el("status").append(" · v"+version);
     el("by-task").replaceChildren();
     for (const c of accepted.filter(c => c.task === id && c.name)) {
-      el("by-task").append(link("#credit-"+c.issue, tr("בדיקה של ", "Reviewed by ")+c.name+" · v"+c.version), " ");
+      el("by-task").append(link("#credit-"+c.issue, (c.automated ? tr("בדיקת AI בלבד · ", "AI-only check · ") : tr("בדיקה של ", "Reviewed by "))+c.name+" · v"+c.version), " ");
     }
     el("scope").textContent = tr(...task.scope);
     const refs = [...(task.refs || [])];
@@ -205,7 +208,7 @@
       const line = make("p","");
       line.id = "credit-"+c.issue;
       line.append(make("bdi",c.name), " · ",link("#"+c.task,tr(...tasks[c.task].ask)), " · ",
-        c.ai ? tr("בסיוע AI","AI-assisted") : tr("בדיקה עצמאית","Independent review"),
+        c.automated ? tr("בדיקת AI בלבד", "AI-only check") : c.ai ? tr("בסיוע AI","AI-assisted") : tr("בדיקה עצמאית","Independent review"),
         " · ", c.date, " · v"+c.version+" · ",link(repo+"/issues/"+c.issue,"#"+c.issue));
       el("roll").append(line);
     }

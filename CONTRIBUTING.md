@@ -180,3 +180,8 @@ When the underlying rules or review assumptions change, bump the review
 version and preserve old entries. Earlier reviews retain credit and leave
 the new version open. Rebuild with `python3 tools/make-site.py --ui-only`
 and commit the generated pages. Honor removal requests by clearing the name.
+
+AI-only source checks use `"automated": true`, `"ai": true` and
+`"resolved": false`. Credit the tool by name. This records evidence,
+without implying that a person has reviewed or approved it. Keep a separate
+record for the eventual human decision.

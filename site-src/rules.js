@@ -245,8 +245,10 @@ function draw() {
     link.textContent = "#" + entry.issue;
     const name = document.createElement("bdi");
     name.textContent = entry.name;
-    row.append(translate("תודה על הבדיקה: ", "Review by "), name,
-      entry.ai ? translate(" בסיוע AI", " with AI") : "", " · v" + entry.version + " · ", link);
+    const label = entry.automated ? translate("בדיקת AI בלבד · ", "AI-only check · ") :
+      translate("תודה על הבדיקה: ", "Review by ");
+    row.append(label, name,
+      entry.ai && !entry.automated ? translate(" בסיוע AI", " with AI") : "", " · v" + entry.version + " · ", link);
     credits.append(row);
   }
   for (const choice of choices) {

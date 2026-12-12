@@ -1,4 +1,27 @@
 {
   "version": "2026-12-12.1",
-  "accepted": []
+  "accepted": [
+    {
+      "issue": 2,
+      "task": "children",
+      "block": "children",
+      "version": "2026-12-12.1",
+      "date": "2026-12-12",
+      "name": "OpenAI Codex",
+      "ai": true,
+      "automated": true,
+      "resolved": false
+    },
+    {
+      "issue": 3,
+      "task": "pension",
+      "block": "pension",
+      "version": "2026-12-12.1",
+      "date": "2026-12-12",
+      "name": "OpenAI Codex",
+      "ai": true,
+      "automated": true,
+      "resolved": false
+    }
+  ]
 }

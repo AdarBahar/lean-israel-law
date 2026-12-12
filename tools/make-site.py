@@ -160,6 +160,9 @@ def write_site(out, counts, special, verified, laws):
     for name in ("style.css", "app.js", "browse.js", "rules.css", "rules.js", "review.js", "review.css"):
         assets.update((SRC / name).read_bytes())
     reviews = read_json(ROOT / "blocks/reviews.json")
+    for contribution in reviews["accepted"]:
+        if contribution.get("automated") and (contribution["resolved"] or not contribution["ai"]):
+            raise ValueError("AI-only evidence cannot resolve a human review question")
     review_data = json.dumps(reviews, ensure_ascii=False).replace("<", "\\u003c")
     assets.update(review_data.encode("utf-8"))
     special.update({
