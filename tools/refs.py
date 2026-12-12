@@ -219,10 +219,8 @@ def check_alignment(instruments, decoded):
         raise ValueError("The title index must have unique entries")
 
 
-def main():
-    insts = json.load(open(os.path.join(B, "instruments.json"), encoding="utf-8"))
-    red_path = os.path.join(ROOT, "source", "wikisource", "redirects.json")
-    redirects = json.load(open(red_path, encoding="utf-8")) if os.path.exists(red_path) else {}
+def decode(insts, redirects):
+    """Decode the linked citations of an ordered collection of parsed pages."""
     idx = Index(insts, redirects)
     stats = collections.Counter()
     out = []
@@ -291,8 +289,10 @@ def main():
                 kind, labels, sub = parse_anchor(anchor_text)
             if "forced_law" in d:
                 law_text, law_mode = d["forced_law"], "name"
+            unit = STRUCT.search(anchor_text) if kind == "struct" else None
             d.update(kind=kind, labels=labels, sub=sub, law_text=law_text, law_mode=law_mode,
-                     explicit_bare=(tgt is not None and kind == "bare"))
+                     numbered_unit=bool(unit and re.match(r"\s+\d", anchor_text[unit.end():])),
+                     explicit_anchor=anchor_override is not None)
 
         def alias_for(name, n):
             nm = norm(name)
@@ -342,15 +342,19 @@ def main():
                 continue
             n = d["n"]
             l = links[n]
-            chained_prev = None
-            if l["gap"] is not None and n > 0 and CONNECT.match(l["gap"]) and dec[n - 1]["cls"] not in ("skip", None):
-                chained_prev = dec[n - 1]
+            # Ordinary links are still unclassified here. Only unmarked numbers
+            # separated by a list connector can inherit the preceding context.
+            prev = None
+            if (d["kind"] == "bare" and l["target"] is None and d["law_mode"] is None
+                    and n > 0 and links[n - 1]["line"] == l["line"] and l["gap"] is not None
+                    and CONNECT.fullmatch(l["gap"]) and dec[n - 1]["cls"] != "skip"):
+                prev = dec[n - 1]
             kind = d["kind"]
             if kind == "bare":
-                if chained_prev is not None and chained_prev.get("akind") == "struct":
-                    kind = "struct"
-                else:
-                    kind = "section"
+                # [[בפרטים 4]], [[5]], [[ו-6]] is one list of items. A chapter
+                # heading or explicit section target must not start such a list.
+                d["numbered_unit"] = bool(prev and prev["numbered_unit"])
+                kind = "struct" if d["numbered_unit"] else "section"
             d["akind"] = kind
 
             # which law?
@@ -367,9 +371,14 @@ def main():
                     and last_law[d["site"]][0] != "self":
                 law = last_law[d["site"]]
                 d["heur"] = "said-section"
-            elif kind in ("section", "struct") and d["kind"] == "bare" and chained_prev is not None \
-                    and chained_prev.get("law") is not None and chained_prev["law"][0] != "self":
-                law = chained_prev["law"]   # "[[סעיף 3 לחוק X]] [[ו-4]]"
+            elif prev and prev.get("chain_law"):
+                law = prev["chain_law"]
+            # A bare continuation may carry the context through several links,
+            # including a + marker whose target will be resolved in the next pass.
+            if (law and (kind == "section" or d["marker"]) and
+                    (law[0] in ("ok", "forward") or
+                     (law[0] in ("year", "none", "ambiguous") and not d["explicit_anchor"]))):
+                d["chain_law"] = law
             d["law"] = law
             if law is not None and law[0] in ("ok", "year", "ambiguous", "none") and d["law_mode"] == "name":
                 last_law[d["site"]] = law
@@ -482,7 +491,15 @@ def main():
                     continue
                 print(d["line"], d["cls"], d.get("akind"), d["labels"], d.get("law"), d.get("heur"), "|", links[d["n"]]["target"], "|", d["text"][:50])
 
-    json.dump({"titles": idx.titles, "refs": out}, open(os.path.join(B, "refs.json"), "w", encoding="utf-8"),
+    return {"titles": idx.titles, "refs": out}, stats
+
+
+def main():
+    insts = json.load(open(os.path.join(B, "instruments.json"), encoding="utf-8"))
+    red_path = os.path.join(ROOT, "source", "wikisource", "redirects.json")
+    redirects = json.load(open(red_path, encoding="utf-8")) if os.path.exists(red_path) else {}
+    decoded, stats = decode(insts, redirects)
+    json.dump(decoded, open(os.path.join(B, "refs.json"), "w", encoding="utf-8"),
               ensure_ascii=False)
     json.dump(dict(stats), open(os.path.join(B, "ref-classes.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if len(sys.argv) == 1:
