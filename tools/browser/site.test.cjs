@@ -182,6 +182,35 @@ for (const language of ["he", "en"]) {
   });
 }
 
+test("Hebrew law aliases resolve to parent laws and preserve ambiguous names", async t => {
+  const page = await open(t, "he", "laws.html?q=" + encodeURIComponent("חוק הלאום"));
+  await page.waitForSelector("tbody tr");
+  const titles = page.locator("td.instrument");
+  assert.equal(await titles.count(), 1);
+  assert.match(await titles.first().textContent(), /מדינת הלאום/);
+  for (const [query, expected] of [
+    ["חוק טל", "דחיית שירות"], ["חוק טיבי", "שירותי תעופה"],
+    ["חוק הטכנאים", "הגנת הצרכן"], ["חוק הגיוס", "שירות בטחון"],
+    ["חוק הנבצרות", "הממשלה"], ["חוק השב״כ", "שירות הביטחון הכללי"],
+    ["הלאום חוק", "מדינת הלאום"], ["חוק הַספאם", "התקשורת"],
+    ["חוק קמיניץ", "התכנון והבניה"]
+  ]) {
+    await page.fill("#q", query);
+    assert.ok((await titles.first().textContent()).includes(expected), query);
+  }
+  assert.equal(await titles.count(), 1); // Skip the draft subpage with the same ID.
+  assert.equal(await titles.locator("small").first().textContent(), "נמצא לפי חוק קמיניץ");
+  await page.fill("#q", "חוק החמץ");
+  assert.equal(await titles.count(), 2);
+  const both = (await titles.allTextContents()).join(" ");
+  assert.match(both, /חג המצות/);
+  assert.match(both, /זכויות החולה/);
+  await page.fill("#q", "הטכנאים פופקורן");
+  assert.equal(await titles.count(), 0);
+  await page.fill("#q", "");
+  assert.equal(await titles.count(), 25);
+});
+
 test("a corrupted answer clears verification and recovers after a valid choice", async t => {
   const page = await open(t, "en", "rules.html", true);
   await rejects(page);
