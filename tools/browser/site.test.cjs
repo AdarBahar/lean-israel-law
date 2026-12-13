@@ -303,7 +303,7 @@ test("Hebrew spelling variants preserve the law, source and results across filte
   const title = "פקודת המסים (גביה)";
   const first = page.locator("td.instrument").first();
   const titleText = () => first.evaluate(cell => cell.querySelector("bdi").firstChild.textContent);
-  const source = page.locator("td.source").first().locator("a").first();
+  const source = first.locator("a.law-title");
   const status = page.locator(".result-line [role=status]");
   const settled = () => page.waitForFunction(() =>
     !document.querySelector(".result-line [role=status]")?.textContent.includes("מחפשים") &&
@@ -480,8 +480,12 @@ for (const language of ["he", "en"]) {
     await page.fill("#law-title","");
     assert.ok(await page.isHidden("#law-issue"));
     await page.goto(base+"laws.html?q="+encodeURIComponent("חוק הביטוח הלאומי"));
-    await page.waitForSelector('.law-status a[href="rules.html#children"]');
-    assert.match(await page.innerText(".law-status:has(a)"), /Partial Lean model|מידול חלקי/);
+    await page.waitForSelector(".law-toggle");
+    assert.equal(await page.locator(".primary-tool").count(),0);
+    await page.locator(".law-toggle").first().click();
+    await page.selectOption(".law-tools select","children");
+    await page.waitForSelector('.law-tools a[href="rules.html#children"]');
+    assert.match(await page.innerText(".law-status"), /Partial Lean model|מידול חלקי/);
   });
 }
 
@@ -569,9 +573,24 @@ for (const lang of ["he","en"]) {
     const pension=first.locator('[data-model="pension"]');
     await pension.waitFor();
     assert.match(await first.innerText(),/חוק הביטוח הלאומי/);
+    assert.equal(await first.locator("a.primary-tool").count(),1);
+    assert.equal(await p.locator(".law-detail").count(),0);
     await checkLayout(p);
-    await first.locator("summary").click();
-    await first.locator('[data-model="children"]').waitFor();
+    const toggle=p.locator(".law-toggle").first();
+    await toggle.press("Enter");
+    await p.waitForSelector(".law-detail");
+    assert.equal(await toggle.getAttribute("aria-expanded"),"true");
+    assert.equal(await p.inputValue(".law-tools select"),"pension");
+    await p.selectOption(".law-tools select","children");
+    await p.waitForSelector('.law-detail [data-model="children"]');
+    await checkLayout(p);
+    await p.click("#lang");
+    assert.equal(await p.inputValue(".law-tools select"),"children");
+    assert.equal(new URL(p.url()).searchParams.has(""),false);
+    await p.click("#lang");
+    await p.locator(".law-tools a").first().press("Escape");
+    assert.equal(await toggle.getAttribute("aria-expanded"),"false");
+    assert.ok(await toggle.evaluate(el=>document.activeElement===el));
     for(const query of ["קצבת אזרח ותיק","קצבת זיקנה","סעיף 244","סעיף 248 לחוק הביטוח הלאומי","Bill 381","פ/380/26","2246035","פנסיה"]){
       await p.fill("#q",query);
       await pension.waitFor();
@@ -580,17 +599,18 @@ for (const lang of ["he","en"]) {
     await p.waitForSelector(".body-match");
     for(const [query,key] of [["קצבת ילדים","children"],["income support","support"],["נקודות זיכוי","tax"]]){
       await p.fill("#q",query);
-      await first.locator('[data-model="'+key+'"] a[href="rules.html#'+key+'"]').waitFor();
+      await first.locator('a[data-model="'+key+'"][href="rules.html#'+key+'"]').waitFor();
     }
     await p.fill("#q","פ/381/25");
-    assert.equal(await p.locator(".model-links").count(),0);
+    assert.equal(await p.locator(".primary-tool").count(),0);
     await p.fill("#q","סעיף 244 לפקודת מס הכנסה");
-    assert.equal(await p.locator(".model-links").count(),0);
+    assert.equal(await p.locator(".primary-tool").count(),0);
     await p.fill("#q","pension");
     await p.selectOption("#filter","clear");
-    assert.equal(await p.locator(".model-links").count(),0);
+    assert.equal(await p.locator(".primary-tool").count(),0);
     await p.selectOption("#filter","");
-    await pension.locator('a[href="impact.html"]').click();
+    await toggle.click();
+    await p.locator('.law-detail a[href="impact.html"]').click();
     await p.waitForSelector(".amount-row");
   });
 
@@ -686,7 +706,13 @@ for (const lang of ["he","en"]) {
   test(lang+" legislative impact and simulator agree",async t=>{
     const p=await open(t,lang,"index.html");
     await p.click('.examples a[href*="קצבת"]');
-    await p.click('td.instrument a[href="bills.html"]');
+    const shortcut=p.locator('td.instrument .primary-tool[href="bills.html"]');
+    await shortcut.waitFor();
+    await p.setViewportSize({width:1170,height:820});
+    const row=p.locator("tbody tr").first();
+    assert.ok((await row.boundingBox()).height < 120);
+    assert.equal(await row.locator("a:visible").count(),2); // title and one shortcut
+    await shortcut.click();
     await p.waitForSelector(".pay");
     assert.equal(await p.innerText("#gap"),money(2327));
     await briefPreview(p,lang,"bills",1360);
@@ -720,7 +746,7 @@ for (const lang of ["he","en"]) {
 
   test(lang+" bill search and edited scenarios round trip through the amendment",async t=>{
     const p=await open(t,lang,"laws.html?q=381");
-    await p.click('td.instrument a[href="bills.html#bill-381"]');
+    await p.click('td.instrument .primary-tool[href="bills.html#bill-381"]');
     await p.waitForSelector("#bill-381[open]");
     const bill=JSON.parse(read("api/v1/pensions.json")).bills.find(b=>b.billNumber===381);
     const links=await p.locator("#bill-381 a").evaluateAll(nodes=>nodes.map(n=>n.href));
