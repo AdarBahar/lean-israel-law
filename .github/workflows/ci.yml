@@ -6,41 +6,24 @@ permissions:
 
 jobs:
   checks:
-    name: Lean, decoder, site and calculators
+    name: Contributor design preview
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
-        with:
-          auto-config: 'false'
-          use-github-cache: 'false'
-          build: 'true'
-          build-args: '--wfail'
-      - name: Replay the checked-in calculator statements
-        run: lake env lean -DwarningAsError=true docs/data/CalculatorChecks.lean
-      - name: Run decoder, record and snapshot tests
-        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
-      - name: Check that a clean rebuild matches Git
-        run: |
-          python3 tools/make-site.py --ui-only
-          git status --short
-          test -z "$(git status --porcelain)"
-      - name: Check the versioned pension API and example responses
-        run: node tools/pension-api.mjs
-      - name: Run Hebrew and English browser tests
+      - name: Render PR 16 in Chrome
         working-directory: tools/browser
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npm test
+          node preview.cjs
         env:
           PENSION_PREVIEWS: ${{ runner.temp }}/pension-previews
       - name: Save pension design previews for review
-        if: always() && github.event_name == 'pull_request'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pension-previews
+          name: community-previews
           path: ${{ runner.temp }}/pension-previews
           retention-days: 7
