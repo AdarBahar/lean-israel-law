@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13
+
+- השוואת ההשפעה של שלוש הצעות חוק על קצבת אזרח ותיק לפי הרכב משק הבית.
+- Compare three pension bills by household and inspect each amendment.
+
 ## 2026-12-12
 
 - [Live Knesset API v1](PENSION_API.md) adds read-only JSON reports and a local pension calculator for integrations.

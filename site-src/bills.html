@@ -1,0 +1,42 @@
+<div class="wrap brief">
+  <a class="kicker" href="laws.html?q=חוק+הביטוח+הלאומי" data-en="Legislation / National Insurance Law">מאגר החקיקה / חוק הביטוח הלאומי</a>
+  <h1 data-en="Old-age pension proposals">הצעות חוק לשינוי קצבת אזרח ותיק</h1>
+  <div class="byline">
+    <span data-en="3 proposals · National Insurance Law §244 · January 2026 model">3 הצעות · סעיף 244 לחוק הביטוח הלאומי · מודל ינואר 2026</span>
+    <a href="review.html#pension" class="pending" data-en="Legal review pending · Check assumptions">ממתין לבדיקה משפטית · בדיקת ההנחות</a>
+  </div>
+  <noscript>נדרש JavaScript · Please enable JavaScript</noscript>
+  <div class="profiles">
+    <span data-en="Sample household">משק בית לדוגמה</span>
+    <div role="group" aria-label="משק בית / Household">
+      <button data-profile="solo" data-en="Individual">יחיד</button>
+      <button data-profile="couple" data-en="Couple">זוג</button>
+      <button data-profile="family" data-en="Couple + 2 children">זוג ושני ילדים</button>
+    </div>
+  </div>
+  <p id="scenario" class="scope" role="status"></p>
+  <div class="brief-grid">
+    <section class="paper">
+      <h2 data-en="Monthly pension estimate">קצבה חודשית משוערת</h2>
+      <div id="comparison" aria-live="polite"></div>
+      <a class="go" id="simulator" href="impact.html" data-en="Change inputs in the simulator →">שינוי נתונים בסימולטור ←</a>
+    </section>
+    <aside class="insight">
+      <div class="kicker" data-en="BILLS 380 &amp; 381">הצעות 380 ו־381</div>
+      <h2 data-en="Same title. What’s the gap?">כותרת זהה. מה הפער?</h2>
+      <strong id="gap" dir="ltr"></strong>
+      <span data-en="per month for this household">בחודש למשק הבית שבחרתם</span>
+      <p id="why"></p>
+      <div id="split"></div>
+    </aside>
+  </div>
+  <p class="scope" data-en="Assumes full eligibility and eligible dependants. Basic amount ₪10,382. Components round before increments. Seniority on dependant supplements is provisional. The simulator shows the alternative.">החישוב מניח זכאות מלאה ותלויים זכאים. הסכום הבסיסי הוא 10,382 ₪. הרכיבים מעוגלים לפני התוספות. החלת הוותק על תוספות התלויים טעונה בדיקה. החלופה מוצגת בסימולטור.</p>
+  <div id="checks-link"></div>
+  <h2 data-en="Read the amendments">מה משתנה בכל הצעה?</h2>
+  <p class="scope" data-en="Open a bill for the rates, source text and reference checks. Numbers identify private bills in the 26th Knesset.">פתחו הצעה לצפייה בשיעורים, בנוסח ובבדיקת ההפניות. המספרים מציינים הצעות חוק פרטיות בכנסת ה־26.</p>
+  <div id="dossiers"></div>
+  <p class="scope" data-en="These examples use proposed texts. Income tests, partial pensions and other benefits are outside the model.">הדוגמאות מבוססות על נוסחי ההצעות. המודל אינו כולל מבחני הכנסה, קצבאות חלקיות או הטבות אחרות.</p>
+  <a class="link" href="https://github.com/matanpaul/lean-israel-law/blob/main/blocks/old-age-pension.md" data-en="Assumptions and unresolved questions">הנחות ושאלות פתוחות</a>
+</div>
+<script type="application/json" id="pension-catalog">{{pension_catalog}}</script>
+<script type="module" src="bills.js?v={{brief_version}}"></script>

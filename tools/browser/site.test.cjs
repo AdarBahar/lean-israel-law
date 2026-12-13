@@ -718,6 +718,86 @@ for (const lang of ["he","en"]) {
   });
 }
 
+async function briefPreview(page,lang,name,width) {
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(()=>document.fonts.ready);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if(process.env.PENSION_PREVIEWS) await page.screenshot({
+    path:process.env.PENSION_PREVIEWS+"/"+lang+"-"+name+"-"+width+".png",fullPage:true});
+}
+
+for (const lang of ["he","en"]) {
+  test(lang+" legislative impact and simulator agree",async t=>{
+    const p=await open(t,lang,"index.html");
+    await p.click('.examples a[href*="קצבת"]');
+    const shortcut=p.locator('td.instrument .primary-tool[href="bills.html"]');
+    await shortcut.waitFor();
+    await p.setViewportSize({width:1170,height:820});
+    const row=p.locator("tbody tr").first();
+    assert.ok((await row.boundingBox()).height < 120);
+    assert.equal(await row.locator("a:visible").count(),2); // title and one shortcut
+    await shortcut.click();
+    await p.waitForSelector(".pay");
+    assert.equal(await p.innerText("#gap"),money(2327));
+    await briefPreview(p,lang,"bills",1360);
+    await briefPreview(p,lang,"bills",390);
+    for(const [profile,gap] of [["solo",0],["family",2327],["couple",565]]) {
+      await p.click('[data-profile="'+profile+'"]');
+      assert.equal(await p.innerText("#gap"),money(gap));
+    }
+    await p.click('#comparison a[href$="#bill-381"]');
+    await p.waitForSelector("#bill-381[open]");
+    await p.click('[data-profile="solo"]');
+    assert.equal(await p.innerText("#gap"),money(0));
+    await p.goBack();
+    await p.waitForSelector('[data-profile="couple"][aria-pressed=true]');
+    assert.equal(await p.innerText("#gap"),money(565));
+    await p.goForward();
+    await p.waitForSelector('[data-profile="solo"][aria-pressed=true]');
+    assert.equal(await p.innerText("#gap"),money(0));
+    await p.goBack();
+    await p.waitForSelector('[data-profile="couple"][aria-pressed=true]');
+    await briefPreview(p,lang,"amendment",390);
+    await p.reload();
+    await p.waitForSelector("#bill-381[open]");
+    assert.equal(await p.innerText("#gap"),money(565));
+    const expected=await p.locator(".pay bdi:first-of-type").allTextContents();
+    assert.deepEqual(expected,[2762,4667,5232,4131].map(money));
+    await p.click("#simulator");
+    await p.waitForSelector(".amount-row");
+    assert.deepEqual(await p.locator(".amount-row .line:first-child bdi").allTextContents(),expected);
+  });
+
+  test(lang+" bill search and edited scenarios round trip through the amendment",async t=>{
+    const p=await open(t,lang,"laws.html?q=381");
+    await p.click('td.instrument .primary-tool[href="bills.html#bill-381"]');
+    await p.waitForSelector("#bill-381[open]");
+    const bill=JSON.parse(read("api/v1/pensions.json")).bills.find(b=>b.billNumber===381);
+    const links=await p.locator("#bill-381 a").evaluateAll(nodes=>nodes.map(n=>n.href));
+    assert.ok(links.includes(bill.pdf));
+    assert.ok(links.some(url=>url.endsWith("/"+bill.sourceHead)));
+    assert.ok((await p.innerText("#bill-381")).includes(String(bill.scan.tested)));
+    await p.click("#simulator");
+    await p.fill("[name=years]","11");
+    await p.fill("[name=delay]","3");
+    await p.selectOption("[name=kids]","1");
+    await p.selectOption("[name=wage]","13566");
+    await p.check("[name=older]");
+    await p.check("[name=keep]");
+    const amounts=await p.locator(".amount-row .line:first-child bdi").allTextContents();
+    await p.click('.amount-row a[href*="bill-381"]');
+    await p.waitForSelector("#bill-381[open]");
+    assert.equal(new URL(p.url()).search,"");
+    assert.deepEqual(await p.locator(".pay bdi:first-of-type").allTextContents(),amounts);
+    await p.click("#simulator");
+    await p.waitForSelector(".amount-row");
+    assert.deepEqual(await p.locator(".amount-row .line:first-child bdi").allTextContents(),amounts);
+    await p.goto(base+"bills.html#scenario&kids=-2");
+    await p.waitForSelector("#scenario:not(:empty)");
+    assert.equal(await p.isVisible(".brief-grid"),false);
+  });
+}
+
 test("Live Knesset API matches the rendered comparison and catalog", async t=>{
   const page=await open(t,"en","impact.html");
   await page.waitForSelector(".amount-row");
