@@ -226,19 +226,66 @@ select:hover { border-color: var(--blue) }
 .law-toggle[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
 .tablebox .law-toggle:is(:hover,[aria-expanded=true]) {color:var(--link);border-color:var(--edge);background:var(--ice)}
 .tablebox .law-detail td {background:var(--page);padding:1.15rem 1.4rem}
-.law-panel {display:flex;gap:1.5rem;align-items:start;font-size:.9rem}
-.law-panel > div {flex:1;min-width:0}
-.law-panel > .law-tools {flex:1.65}
-.law-panel strong,.law-tools label {font-size:.9rem;font-weight:600;color:var(--ink)}
-.law-tools label {display:flex;align-items:center;gap:.75rem}
-.law-tools select {appearance:auto;max-width:100%;width:auto;height:auto;min-width:0;min-height:36px;
-  border-radius:8px;padding:.25rem .5rem;font-size:.92rem}
-.tablebox .law-panel :is(.sources,.model-links) {display:flex;align-items:center;flex-wrap:wrap;
-  gap:.1rem 1.15rem;margin-top:.35rem;white-space:normal;justify-content:start}
-.law-panel a {display:inline-flex;align-items:center;min-height:30px}
-.law-status {margin-top:.55rem;font-size:.86rem;line-height:1.7;color:var(--body)}
-@media (pointer:coarse) {
-  .tablebox .law-toggle,.tablebox a.primary-tool,.law-panel a,.law-tools select {min-height:44px}
+/* All columns share the same heading height, including the topic control. */
+.law-panel {
+  --action-height: 1.875rem;
+  --picker-height: 2.25rem;
+  --column-gap: clamp(1rem, 2vw, 1.5rem);
+  display: flex;
+  gap: var(--column-gap);
+  font-size: .9rem;
+}
+.law-panel > div { flex: 1; min-width: 0 }
+.law-panel > .law-tools { flex: 1.65 }
+.law-panel > div > :is(strong, label) {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .4rem;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--ink);
+}
+.law-tools select {
+  appearance: auto;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: var(--picker-height);
+  border-radius: 8px;
+  padding: .25rem .5rem;
+  font-size: .92rem;
+}
+.tablebox .law-panel :is(.sources, .model-links) {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 0 1.15rem;
+  white-space: normal;
+}
+.law-panel a { display: inline-flex; align-items: center; min-height: var(--action-height) }
+.law-status { font-size: .9rem; line-height: 1.7; color: var(--body) }
+@media (min-width: 821px) {
+  .law-panel:has(select) > div > :is(strong, label) { min-height: var(--picker-height) }
+  .law-panel > div + div {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: var(--column-gap);
+  }
+  .tablebox .law-panel .model-links:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-items: start;
+  }
+  /* Let a longer last action use the empty third slot. */
+  .law-panel .model-links a:last-child:nth-child(3n + 2) { grid-column: span 2 }
+  .law-panel :is(.sources a, .model-links a, .law-status) { line-height: var(--action-height) }
+  .law-status { text-wrap: balance }
+}
+@media (pointer: coarse) {
+  .law-panel { --action-height: max(44px, 1.875rem); --picker-height: max(44px, 2.25rem) }
+  .tablebox .law-toggle, .tablebox a.primary-tool { min-height: 44px }
 }
 
 @media (min-width: 1540px) {
