@@ -1,5 +1,6 @@
 <div class="wrap lab">
   <a class="link" href="rules.html#pension" data-en="Calculators / Pension seniority">מחשבונים / תוספת ותק</a>
+  <span id="comparison-links"> · <a class="link" id="compare-bills" href="bills.html" data-en="Compare proposals">השוואת הצעות</a></span>
   <h1 data-en="How would my pension change?">איך תשתנה קצבת האזרח הוותיק שלי?</h1>
   <p data-en="January 2026 model · Assumes eligibility for the full pension. Estimates pending legal review.">מודל ינואר 2026 · החישוב מניח זכאות לקצבה מלאה. האומדנים ממתינים לבדיקה משפטית.</p>
   <div id="modes">
@@ -24,7 +25,7 @@
       </div>
       <div id="custom" hidden>
         <h2 data-en="Your amendment">התיקון שלכם</h2>
-        <label><span data-en="Start from">התחלה מתוך</span><select id="preset"><option value="" selected disabled data-en="Choose a template">בחירת תבנית</option><option value="0" data-en="Today">היום</option><option>359</option><option>402</option><option>601</option></select></label>
+        <label><span data-en="Start from">התחלה מתוך</span><select id="preset"><option value="" selected disabled data-en="Choose a template">בחירת תבנית</option><option value="0" data-en="Today">היום</option></select></label>
         <label><span data-en="Index to">הצמדה</span><select name="basis"><option value="basic" data-en="Basic amount">סכום בסיסי</option><option value="wage" data-en="Average wage">שכר ממוצע</option></select></label>
         <label><span data-en="Personal rate (%)">שיעור אישי (%)</span><input type="number" name="own" min="0" max="100" step="0.1" value="17.7" required></label>
         <label><span data-en="Spouse (%)">בן או בת זוג (%)</span><input type="number" name="spouse" min="0" max="100" step="0.1" value="8.9" required></label>
@@ -44,6 +45,7 @@
           <a class="link" href="https://www.btl.gov.il/Publications/booklet/hebrew_booklet/Documents/EzrahVatik.pdf#page=2" data-en="National Insurance example">הדוגמה בחוברת הביטוח הלאומי</a>
           <span data-en="supports the spouse calculation. We found no equivalent official example for children.">תומכת בחישוב לבני זוג. לא מצאנו דוגמה רשמית מקבילה לילדים.</span></p>
         <p data-en="We provisionally exclude both supplements from the deferral increase.">עד לבירור נוסף, תוספת הדחייה אינה חלה במודל על תוספות התלויים.</p>
+        <a href="review.html#pension" data-en="Review the interpretation of §248">בדיקת הפרשנות לסעיף 248</a>
         <p id="age-note" data-en="The age-80 supplement is uncertain. All three bills raise the personal rate above 18.7% but leave §247א unchanged. For ages 80+ we show both outcomes, zero or 1% of today’s basic amount.">התוספת בגיל 80 אינה ברורה. שלוש ההצעות מעלות את השיעור מעל 18.7% בלי לשנות את סעיף 247א. מוצגות שתי אפשרויות, ללא תוספת או שמירת תוספת של 1% מהסכום הבסיסי.</p>
       </aside>
       <div id="distribution"></div>
@@ -59,4 +61,5 @@
     </div>
   </div>
 </div>
+<script type="application/json" id="pension-catalog">{{pension_catalog}}</script>
 <script type="module" src="impact.js?v={{impact_version}}"></script>

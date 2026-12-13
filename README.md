@@ -35,6 +35,12 @@ The dashboard pins three reviewed-by-software snapshots from Live Knesset,
 with human review pending. See [model assumptions](blocks/old-age-pension.md).
 Private bill numbers 380, 381 and 743 correspond to upstream PRs 359, 402 and 601.
 
+## Live Knesset API
+
+The [v1 pension API](PENSION_API.md) provides static comparison reports by
+Knesset bill ID and a browser module for local calculations. See the
+[JSON catalog](docs/api/v1/pensions.json) for supported amendments.
+
 ## Compare old-age pensions
 
 [Open the pension simulator](https://matanpaul.github.io/lean-israel-law/impact.html)
@@ -53,6 +59,18 @@ The estimates assume deferral excludes dependants. Legal review is pending.
 The sandbox samples 2,232 scenarios without population weights or a general guarantee.
 
 ## Find a law by topic
+
+Search for [קצבת אזרח ותיק](https://matanpaul.github.io/lean-israel-law/laws.html?q=קצבת+אזרח+ותיק),
+`pension`, `סעיף 244`, or `פ/381/26` to reach the relevant tools on the
+National Insurance Law result. A tool match does not count as a citation
+or human approval. Other instruments matching the text remain searchable.
+
+To add a modeled topic, register its parent Knesset ID, section labels,
+Hebrew and English names, aliases and available local links in
+[`blocks/models.json`](blocks/models.json). Optional catalogs supply public
+bill numbers, Knesset terms and internal IDs. The site build validates
+parent instruments and page paths. The Live Knesset scan reads the same
+section list for model rechecks. Rebuild with `python3 tools/make-site.py --ui-only`.
 
 Try [צוואה](https://matanpaul.github.io/lean-israel-law/laws.html?q=צוואה)
 to find חוק הירושה by words in its sections. If you know the common name,

@@ -8,14 +8,18 @@
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=24aa48e85c">
-<link rel="stylesheet" href="brief.css?v=0b12547ad8">
-  <script src="app.js?v=24aa48e85c" defer></script>
+  <link rel="stylesheet" href="style.css?v=6b325b7f03">
+<link rel="stylesheet" href="brief.css?v=c059fbf9b3">
+  <script src="app.js?v=6b325b7f03" defer></script>
 </head>
 <body class="claims">
 <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
   <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24">
+    <path d="M3 5h3m4 0h11M3 12h11m4 0h3M3 19h5m4 0h9"/>
+    <circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/>
+  </symbol>
   <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
   <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5q8 9.5 0 19-8-9.5 0-19Z"/></symbol>
   <symbol id="github" viewBox="0 0 24 24">
@@ -49,30 +53,34 @@
 </header>
 <main id="main">
 <div class="wrap brief">
-  <a href="bills.html" data-en="← Legislative impact">השפעת החקיקה ←</a>
+  <a id="back-comparison" href="bills.html" data-en="← Back to comparison">חזרה להשוואה ←</a>
   <h1 data-en="Pension claims under review">בדיקת טענות על קצבת אזרח ותיק</h1>
   <p class="scope" data-en="Three tests we wrote for the proposals. Each result applies to the January 2026 model. The legal interpretation awaits human review.">בחרנו שלוש טענות לבדיקה על הצעות החוק. התוצאות מתייחסות למודל ינואר 2026. הפרשנות המשפטית ממתינה לבדיקה אנושית.</p>
   <noscript>נדרש JavaScript · Please enable JavaScript</noscript>
   <div class="claim-layout">
     <div>
       <div id="checks"></div>
-      <p class="scope" data-en="Select a claim to inspect its evidence. Each claim has its own link.">בחרו טענה כדי לעיין בראיות ולקבל קישור ישיר.</p>
+      <aside id="selected-scenario" hidden></aside>
+      <p class="scope" data-en="A shared claim link includes the proof example only. Your inputs stay private.">קישור לטענה כולל רק את דוגמת ההוכחה. הנתונים שלכם נשארים פרטיים.</p>
     </div>
     <article id="evidence" class="paper" aria-live="polite"></article>
   </div>
   <section class="limits">
     <h2 data-en="What the proofs cover">מה כוללות ההוכחות?</h2>
+    <p data-en="Section 248 does not explicitly name dependant supplements. The model includes both. The official example covers a spouse. We have not found an equivalent official example for children.">סעיף 248 אינו מזכיר במפורש את תוספות התלויים. המודל כולל את שתיהן. הדוגמה הרשמית מתייחסת לבן או בת זוג. לא מצאנו דוגמה רשמית מקבילה לילדים.</p>
+    <a href="review.html#pension" data-en="Review the evidence for seniority and dependants">בדיקת המקורות לוותק ותלויים</a>
     <p data-en="The checks assume a full pension. Seniority applies to dependant supplements and deferral applies to the personal amount including the age supplement. Starting components round to whole shekels. The two general proofs cover both wage assumptions (₪13,566 and ₪13,769) and both age-80 options.">החישובים מניחים זכאות לקצבה מלאה. תוספת הוותק חלה גם על תוספות התלויים. הדחייה חלה על הקצבה האישית כולל תוספת הגיל. רכיבי הבסיס מעוגלים לשקל. שתי ההוכחות הכלליות מכסות את שתי הנחות השכר (13,566 ו־13,769 ₪) ואת שתי החלופות לתוספת מגיל 80.</p>
     <p data-en="Eligibility, partial pensions and changes to other benefits remain outside the model. Lean checks the encoded formulas. People still need to verify how those formulas represent the law.">המודל אינו קובע זכאות ואינו כולל קצבה חלקית או שינויים בהטבות אחרות. Lean בודקת את הנוסחאות שקודדו. עדיין נדרשת בדיקה אנושית של התאמת הנוסחאות לחוק.</p>
     <div class="sources">
       <a href="https://github.com/matanpaul/lean-israel-law/blob/main/blocks/old-age-pension.md" data-en="Open questions ↗">שאלות פתוחות ↗</a>
-      <a href="bills.html#bill-380" data-en="Bill 380">הצעה 380</a>
-      <a href="bills.html#bill-381" data-en="Bill 381">הצעה 381</a>
-      <a href="bills.html#bill-743" data-en="Bill 743">הצעה 743</a>
+      <a data-bill="380" href="bills.html#bill-380" data-en="Bill 380">הצעה 380</a>
+      <a data-bill="381" href="bills.html#bill-381" data-en="Bill 381">הצעה 381</a>
+      <a data-bill="743" href="bills.html#bill-743" data-en="Bill 743">הצעה 743</a>
     </div>
   </section>
 </div>
-<script type="module" src="claims.js?v=0b12547ad8"></script>
+<script type="application/json" id="pension-catalog">{"version":1,"resource":"old-age-pension","review":"pending","modelRevision":"2026-01-01.2","bills":[{"billId":2245935,"pr":359,"knesset":26,"billNumber":380,"sourceHead":"5e4c18bb2c43b186dcd044fcfee83b34e4402c89","scan":{"date":"2026-12-12","runId":"49006377431","baseline":"i283836_internal","tested":956,"lostTargets":0,"proposedPairs":524,"missing":0},"pdf":"https://fs.knesset.gov.il/26/law/26_lst_16561917.pdf","href":"2245935.json"},{"billId":2246155,"pr":402,"knesset":26,"billNumber":381,"sourceHead":"a1dce0bdb39176dab71c0e20dba84d498ea1eea7","scan":{"date":"2026-12-12","runId":"49006377431","baseline":"i283836_internal","tested":956,"lostTargets":0,"proposedPairs":524,"missing":0},"pdf":"https://fs.knesset.gov.il/26/law/26_lst_16562148.pdf","href":"2246155.json"},{"billId":2246035,"pr":601,"knesset":26,"billNumber":743,"sourceHead":"9534e87c738e45aa7e2be9e409d871214e87d35c","scan":{"date":"2026-12-12","runId":"49006377431","baseline":"i283836_internal","tested":956,"lostTargets":0,"proposedPairs":524,"missing":0},"pdf":"https://fs.knesset.gov.il/26/law/26_lst_16768234.pdf","href":"2246035.json"}]}</script>
+<script type="module" src="claims.js?v=c059fbf9b3"></script>
 
 </main>
 <footer>

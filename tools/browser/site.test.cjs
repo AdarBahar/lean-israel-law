@@ -524,9 +524,79 @@ test("missing text shards leave title and alias search available", async t => {
 });
 
 for (const lang of ["he","en"]) {
+  test(lang + " pension simulator is reachable from the homepage and calculator tabs", async t => {
+    const page = await open(t,lang,"");
+    const card = page.locator('.shortcuts a[href="impact.html"]');
+    await checkLayout(page);
+    for (const width of [390,1360]) {
+      await page.setViewportSize({width,height:844});
+      const preview = async name => {
+        if (process.env.PENSION_PREVIEWS) await page.screenshot({
+          path: path.join(process.env.PENSION_PREVIEWS, lang+"-"+name+"-"+width+".png")});
+      };
+      await preview("home");
+      await card.click();
+      await page.waitForSelector(".amount-row");
+      assert.deepEqual(await page.locator(".amount-row a").evaluateAll(nodes =>
+        nodes.map(a=>a.textContent.match(/\d+/)[0])),["380","381","743"]);
+      assert.equal(page.url(),base+"impact.html");
+      assert.equal(await page.getAttribute("html","lang"),lang);
+      await page.click('a[href="rules.html#pension"]');
+      await page.waitForSelector('#choices [data-rule="pension"][aria-current]');
+      const tabs = page.locator("#choices a");
+      assert.equal(await tabs.count(),5);
+      const simulator = tabs.last();
+      await page.evaluate(() => document.fonts.ready);
+      const box = await simulator.boundingBox();
+      assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width);
+      assert.ok(box.y + box.height <= (await page.locator(".result").boundingBox()).y);
+      assert.equal(await simulator.getAttribute("href"),"impact.html");
+      assert.equal(await simulator.innerText(),lang === "he" ? "סימולטור קצבאות" : "Pension simulator");
+      await preview("calculators");
+      await simulator.click();
+      await page.waitForSelector(".amount-row");
+      assert.equal(page.url(),base+"impact.html");
+      assert.equal(await page.getAttribute("html","lang"),lang);
+      await page.goto(base);
+    }
+  });
+
+  test(lang + " search ranks modeled topics on the parent law and keeps other matches", async t => {
+    const p = await open(t,lang,"");
+    await p.fill("#home-q",lang==="he"?"קצבת זקנה":"pension");
+    await p.press("#home-q","Enter");
+    const first=p.locator("td.instrument").first();
+    const pension=first.locator('[data-model="pension"]');
+    await pension.waitFor();
+    assert.match(await first.innerText(),/חוק הביטוח הלאומי/);
+    await checkLayout(p);
+    await first.locator("summary").click();
+    await first.locator('[data-model="children"]').waitFor();
+    for(const query of ["קצבת אזרח ותיק","קצבת זיקנה","סעיף 244","סעיף 248 לחוק הביטוח הלאומי","Bill 381","פ/380/26","2246035","פנסיה"]){
+      await p.fill("#q",query);
+      await pension.waitFor();
+      assert.equal(await p.locator('[data-model="pension"]').count(),1);
+    }
+    await p.waitForSelector(".body-match");
+    for(const [query,key] of [["קצבת ילדים","children"],["income support","support"],["נקודות זיכוי","tax"]]){
+      await p.fill("#q",query);
+      await first.locator('[data-model="'+key+'"] a[href="rules.html#'+key+'"]').waitFor();
+    }
+    await p.fill("#q","פ/381/25");
+    assert.equal(await p.locator(".model-links").count(),0);
+    await p.fill("#q","סעיף 244 לפקודת מס הכנסה");
+    assert.equal(await p.locator(".model-links").count(),0);
+    await p.fill("#q","pension");
+    await p.selectOption("#filter","clear");
+    assert.equal(await p.locator(".model-links").count(),0);
+    await p.selectOption("#filter","");
+    await pension.locator('a[href="impact.html"]').click();
+    await p.waitForSelector(".amount-row");
+  });
+
   test(lang + " pension comparisons, sandbox and share round trip", async t => {
     const p = await open(t,lang,"rules.html");
-    await p.click('a[href="impact.html"]');
+    await p.click('#choices a[href="impact.html"]');
     await p.waitForSelector(".amount-row");
     const capture = async name => {
       await p.evaluate(() => document.fonts.ready);
@@ -615,7 +685,8 @@ async function briefPreview(page,lang,name,width) {
 for (const lang of ["he","en"]) {
   test(lang+" legislative impact and simulator agree",async t=>{
     const p=await open(t,lang,"index.html");
-    await p.click('a[href="bills.html"]');
+    await p.click('.examples a[href*="קצבת"]');
+    await p.click('td.instrument a[href="bills.html"]');
     await p.waitForSelector(".pay");
     assert.equal(await p.innerText("#gap"),money(2327));
     await briefPreview(p,lang,"bills",1360);
@@ -624,8 +695,18 @@ for (const lang of ["he","en"]) {
       await p.click('[data-profile="'+profile+'"]');
       assert.equal(await p.innerText("#gap"),money(gap));
     }
-    await p.click('#comparison a[href="#bill-381"]');
+    await p.click('#comparison a[href$="#bill-381"]');
     await p.waitForSelector("#bill-381[open]");
+    await p.click('[data-profile="solo"]');
+    assert.equal(await p.innerText("#gap"),money(0));
+    await p.goBack();
+    await p.waitForSelector('[data-profile="couple"][aria-pressed=true]');
+    assert.equal(await p.innerText("#gap"),money(565));
+    await p.goForward();
+    await p.waitForSelector('[data-profile="solo"][aria-pressed=true]');
+    assert.equal(await p.innerText("#gap"),money(0));
+    await p.goBack();
+    await p.waitForSelector('[data-profile="couple"][aria-pressed=true]');
     await briefPreview(p,lang,"amendment",390);
     await p.reload();
     await p.waitForSelector("#bill-381[open]");
@@ -635,6 +716,35 @@ for (const lang of ["he","en"]) {
     await p.click("#simulator");
     await p.waitForSelector(".amount-row");
     assert.deepEqual(await p.locator(".amount-row .line:first-child bdi").allTextContents(),expected);
+  });
+
+  test(lang+" bill search and edited scenarios round trip through the amendment",async t=>{
+    const p=await open(t,lang,"laws.html?q=381");
+    await p.click('td.instrument a[href="bills.html#bill-381"]');
+    await p.waitForSelector("#bill-381[open]");
+    const bill=JSON.parse(read("api/v1/pensions.json")).bills.find(b=>b.billNumber===381);
+    const links=await p.locator("#bill-381 a").evaluateAll(nodes=>nodes.map(n=>n.href));
+    assert.ok(links.includes(bill.pdf));
+    assert.ok(links.some(url=>url.endsWith("/"+bill.sourceHead)));
+    assert.ok((await p.innerText("#bill-381")).includes(String(bill.scan.tested)));
+    await p.click("#simulator");
+    await p.fill("[name=years]","11");
+    await p.fill("[name=delay]","3");
+    await p.selectOption("[name=kids]","1");
+    await p.selectOption("[name=wage]","13566");
+    await p.check("[name=older]");
+    await p.check("[name=keep]");
+    const amounts=await p.locator(".amount-row .line:first-child bdi").allTextContents();
+    await p.click('.amount-row a[href*="bill-381"]');
+    await p.waitForSelector("#bill-381[open]");
+    assert.equal(new URL(p.url()).search,"");
+    assert.deepEqual(await p.locator(".pay bdi:first-of-type").allTextContents(),amounts);
+    await p.click("#simulator");
+    await p.waitForSelector(".amount-row");
+    assert.deepEqual(await p.locator(".amount-row .line:first-child bdi").allTextContents(),amounts);
+    await p.goto(base+"bills.html#scenario&kids=-2");
+    await p.waitForSelector("#scenario:not(:empty)");
+    assert.equal(await p.isVisible(".brief-grid"),false);
   });
 }
 
@@ -664,4 +774,87 @@ for(const lang of ["he","en"]) {
     await p.waitForSelector(".pay");
     assert.equal(await p.innerText("#gap"),money(0));
   });
+
+  test(lang+" keep personal scenarios separate from claim examples and shared links",async t=>{
+    const p=await open(t,lang,"bills.html?household=couple");
+    await p.click("#checks-link");
+    await p.waitForSelector("#selected-scenario");
+    assert.match(await p.innerText("#selected-scenario"),/565/);
+    assert.equal(await p.innerText(".stat bdi"),money(2327));
+    await p.click('#checks [href="#highest"]');
+    await p.waitForSelector('#checks [href="#highest"][aria-current]');
+    assert.ok(await p.locator("#checks [aria-current]").evaluate(a=>a===document.activeElement));
+    await p.reload();
+    await p.waitForSelector("#selected-scenario");
+    await p.keyboard.press("Tab");
+    await p.keyboard.press("Enter");
+    assert.equal(await p.evaluate(()=>document.activeElement.id),"main");
+    assert.equal(new URL(p.url()).hash,"#highest");
+    assert.equal(await p.innerText(".stat bdi"),money(3442));
+    await p.click("#lang");
+    assert.match(await p.innerText("#selected-scenario"),/565/);
+    await p.click("#back-comparison");
+    await p.waitForSelector('[data-profile="couple"][aria-pressed=true]');
+    assert.equal(await p.innerText("#gap"),money(565));
+    await p.click("#simulator");
+    await p.selectOption("[name=wage]","13566");
+    await p.fill("[name=years]","12");
+    const expected=await p.locator(".amount-row .line:first-child bdi").allTextContents();
+    await p.click('#distribution a[href*="claims.html"]');
+    await p.waitForSelector('#checks [href^="#no-loss"][aria-current]');
+    await p.click('#checks [href^="#highest"]');
+    await p.waitForSelector('#checks [href^="#highest"][aria-current]');
+    await p.evaluate(()=>Object.defineProperty(navigator,"clipboard",{
+      value:{writeText:url=>{window.shared=url;}}}));
+    await p.click("#copy-claim");
+    assert.equal(await p.evaluate(()=>window.shared),base+"claims.html#highest");
+    await p.click('[data-bill="381"]');
+    await p.waitForSelector("#bill-381[open]");
+    assert.deepEqual(await p.locator(".pay bdi:first-of-type").allTextContents(),expected);
+  });
+
+  test(lang+" claim checks connect to search and the human review question",async t=>{
+    const p=await open(t,lang,"laws.html?q=pension");
+    await p.click('td.instrument a[href="claims.html"]');
+    await p.waitForSelector(".stat");
+    await checkLayout(p);
+    await p.click('.limits a[href="review.html#pension"]');
+    await p.waitForSelector('#model-links a[href="claims.html"]',{state:"attached"});
+    assert.equal(await p.inputValue("#question"),"pension");
+    assert.equal(await p.locator('#model-links a[href="bills.html"]').count(),1);
+  });
 }
+
+test("Live Knesset API matches the rendered comparison and catalog", async t=>{
+  const page=await open(t,"en","impact.html");
+  await page.waitForSelector(".amount-row");
+  const estimates=await page.evaluate(async()=>{
+    const {compare}=await import("./api/v1/pension.js");
+    const root=new URL("./api/v1/",location.href);
+    const {bills}=await (await fetch(new URL("pensions.json",root))).json();
+    const results=[];
+    for (const bill of bills) {
+      const doc=await (await fetch(new URL(bill.href,root))).json();
+      const data=compare(bill.billId,{older:false,partner:true,kids:2,years:0,delay:0});
+      if (doc.pr!==data.pr || doc.billId!==bill.billId || doc.sourceHead!==data.sourceHead ||
+          doc.modelRevision!==data.modelRevision || data.wage!==13769 ||
+          !data.assumptions.seniorityOnChildren || !doc.examples.some(row=>
+        row.proposedILS===data.proposedILS && row.todayILS===data.todayILS))
+        throw new Error("API report and module disagree");
+      results.push(data.proposedILS);
+    }
+    return results;
+  });
+  assert.deepEqual(await page.locator(".amount-row .line:first-child bdi").allTextContents(),
+    [3924,...estimates].map(money));
+  await page.fill("[name=years]","25");
+  await page.selectOption("[name=kids]","0");
+  const couple=await page.evaluate(async()=>{
+    const {compare}=await import("./api/v1/pension.js");
+    return compare(2246035,{older:false,partner:true,kids:0,years:25,delay:0});
+  });
+  const today=page.locator(".amount-row").first();
+  assert.equal(await today.locator(".line:first-child bdi").innerText(),money(couple.todayILS));
+  assert.equal(await today.locator(".alternative bdi").innerText(),
+    money(couple.alternatives.withoutSeniorityOnDependants.todayILS));
+});

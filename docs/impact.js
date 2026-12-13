@@ -1,7 +1,11 @@
 import {monthly, policies, scan, unit} from "./pension-model.js?v=2026-01-01.2";
+import {contextLink} from "./pension-links.js";
 
 const $ = id => document.getElementById(id);
 const form = $("facts");
+const bills = JSON.parse($("pension-catalog").textContent).bills;
+const billNumber = q => bills.find(b=>b.billId===q.bill).billNumber;
+for (const b of bills) $("preset").add(new Option(b.billNumber,b.pr));
 const fields = form.elements;
 const tr = (he,en) => document.documentElement.lang === "he" ? he : en;
 const fmt = n => n.toLocaleString("en-US");
@@ -58,6 +62,7 @@ function render() {
   $("distribution").replaceChildren();
   $("readings").hidden = true;
   $("share").disabled=invalidLink || !form.checkValidity();
+  $("comparison-links").hidden=$("share").disabled || mode!=="bills";
   if (invalidLink) {
     $("answer").textContent=tr("הקישור מכיל ערכים לא תקינים. אפסו את הנתונים כדי להתחיל מחדש.",
       "This scenario link contains invalid inputs. Reset the inputs to start again.");
@@ -70,6 +75,8 @@ function render() {
   const f={older:checked("older"),partner:checked("partner"),kids:number("kids"),
     years:number("years"),delay:number("delay")};
   const wage=number("wage"), keep=checked("keep");
+  const context={f,wage,keep};
+  $("compare-bills").href=contextLink("bills",context);
   $("readings").hidden = false;
   $("age-note").hidden = mode !== "bills";
   const custom={basis:fields.basis.value,cap:number("cap")};
@@ -79,7 +86,7 @@ function render() {
   const amounts=list.map(q=>monthly(q,f,wage,keep));
   const max=Math.max(...amounts);
   const name=q=>q===law?tr("היום","Today"):q===custom?tr("התיקון שלכם","Your amendment"):
-    '<a href="https://github.com/sefer-hachukim/laws/pull/'+q.pr+'">'+tr("הצעה","Bill")+' '+q.bill+' ↗</a>';
+    '<a href="'+contextLink("bills",context,"bill-"+billNumber(q))+'">'+tr("הצעה","Bill")+' '+billNumber(q)+'</a>';
   const rows=list.map((q,i)=>{
     const delta=Math.round(amounts[i]/unit)-Math.round(amounts[0]/unit);
     const change=delta===0?"±₪0":(delta>0?"+":"−")+"₪"+fmt(Math.abs(delta));
@@ -116,7 +123,7 @@ function render() {
     $("distribution").innerHTML=`<h2>${tr("האם מישהו מקבל פחות?","Would anyone receive less?")}</h2>
       <p>${tr("בכל שלוש ההצעות הוכח ב־Lean שהסכום לא יורד לכל משק בית במודל, בשתי הנחות השכר ובשתי האפשרויות לתוספת הגיל. הפרשנות המשפטית ממתינה לבדיקה.",
       "Lean proves that all three drafts preserve or raise the amount for every household in this model under either wage and either age supplement option. The legal interpretation awaits review.")}</p>
-      <a class="link" href="https://github.com/matanpaul/lean-israel-law/blob/main/IlLaw/PensionImpact.lean">${tr("להוכחה","Read the proof")} ↗</a>`;
+      <a class="link" href="${contextLink("claims",context,"no-loss")}">${tr("בדיקת הטענה וההוכחה","Check the claim and proof")} →</a>`;
   } else {
     const {less,same,more,worst,best}=scan(custom,wage,keep);
     const example=(label,x)=>`<p><strong>${label}</strong> <bdi dir="ltr">${cash(x.before)} → ${cash(x.after)}</bdi><br>${describe(x.f)}</p>`;
