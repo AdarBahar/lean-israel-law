@@ -1,0 +1,79 @@
+{
+  "source": "R2967520L25:ed605c6d6c5297fdd9bf88c73430ae208d3a4af7f2739075aefabd13333d3d7f",
+  "quote": "במהלך שנת עבודתו הראשונה - של יום אחד בשל כל חודש עבודה;",
+  "effect": "Dismissal notice of at least one day per month of work meets the minimum length §4(1) sets for a wage employee dismissed during the first year of work.",
+  "limits": "Wage-employee status follows §12 of the Severance Pay Law and is an input. Counts the month of notice as a month of work, as in the companion §3(1) draft; whether only completed or partial months count is unresolved. Covers length only, not the written form and dates of §2(c). Excludes §4(2)-(4), §3 salaried employees, §5 resignation, §10 exceptions, §12 better rights and §13(b) regulations. A failed test leaves other grounds open.",
+  "facts": {
+    "wageEarner": "Bool",
+    "monthOfWork": "Nat",
+    "noticeDays": "Nat"
+  },
+  "when": "wageEarner and monthOfWork >= 1 and monthOfWork <= 12 and noticeDays >= monthOfWork",
+  "requires": "noticeDays >= 1",
+  "examples": [
+    {
+      "input": {
+        "wageEarner": true,
+        "monthOfWork": 1,
+        "noticeDays": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "wageEarner": true,
+        "monthOfWork": 12,
+        "noticeDays": 12
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "wageEarner": true,
+        "monthOfWork": 12,
+        "noticeDays": 11
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "wageEarner": true,
+        "monthOfWork": 5,
+        "noticeDays": 8
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "wageEarner": true,
+        "monthOfWork": 13,
+        "noticeDays": 14
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "wageEarner": false,
+        "monthOfWork": 3,
+        "noticeDays": 3
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "wageEarner": true,
+        "monthOfWork": 4,
+        "noticeDays": 3
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "wageEarner": true,
+        "monthOfWork": 0,
+        "noticeDays": 0
+      },
+      "supports": false
+    }
+  ]
+}
