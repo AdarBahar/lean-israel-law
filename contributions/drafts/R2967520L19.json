@@ -1,0 +1,79 @@
+{
+  "source": "R2967520L19:ed605c6d6c5297fdd9bf88c73430ae208d3a4af7f2739075aefabd13333d3d7f",
+  "quote": "במהלך ששת חודשי עבודתו הראשונים - של יום אחד בשל כל חודש עבודה;",
+  "effect": "Dismissal notice of at least one day per month of work meets the minimum length §3(1) sets for a salaried employee dismissed during the first six months.",
+  "limits": "Salaried status follows §12 of the Severance Pay Law and is an input. Counts the month of notice as a month of work, consistent with §3(2) giving 6 days at the start of month seven; whether completed or partial months count is unresolved. Covers length only, not the written form and dates of §2(c). Excludes §3(2)-(3), §4 wage employees, §5 resignation, §10 exceptions, §12 better rights and §13(b) regulations. A failed test leaves other grounds open.",
+  "facts": {
+    "salaried": "Bool",
+    "monthOfWork": "Nat",
+    "noticeDays": "Nat"
+  },
+  "when": "salaried and monthOfWork >= 1 and monthOfWork <= 6 and noticeDays >= monthOfWork",
+  "requires": "noticeDays >= 1",
+  "examples": [
+    {
+      "input": {
+        "salaried": true,
+        "monthOfWork": 1,
+        "noticeDays": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "salaried": true,
+        "monthOfWork": 6,
+        "noticeDays": 6
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "salaried": true,
+        "monthOfWork": 6,
+        "noticeDays": 5
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "salaried": true,
+        "monthOfWork": 4,
+        "noticeDays": 10
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "salaried": true,
+        "monthOfWork": 7,
+        "noticeDays": 7
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "salaried": false,
+        "monthOfWork": 3,
+        "noticeDays": 3
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "salaried": true,
+        "monthOfWork": 3,
+        "noticeDays": 2
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "salaried": true,
+        "monthOfWork": 0,
+        "noticeDays": 0
+      },
+      "supports": false
+    }
+  ]
+}
