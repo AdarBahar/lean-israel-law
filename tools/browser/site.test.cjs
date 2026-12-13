@@ -798,6 +798,88 @@ for (const lang of ["he","en"]) {
   });
 }
 
+for(const lang of ["he","en"]) {
+  test(lang+" claim evidence, direct links and reproducible example",async t=>{
+    const p=await open(t,lang,"bills.html");
+    await p.click(".check-cta");
+    await p.waitForSelector("#evidence .stat");
+    assert.equal(await p.innerText(".stat bdi"),money(2327));
+    assert.deepEqual(await p.locator(".witness bdi").allTextContents(),[6209,8536].map(money));
+    await briefPreview(p,lang,"claims",1360);
+    await briefPreview(p,lang,"claims",390);
+    await p.click('#checks a[href="#no-loss"]');
+    await p.waitForSelector('#checks [href="#no-loss"][aria-current]');
+    assert.equal(await p.innerText(".stat bdi"),"3 / 3");
+    await briefPreview(p,lang,"guarantee",1360);
+    await p.click('#checks a[href="#highest"]');
+    await p.waitForSelector('#checks [href="#highest"][aria-current]');
+    await p.evaluate(()=>Object.defineProperty(navigator,"clipboard",{
+      value:{writeText:url=>{window.shared=url;}}}));
+    await p.click("#copy-claim");
+    assert.equal(await p.evaluate(()=>window.shared),base+"claims.html#highest");
+    await p.reload();
+    await p.waitForSelector("#evidence .stat");
+    assert.deepEqual(await p.locator(".witness bdi").allTextContents(),[3442,3442,2754].map(money));
+    await p.click('#evidence a[href*="household=solo"]');
+    await p.waitForSelector(".pay");
+    assert.equal(await p.innerText("#gap"),money(0));
+  });
+
+  test(lang+" keep personal scenarios separate from claim examples and shared links",async t=>{
+    const p=await open(t,lang,"bills.html?household=couple");
+    await p.click("#checks-link");
+    await p.waitForSelector("#selected-scenario");
+    assert.match(await p.innerText("#selected-scenario"),/565/);
+    assert.equal(await p.innerText(".stat bdi"),money(2327));
+    await p.click('#checks [href="#highest"]');
+    await p.waitForSelector('#checks [href="#highest"][aria-current]');
+    assert.ok(await p.locator("#checks [aria-current]").evaluate(a=>a===document.activeElement));
+    await p.reload();
+    await p.waitForSelector("#selected-scenario");
+    await p.keyboard.press("Tab");
+    await p.keyboard.press("Enter");
+    assert.equal(await p.evaluate(()=>document.activeElement.id),"main");
+    assert.equal(new URL(p.url()).hash,"#highest");
+    assert.equal(await p.innerText(".stat bdi"),money(3442));
+    await p.click("#lang");
+    assert.match(await p.innerText("#selected-scenario"),/565/);
+    await p.click("#back-comparison");
+    await p.waitForSelector('[data-profile="couple"][aria-pressed=true]');
+    assert.equal(await p.innerText("#gap"),money(565));
+    await p.click("#simulator");
+    await p.selectOption("[name=wage]","13566");
+    await p.fill("[name=years]","12");
+    const expected=await p.locator(".amount-row .line:first-child bdi").allTextContents();
+    await p.click('#distribution a[href*="claims.html"]');
+    await p.waitForSelector('#checks [href^="#no-loss"][aria-current]');
+    await p.click('#checks [href^="#highest"]');
+    await p.waitForSelector('#checks [href^="#highest"][aria-current]');
+    await p.evaluate(()=>Object.defineProperty(navigator,"clipboard",{
+      value:{writeText:url=>{window.shared=url;}}}));
+    await p.click("#copy-claim");
+    assert.equal(await p.evaluate(()=>window.shared),base+"claims.html#highest");
+    await p.click('[data-bill="381"]');
+    await p.waitForSelector("#bill-381[open]");
+    assert.deepEqual(await p.locator(".pay bdi:first-of-type").allTextContents(),expected);
+  });
+
+  test(lang+" claim checks connect to search and the human review question",async t=>{
+    const p=await open(t,lang,"laws.html?q=pension");
+    await p.waitForSelector(".primary-tool");
+    assert.equal(await p.locator('a[href="claims.html"]:visible').count(),0);
+    await p.locator(".law-toggle").first().press("Space");
+    await p.locator('.law-tools a[href="claims.html"]').waitFor();
+    await checkLayout(p);
+    await p.click('.law-tools a[href="claims.html"]');
+    await p.waitForSelector(".stat");
+    await checkLayout(p);
+    await p.click('.limits a[href="review.html#pension"]');
+    await p.waitForSelector('#model-links a[href="claims.html"]',{state:"attached"});
+    assert.equal(await p.inputValue("#question"),"pension");
+    assert.equal(await p.locator('#model-links a[href="bills.html"]').count(),1);
+  });
+}
+
 test("Live Knesset API matches the rendered comparison and catalog", async t=>{
   const page=await open(t,"en","impact.html");
   await page.waitForSelector(".amount-row");

@@ -123,7 +123,7 @@ function render() {
     $("distribution").innerHTML=`<h2>${tr("האם מישהו מקבל פחות?","Would anyone receive less?")}</h2>
       <p>${tr("בכל שלוש ההצעות הוכח ב־Lean שהסכום לא יורד לכל משק בית במודל, בשתי הנחות השכר ובשתי האפשרויות לתוספת הגיל. הפרשנות המשפטית ממתינה לבדיקה.",
       "Lean proves that all three drafts preserve or raise the amount for every household in this model under either wage and either age supplement option. The legal interpretation awaits review.")}</p>
-      <a class="link" href="https://github.com/matanpaul/lean-israel-law/blob/main/IlLaw/PensionImpact.lean">${tr("להוכחה","Read the proof")} ↗</a>`;
+      <a class="link" href="${contextLink("claims",context,"no-loss")}">${tr("בדיקת הטענה וההוכחה","Check the claim and proof")} →</a>`;
   } else {
     const {less,same,more,worst,best}=scan(custom,wage,keep);
     const example=(label,x)=>`<p><strong>${label}</strong> <bdi dir="ltr">${cash(x.before)} → ${cash(x.after)}</bdi><br>${describe(x.f)}</p>`;

@@ -81,6 +81,7 @@ function load(scroll=true) {
     return;
   }
   const context=state.context || sample("family");
+  $("checks-link").href=contextLink("claims",context,"same");
   show(context);
   documents(context);
   const bill=selected(state.anchor);

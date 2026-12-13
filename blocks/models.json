@@ -3,7 +3,7 @@
     "key": "pension", "lawId": 2000198, "sections": ["1","2","244","247א","248","249"],
     "label": ["קצבת אזרח ותיק", "Old-age pension"],
     "aliases": ["קצבת זקנה","קצבת זיקנה","קצבאות זקנה","קצבת אזרחים ותיקים","אזרח ותיק","פנסיה","תוספת ותק","ביטוח לאומי","pension","national insurance","pension simulator"],
-    "links": {"compare":"bills.html","simulate":"impact.html","calculator":"rules.html#pension","review":"review.html#pension"},
+    "links": {"compare":"bills.html","simulate":"impact.html","claims":"claims.html","calculator":"rules.html#pension","review":"review.html#pension"},
     "calculatorLabel": ["תוספת ותק","Seniority"],
     "catalog": "api/v1/pensions.json"
   },
