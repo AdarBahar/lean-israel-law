@@ -187,7 +187,10 @@ select:hover { border-color: var(--blue) }
 .tablebox tr:hover { background: var(--hero) }
 @media (min-width: 821px) {
   .laws .tablebox .instrument { width: 38%; padding-inline-start: 1.4rem }
-  .laws .tablebox .source { width: 17% }
+  .laws .tablebox .num {padding-inline:.6rem}
+  .laws .tablebox th {padding-block:.85rem}
+  .laws .tablebox td {padding-block:.9rem}
+  .laws .tablebox .source { width: 1%; text-align: end; white-space: nowrap }
 }
 .tablebox .sources { gap: .4rem .9rem; font-size: .9rem }
 .cell-label { display: none }
@@ -211,13 +214,32 @@ select:hover { border-color: var(--blue) }
 .reports .tablebox :is(th,td) { padding-inline: clamp(.65rem, 1vw, 1.2rem) }
 .reports .site { min-width: 6rem }
 .tablebox small { display: block; color: var(--muted); font-size: .8rem; margin-top: .3rem }
-.tablebox .model-links {display:flex;gap:.15rem .85rem;flex-wrap:wrap;align-items:center;margin:.55rem 0;font-size:.92rem}
-.model-links strong {width:100%;color:var(--ink);font-weight:600}
-.tablebox .model-links a {min-height:30px}
-.tablebox .law-status {font-size:.8rem;margin-top:.3rem;color:var(--muted)}
-.law-status details {margin:.35rem 0 .65rem;padding:0;border:none}
-.law-status summary {font-size:.88rem;color:var(--link);cursor:pointer;justify-content:start}
-@media (pointer:coarse) { .tablebox .model-links a {min-height:44px} }
+.tablebox a.law-title {font-weight:580;color:var(--ink)}
+.tablebox a.law-title:hover {color:var(--link)}
+.tablebox a.primary-tool {display:flex;align-items:center;gap:.42rem;width:fit-content;
+  min-height:28px;margin-top:.2rem;font-size:.91rem;font-weight:550}
+.primary-tool span {font-size:1.1rem}
+.tablebox .law-toggle {font-size:.88rem;font-weight:520;gap:.75rem;color:var(--body);
+  background:var(--page);border:1px solid var(--line);border-radius:9px;padding:.5rem .8rem;min-height:38px}
+.law-toggle::after {content:"";width:.48rem;height:.48rem;flex:none;border:solid currentColor;
+  border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+.law-toggle[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
+.tablebox .law-toggle:is(:hover,[aria-expanded=true]) {color:var(--link);border-color:var(--edge);background:var(--ice)}
+.tablebox .law-detail td {background:var(--page);padding:1.15rem 1.4rem}
+.law-panel {display:flex;gap:1.5rem;align-items:start;font-size:.9rem}
+.law-panel > div {flex:1;min-width:0}
+.law-panel > .law-tools {flex:1.65}
+.law-panel strong,.law-tools label {font-size:.9rem;font-weight:600;color:var(--ink)}
+.law-tools label {display:flex;align-items:center;gap:.75rem}
+.law-tools select {appearance:auto;max-width:100%;width:auto;height:auto;min-width:0;min-height:36px;
+  border-radius:8px;padding:.25rem .5rem;font-size:.92rem}
+.tablebox .law-panel :is(.sources,.model-links) {display:flex;align-items:center;flex-wrap:wrap;
+  gap:.1rem 1.15rem;margin-top:.35rem;white-space:normal;justify-content:start}
+.law-panel a {display:inline-flex;align-items:center;min-height:30px}
+.law-status {margin-top:.55rem;font-size:.86rem;line-height:1.7;color:var(--body)}
+@media (pointer:coarse) {
+  .tablebox .law-toggle,.tablebox a.primary-tool,.law-panel a,.law-tools select {min-height:44px}
+}
 
 @media (min-width: 1540px) {
   .page-art { width: 835px; inset-inline-end: calc(50% - 810px); mask-image: linear-gradient(90deg, transparent, black 15% 58%, transparent 95%) }
@@ -308,7 +330,18 @@ select:hover { border-color: var(--blue) }
   .tablebox .sources { justify-content: end; white-space: nowrap }
   .browse .tablebox tr .instrument, .browse .tablebox tr .cited_name, .browse .tablebox tr .name { order: -1; padding: .1rem 0 .75rem; margin-bottom: .5rem; font-size: 1.05rem; border-bottom: 1px solid var(--line); text-align: start }
   :is(.instrument,.cited_name,.name) .cell-label { display: none }
-  .laws .browse .tablebox tr td.instrument {display:block}
+  .laws .browse .tablebox tr td.instrument {display:block;margin:0;padding:0;border:none}
+  .laws .browse .tablebox tr:not(.is-open) td.num {display:none}
+  .laws .browse .tablebox tr td.source {order:-1;justify-content:start;padding:.6rem 0 0}
+  .laws .tablebox .source .cell-label {display:none}
+  .laws .browse .tablebox tr.is-open {border-radius:12px 12px 0 0}
+  .laws .browse .tablebox tr.is-open td.source {margin-bottom:.6rem}
+  .laws .tablebox tbody tr.law-detail {margin-top:-1rem;border-radius:0 0 12px 12px;
+    background:var(--page);border-top:0;padding:1rem}
+  .laws .browse .tablebox .law-detail td {display:block;text-align:start;padding:0}
+  .law-panel {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+  .law-panel > div + div {border-top:1px solid var(--line);padding-top:.85rem}
+  .law-tools select {font-size:1rem}
 }
 @media (max-width: 740px) {
   :root { --gutter: clamp(18px, 5.4vw, 40px) }
