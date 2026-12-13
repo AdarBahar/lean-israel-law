@@ -603,3 +603,37 @@ for (const lang of ["he","en"]) {
     assert.ok(await p.isDisabled("#share"));
   });
 }
+
+test("Live Knesset API matches the rendered comparison and catalog", async t=>{
+  const page=await open(t,"en","impact.html");
+  await page.waitForSelector(".amount-row");
+  const estimates=await page.evaluate(async()=>{
+    const {compare}=await import("./api/v1/pension.js");
+    const root=new URL("./api/v1/",location.href);
+    const {bills}=await (await fetch(new URL("pensions.json",root))).json();
+    const results=[];
+    for (const bill of bills) {
+      const doc=await (await fetch(new URL(bill.href,root))).json();
+      const data=compare(bill.billId,{older:false,partner:true,kids:2,years:0,delay:0});
+      if (doc.pr!==data.pr || doc.billId!==bill.billId || doc.sourceHead!==data.sourceHead ||
+          doc.modelRevision!==data.modelRevision || data.wage!==13769 ||
+          !data.assumptions.seniorityOnChildren || !doc.examples.some(row=>
+        row.proposedILS===data.proposedILS && row.todayILS===data.todayILS))
+        throw new Error("API report and module disagree");
+      results.push(data.proposedILS);
+    }
+    return results;
+  });
+  assert.deepEqual(await page.locator(".amount-row .line:first-child bdi").allTextContents(),
+    [3924,...estimates].map(money));
+  await page.fill("[name=years]","25");
+  await page.selectOption("[name=kids]","0");
+  const couple=await page.evaluate(async()=>{
+    const {compare}=await import("./api/v1/pension.js");
+    return compare(2246035,{older:false,partner:true,kids:0,years:25,delay:0});
+  });
+  const today=page.locator(".amount-row").first();
+  assert.equal(await today.locator(".line:first-child bdi").innerText(),money(couple.todayILS));
+  assert.equal(await today.locator(".alternative bdi").innerText(),
+    money(couple.alternatives.withoutSeniorityOnDependants.todayILS));
+});
