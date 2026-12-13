@@ -1,0 +1,63 @@
+{
+  "source": "R3104344L116:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "שהוגשה לאחר שחלפו שנים עשר חדשים מיום תחילת העילה",
+  "effect": "The regional labour court may not hear a claim whose cause lies in sections 9ג to 9ו if it was filed after twelve months from the day the cause began.",
+  "limits": "Models only subsection (ב), not the exclusive jurisdiction in (א). daysAfterYearDeadline is 0 on or before the last day of the twelve months and counts days after it. Assumes the cause start day and the Gregorian month count (Interpretation Law §3, §10(ב)) are already settled. Does not decide when a cause begins, tolling, extension of time or claims outside 9ג to 9ו. A false result leaves other grounds open.",
+  "facts": {
+    "causeInSections9gTo9v": "Bool",
+    "inRegionalCourt": "Bool",
+    "daysAfterYearDeadline": "Nat"
+  },
+  "when": "causeInSections9gTo9v and inRegionalCourt and daysAfterYearDeadline > 0",
+  "requires": "daysAfterYearDeadline > 0",
+  "examples": [
+    {
+      "input": {
+        "causeInSections9gTo9v": true,
+        "inRegionalCourt": true,
+        "daysAfterYearDeadline": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "causeInSections9gTo9v": true,
+        "inRegionalCourt": true,
+        "daysAfterYearDeadline": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "causeInSections9gTo9v": true,
+        "inRegionalCourt": true,
+        "daysAfterYearDeadline": 200
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "causeInSections9gTo9v": false,
+        "inRegionalCourt": true,
+        "daysAfterYearDeadline": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "causeInSections9gTo9v": true,
+        "inRegionalCourt": false,
+        "daysAfterYearDeadline": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "causeInSections9gTo9v": true,
+        "inRegionalCourt": true,
+        "daysAfterYearDeadline": 3
+      },
+      "supports": true
+    }
+  ]
+}
