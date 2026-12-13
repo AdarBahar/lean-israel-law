@@ -150,11 +150,50 @@
 
   const lawIndex = new Map();
   const matchedAliases = new Map();
+  const topicsByLaw = new Map();
+  const topicMatches = new Map();
+
+  // Topics are search aids. They never add an instrument or suppress full-text hits.
+  function indexTopics() {
+    for (const topic of JSON.parse($("#models").textContent)) {
+      const list = topicsByLaw.get(topic.lawId) || [];
+      topic.names = [...topic.label, ...topic.aliases].map(normalize);
+      list.push(topic);
+      topicsByLaw.set(topic.lawId, list);
+    }
+  }
+
+  function matchTopics(query, sameTitle) {
+    topicMatches.clear();
+    if (!query) return;
+    // A number alone is a bill identifier only on an exact match. A section
+    // number must be qualified to avoid treating every "1" as a law search.
+    const bill = query.match(/^(?:(?:הצעת חוק|הצעה|bill)\s*#?\s*|פ\s*\/\s*)?(\d+)(?:\s*\/\s*(\d+))?$/);
+    const section = query.match(/^(.*?)\s*(?:סעיף|section|§)\s*(\d+[א-ת]?)(?:\s+(.+))?$/);
+    const qualifier = section && (section[1] || section[3] || "").replace(/^ל(?=חוק|פקודת)/,"");
+    for (const [id, topics] of topicsByLaw) {
+      const matches = [];
+      for (const topic of topics) {
+        const proposal = bill && topic.bills?.find(b => (
+          String(b.billNumber) === bill[1] || String(b.billId) === bill[1]) &&
+          (!bill[2] || String(b.knesset) === bill[2]));
+        if (proposal || topic.names.some(sameTitle) || (section && topic.sections.includes(section[2])
+            && (!qualifier || topic.names.includes(qualifier) || topic.title?.includes(qualifier)))) {
+          matches.push({topic, proposal});
+        }
+      }
+      if (matches.length) topicMatches.set(id, matches);
+    }
+  }
 
   function indexLaws() {
+    indexTopics();
     for (const row of data) {
       // Wikisource subpages can share their parent law's ID.
       const names = row[0].includes("/") ? [] : lawAliases.get(row[2]) || [];
+      if (!row[0].includes("/")) {
+        for (const topic of topicsByLaw.get(row[2]) || []) topic.title = normalize(row[0]);
+      }
       lawIndex.set(row, {
         titles: [normalize(row[0]), normalize(row[1] || "")],
         aliases: names.map(name => ({ name, key: normalize(name) }))
@@ -261,10 +300,11 @@
 
   function searchLaws(query, terms, tests) {
     const sameTitle = searchTest(query, true);
+    matchTopics(query, sameTitle);
     updateTextSearch(query, terms, sameTitle);
     matchedAliases.clear();
     if (!terms.length) return rows;
-    const official = [], alternate = [], exactAlias = [], partial = [];
+    const official = [], alternate = [], exactAlias = [], modeled = [], partial = [];
     for (const row of rows) {
       const { titles, aliases } = lawIndex.get(row);
       if (titles.includes(query)) {
@@ -273,6 +313,10 @@
       }
       if (titles.some(sameTitle)) {
         alternate.push(row);
+        continue;
+      }
+      if (!row[0].includes("/") && topicMatches.has(row[2])) {
+        modeled.push(row);
         continue;
       }
       const missing = tests.filter(test => !titles.some(test));
@@ -285,7 +329,7 @@
       if (direct) exactAlias.push(row);
       else partial.push(row);
     }
-    const titles = official.concat(alternate, exactAlias, partial);
+    const titles = official.concat(alternate, exactAlias, modeled, partial);
     const seen = new Set(titles);
     const body = rows.filter(row => matchedText.has(row) && !seen.has(row));
     if (!$("#sort").value) body.sort((a,b) => matchedText.get(b).score - matchedText.get(a).score);
@@ -314,16 +358,42 @@
   }
 
   const tracked = laws ? JSON.parse($("#validation").textContent) : {};
-  // Legacy calculators only have partial scope, without a section-level ledger.
-  // Citation proofs, AI reports and open issues do not establish either status.
-  const coverage = new Map([
-    [2000198, {models: [["children","קצבת ילדים","Child allowance"], ["pension","אזרח ותיק","Old-age pension"]]}],
-    [2000193, {models: [["support","הבטחת הכנסה לזוג","Couple income support"]]}],
-    [2000944, {models: [["tax","נקודות זיכוי","Tax credits"]]}]
-  ]);
-  function lawStatus(row) {
-    const record = row[0].includes("/") ? null : coverage.get(row[2]);
-    const status = el("small", null, "law-status");
+  // Keep the selection when the background text index finishes or language changes.
+  const expanded = new Map();
+  let lastSearch;
+
+  function actionsFor({topic, proposal}) {
+    const labels = {
+      simulate: ["סימולטור", "Simulator"],
+      calculator: topic.calculatorLabel || ["מחשבון", "Calculator"],
+      compare: proposal ? ["הצעה "+proposal.billNumber, "Bill "+proposal.billNumber] :
+        ["השוואת הצעות", "Compare bills"],
+      claims: ["בדיקת טענות", "Claim checks"],
+      review: ["בדיקת הנחות", "Review assumptions"]
+    };
+    return Object.entries(topic.links).map(([kind, target]) => {
+      let href = target;
+      if (kind === "compare" && proposal) href += "#bill-"+proposal.billNumber;
+      return {href, labels:labels[kind]};
+    });
+  }
+
+  function primaryTool(match) {
+    const {topic} = match;
+    const actions = actionsFor(match);
+    const query = normalize(q.value);
+    const requested = actions.find(a => a.labels.some(name =>
+      query===normalize(name) || query.endsWith(" "+normalize(name))));
+    const action = requested || actions[0];
+    if (!action) return null;
+    const node = link(action.href, tr(...topic.label)+" · "+tr(...action.labels), "primary-tool");
+    node.dataset.model = topic.key;
+    node.append(el("span", tr("←","→")));
+    return node;
+  }
+
+  function lawStatus(row, hasModels) {
+    const status = el("div", null, "law-status");
     const law = tracked[row[2]];
     if (law?.title === row[0]) {
       const count = n => el("bdi", n+"/"+law.total);
@@ -331,17 +401,84 @@
         tr("אישור אנושי ","Human approval "),count(law.human),el("br"),
         tr("השוואת AI ","AI comparison "),count(law.compared),el("br"),
         tr("סעיפים עם הוכחה ב־Lean ","Sections with a Lean proof "),count(law.modeled));
-      return status;
-    }
-    status.append(tr("טרם תועדה בדיקה אנושית מלאה","No full human review recorded"), el("br"));
-    if (!record?.models) {
-      status.append(tr("טרם תועד מודל ב־Lean","No Lean model recorded"));
     } else {
-      status.append(tr("מידול חלקי ב־Lean","Partial Lean model"));
-      for (const [id, he, en] of record.models)
-        status.append(" · ", link("rules.html#"+id,tr(he,en),"link"));
+      status.append(tr("טרם תועדה בדיקה אנושית מלאה","No full human review recorded"), el("br"),
+        hasModels ? tr("מידול חלקי ב־Lean","Partial Lean model") :
+          tr("טרם תועד מודל ב־Lean","No Lean model recorded"));
     }
     return status;
+  }
+
+  function modelTools(row, topics, matches) {
+    const tools = el("div", null, "law-tools");
+    const group = el("div", null, "model-links");
+    const show = topic => {
+      expanded.set(row, topic.key);
+      group.dataset.model = topic.key;
+      const hit = matches.find(m => m.topic === topic);
+      group.replaceChildren(...actionsFor(hit || {topic}).map(a => link(a.href,tr(...a.labels))));
+    };
+    const selected = topics.find(t => t.key === expanded.get(row)) || matches[0]?.topic || topics[0];
+    if (topics.length === 1) {
+      tools.append(el("strong",tr(...selected.label)));
+    } else {
+      const label = el("label", tr("נושא","Topic"));
+      const select = el("select");
+      for (const t of topics) select.add(new Option(tr(...t.label),t.key,false,t===selected));
+      select.onchange = () => show(topics[select.selectedIndex]);
+      label.append(select);
+      tools.append(label);
+    }
+    show(selected);
+    tools.append(group);
+    return tools;
+  }
+
+  function lawActions(row, line) {
+    const parent = !row[0].includes("/");
+    const topics = (parent && topicsByLaw.get(row[2])) || [];
+    const matches = (parent && topicMatches.get(row[2])) || [];
+    const primary = matches.length === 1 && primaryTool(matches[0]);
+    if (primary) line.cells[0].append(primary);
+    const label = topics.length ? tr("כלים ומקורות","Tools & sources") : tr("פרטים ומקורות","Details & sources");
+    const toggle = el("button", label, "law-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-label",label+" · "+row[0]);
+    const cell = line.insertCell();
+    cell.className = "source";
+    cell.append(toggle);
+    let detail;
+    function setOpen(open) {
+      toggle.setAttribute("aria-expanded",String(open));
+      line.classList.toggle("is-open",open);
+      if (!open) {
+        expanded.delete(row);
+        detail?.remove();
+        return;
+      }
+      detail = el("tr", null, "law-detail");
+      const full = detail.insertCell();
+      full.colSpan = columns.length;
+      const panel = el("div", null, "law-panel");
+      if (topics.length) panel.append(modelTools(row,topics,matches));
+      else expanded.set(row,null);
+      const refs = el("div");
+      refs.append(el("strong",tr("מקורות","Sources")), sources(row));
+      if (primary && matchedText.has(row)) refs.append(evidenceText(matchedText.get(row)));
+      const review = el("div");
+      review.append(el("strong",tr("מצב הבדיקה","Review status")), lawStatus(row,topics.length));
+      panel.append(refs,review);
+      full.append(panel);
+      line.after(detail);
+      detail.onkeydown = e => {
+        if (e.key === "Escape") {
+          setOpen(false);
+          toggle.focus();
+        }
+      };
+    }
+    toggle.onclick = () => setOpen(!expanded.has(row));
+    setOpen(expanded.has(row));
   }
 
   function sources(row) {
@@ -537,7 +674,7 @@
       { title: tr("הפניות שנבדקו", "Refs checked"), cls: "num", value: r => fmt(r[4]) },
       { title: tr("סעיפים חסרים", "Missing sections"), cls: "num flag", value: r => r[5] || "—" },
       { title: tr("שמות שלא זוהו", "Unresolved titles"), cls: "num flag", value: r => r[6] || "—" },
-      { title: tr("מקורות", "Sources"), cls: "source", value: sources }
+      { title: tr("אפשרויות", "Actions"), cls: "source" }
     ];
     rows = data.filter(filters[$("#filter").value] || (() => true));
     rows.sort(sorts[$("#sort").value] || ((a, b) => b[4] - a[4]));
@@ -545,7 +682,7 @@
 
   function urlFor(n) {
     const url = new URL(location.href);
-    for (const input of document.querySelectorAll(".browse input, .browse select")) {
+    for (const input of document.querySelectorAll(".browse input[id], .browse select[id]")) {
       if (input.value) url.searchParams.set(input.id, input.value);
       else url.searchParams.delete(input.id);
     }
@@ -590,6 +727,7 @@
     const head = table.createTHead().insertRow();
     for (const col of columns) {
       const th = el("th", col.title, col.cls);
+      if (laws && col.cls === "source") th.replaceChildren(el("span",col.title,"sr"));
       th.scope = "col";
       head.append(th);
     }
@@ -597,21 +735,25 @@
     for (const row of visible) {
       const line = body.insertRow();
       for (const col of columns) {
+        if (laws && col.cls === "source") {
+          lawActions(row,line);
+          continue;
+        }
         const cell = line.insertCell();
         cell.className = col.cls;
         const value = col.value(row);
         const content = el("bdi");
-        content.append(value);
+        const instrument = laws && col.cls === "instrument";
+        content.append(instrument ? link(wiki(row[0]),value,"law-title") : value);
         if (!laws && col === columns[0]) content.append(evidenceLink($("#type").value, row));
-        if (laws && col.cls === "instrument" && matchedAliases.has(row)) {
+        if (instrument && matchedAliases.has(row)) {
           const hint = el("small", tr("נמצא לפי ", "Matched on "));
           hint.append(el("bdi", matchedAliases.get(row)));
           content.append(hint);
         }
-        if (laws && col.cls === "instrument") {
-          if (matchedText.has(row)) content.append(evidenceText(matchedText.get(row)));
-          content.append(lawStatus(row));
-        }
+        if (instrument && matchedText.has(row) &&
+            (row[0].includes("/") || topicMatches.get(row[2])?.length !== 1))
+          content.append(evidenceText(matchedText.get(row)));
         cell.append(el("span", col.title, "cell-label"), content);
       }
     }
@@ -635,7 +777,13 @@
     });
     const pages = Math.ceil(filtered.length / pageSize);
     if (!laws || pending !== "loading") page = Math.max(1, Math.min(pages, Math.trunc(page)));
-    history.replaceState(null, "", urlFor(page));
+    const startReview = laws && !lastSearch && params.get("view")==="review";
+    const url = urlFor(page);
+    if (startReview) url.searchParams.delete("view");
+    if (lastSearch !== url.search) expanded.clear();
+    if (startReview && query && filtered.length===1) expanded.set(filtered[0],null);
+    lastSearch = url.search;
+    history.replaceState(null, "", url);
     const start = (page - 1) * pageSize;
     const visible = filtered.slice(start, start + pageSize);
     const line = el("div", null, "result-line");

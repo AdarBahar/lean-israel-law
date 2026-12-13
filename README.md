@@ -43,6 +43,20 @@ The sandbox samples 2,232 scenarios without population weights or a general guar
 
 ## Find a law by topic
 
+Search for [קצבת אזרח ותיק](https://matanpaul.github.io/lean-israel-law/laws.html?q=קצבת+אזרח+ותיק),
+`pension`, `סעיף 244`, or `פ/381/26` to reach the relevant tools on the
+National Insurance Law result. The title opens the source text. A single
+matching topic gets one shortcut. Expand **Tools & sources** to switch
+topics, see all available actions and check review status. Other instruments
+matching the text remain searchable.
+
+To add a modeled topic, register its parent Knesset ID, section labels,
+Hebrew and English names, aliases and available local links in
+[`blocks/models.json`](blocks/models.json). Optional catalogs supply public
+bill numbers, Knesset terms and internal IDs. The site build validates
+parent instruments and page paths. The Live Knesset scan reads the same
+section list for model rechecks. Rebuild with `python3 tools/make-site.py --ui-only`.
+
 Try [צוואה](https://matanpaul.github.io/lean-israel-law/laws.html?q=צוואה)
 to find חוק הירושה by words in its sections. If you know the common name,
 [חוק הלאום](https://matanpaul.github.io/lean-israel-law/laws.html?q=חוק+הלאום)

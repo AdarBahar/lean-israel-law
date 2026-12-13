@@ -10,13 +10,14 @@
     <h2 data-en="Validate and formalize a law">בדיקת חוק ומידול ב־Lean</h2>
     <p data-en="Start with any law, even if our checks flagged nothing. You can review the whole text or focus on one section.">אפשר לבחור כל חוק, גם אם הבדיקות לא העלו ממצאים. תוכלו לבדוק את החוק כולו או להתמקד בסעיף אחד.</p>
     <form action="laws.html" class="rv-actions">
+      <input type="hidden" name="view" value="review">
       <label class="search">
         <span class="sr" data-en="Search by Hebrew title or keyword">חיפוש לפי שם או מילת מפתח</span>
         <input type="search" name="q" dir="auto" placeholder="למשל חוק הלאום" data-placeholder="Try חוק הלאום">
       </label>
       <button type="submit" class="rv-btn" id="pick-law" data-en="Check law status">בדיקת מצב החוק</button>
     </form>
-    <p data-en="Each result shows human review and Lean coverage separately. Select Validate &amp; formalize to start.">לכל תוצאה מוצגים בנפרד מצב הבדיקה האנושית והיקף המידול ב־Lean. להתחלה לחצו על ״בדיקה ומידול״.</p>
+    <p data-en="Open a result’s details to see human review and Lean coverage. Choose Validate &amp; formalize to start.">פתחו את פרטי התוצאה כדי לראות את מצב הבדיקה האנושית והיקף המידול ב־Lean. להתחלה לחצו על ״בדיקה ומידול״.</p>
     <div id="progress-list"></div>
     <details id="law-work">
       <summary data-en="Law details and review instructions">פרטי החוק והנחיות לבדיקה</summary>

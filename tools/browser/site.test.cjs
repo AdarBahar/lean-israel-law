@@ -68,6 +68,29 @@ async function rejects(page) {
   for (const id of ["#steps", "#proof", "#statement"]) assert.equal(await page.textContent(id), "");
 }
 
+async function checkLawPanel(page) {
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [821, 1170, 1440]) {
+    await page.setViewportSize({width, height:850});
+    const positions = await page.evaluate(() => {
+      const panel = document.querySelector(".law-panel");
+      // Measure the visible text. The topic label also contains a taller select.
+      const textCenter = node => {
+        const range = document.createRange();
+        const first = node.firstChild;
+        range.selectNodeContents(first.nodeType === Node.TEXT_NODE ? first : first.firstChild);
+        const {top, height} = range.getClientRects()[0];
+        return top + height / 2;
+      };
+      return [0,1].map(index => [...panel.children].map(col => textCenter(col.children[index])));
+    });
+    for (const row of positions) {
+      assert.equal(row.length, 3);
+      assert.ok(Math.max(...row)-Math.min(...row) <= 1, "Misaligned panel at "+width+"px: "+row);
+    }
+  }
+}
+
 async function checkLayout(page) {
   await page.evaluate(() => document.fonts.ready);
   const art = page.locator(".page-heading .page-art");
@@ -303,7 +326,7 @@ test("Hebrew spelling variants preserve the law, source and results across filte
   const title = "פקודת המסים (גביה)";
   const first = page.locator("td.instrument").first();
   const titleText = () => first.evaluate(cell => cell.querySelector("bdi").firstChild.textContent);
-  const source = page.locator("td.source").first().locator("a").first();
+  const source = first.locator("a.law-title");
   const status = page.locator(".result-line [role=status]");
   const settled = () => page.waitForFunction(() =>
     !document.querySelector(".result-line [role=status]")?.textContent.includes("מחפשים") &&
@@ -480,8 +503,12 @@ for (const language of ["he", "en"]) {
     await page.fill("#law-title","");
     assert.ok(await page.isHidden("#law-issue"));
     await page.goto(base+"laws.html?q="+encodeURIComponent("חוק הביטוח הלאומי"));
-    await page.waitForSelector('.law-status a[href="rules.html#children"]');
-    assert.match(await page.innerText(".law-status:has(a)"), /Partial Lean model|מידול חלקי/);
+    await page.waitForSelector(".law-toggle");
+    assert.equal(await page.locator(".primary-tool").count(),0);
+    await page.locator(".law-toggle").first().click();
+    await page.selectOption(".law-tools select","children");
+    await page.waitForSelector('.law-tools a[href="rules.html#children"]');
+    assert.match(await page.innerText(".law-status"), /Partial Lean model|מידול חלקי/);
   });
 }
 
@@ -524,9 +551,96 @@ test("missing text shards leave title and alias search available", async t => {
 });
 
 for (const lang of ["he","en"]) {
+  test(lang + " pension simulator is reachable from the homepage and calculator tabs", async t => {
+    const page = await open(t,lang,"");
+    const card = page.locator('.shortcuts a[href="impact.html"]');
+    await checkLayout(page);
+    for (const width of [390,1360]) {
+      await page.setViewportSize({width,height:844});
+      const preview = async name => {
+        if (process.env.PENSION_PREVIEWS) await page.screenshot({
+          path: path.join(process.env.PENSION_PREVIEWS, lang+"-"+name+"-"+width+".png")});
+      };
+      await preview("home");
+      await card.click();
+      await page.waitForSelector(".amount-row");
+      assert.deepEqual(await page.locator(".amount-row a").evaluateAll(nodes =>
+        nodes.map(a=>a.textContent.match(/\d+/)[0])),["380","381","743"]);
+      assert.equal(page.url(),base+"impact.html");
+      assert.equal(await page.getAttribute("html","lang"),lang);
+      await page.click('a[href="rules.html#pension"]');
+      await page.waitForSelector('#choices [data-rule="pension"][aria-current]');
+      const tabs = page.locator("#choices a");
+      assert.equal(await tabs.count(),5);
+      const simulator = tabs.last();
+      await page.evaluate(() => document.fonts.ready);
+      const box = await simulator.boundingBox();
+      assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width);
+      assert.ok(box.y + box.height <= (await page.locator(".result").boundingBox()).y);
+      assert.equal(await simulator.getAttribute("href"),"impact.html");
+      assert.equal(await simulator.innerText(),lang === "he" ? "סימולטור קצבאות" : "Pension simulator");
+      await preview("calculators");
+      await simulator.click();
+      await page.waitForSelector(".amount-row");
+      assert.equal(page.url(),base+"impact.html");
+      assert.equal(await page.getAttribute("html","lang"),lang);
+      await page.goto(base);
+    }
+  });
+
+  test(lang + " search ranks modeled topics on the parent law and keeps other matches", async t => {
+    const p = await open(t,lang,"");
+    await p.fill("#home-q",lang==="he"?"קצבת זקנה":"pension");
+    await p.press("#home-q","Enter");
+    const first=p.locator("td.instrument").first();
+    const pension=first.locator('[data-model="pension"]');
+    await pension.waitFor();
+    assert.match(await first.innerText(),/חוק הביטוח הלאומי/);
+    assert.equal(await first.locator("a.primary-tool").count(),1);
+    assert.equal(await p.locator(".law-detail").count(),0);
+    await checkLayout(p);
+    const toggle=p.locator(".law-toggle").first();
+    await toggle.press("Enter");
+    await p.waitForSelector(".law-detail");
+    assert.equal(await toggle.getAttribute("aria-expanded"),"true");
+    assert.equal(await p.inputValue(".law-tools select"),"pension");
+    await checkLawPanel(p);
+    await p.selectOption(".law-tools select","children");
+    await p.waitForSelector('.law-detail [data-model="children"]');
+    await checkLayout(p);
+    await p.click("#lang");
+    assert.equal(await p.inputValue(".law-tools select"),"children");
+    assert.equal(new URL(p.url()).searchParams.has(""),false);
+    await p.click("#lang");
+    await p.locator(".law-tools a").first().press("Escape");
+    assert.equal(await toggle.getAttribute("aria-expanded"),"false");
+    assert.ok(await toggle.evaluate(el=>document.activeElement===el));
+    for(const query of ["קצבת אזרח ותיק","קצבת זיקנה","סעיף 244","סעיף 248 לחוק הביטוח הלאומי","Bill 381","פ/380/26","2246035","פנסיה"]){
+      await p.fill("#q",query);
+      await pension.waitFor();
+      assert.equal(await p.locator('[data-model="pension"]').count(),1);
+    }
+    await p.waitForSelector(".body-match");
+    for(const [query,key] of [["קצבת ילדים","children"],["income support","support"],["נקודות זיכוי","tax"]]){
+      await p.fill("#q",query);
+      await first.locator('a[data-model="'+key+'"][href="rules.html#'+key+'"]').waitFor();
+    }
+    await p.fill("#q","פ/381/25");
+    assert.equal(await p.locator(".primary-tool").count(),0);
+    await p.fill("#q","סעיף 244 לפקודת מס הכנסה");
+    assert.equal(await p.locator(".primary-tool").count(),0);
+    await p.fill("#q","pension");
+    await p.selectOption("#filter","clear");
+    assert.equal(await p.locator(".primary-tool").count(),0);
+    await p.selectOption("#filter","");
+    await toggle.click();
+    await p.locator('.law-detail a[href="impact.html"]').click();
+    await p.waitForSelector(".amount-row");
+  });
+
   test(lang + " pension comparisons, sandbox and share round trip", async t => {
     const p = await open(t,lang,"rules.html");
-    await p.click('a[href="impact.html"]');
+    await p.click('#choices a[href="impact.html"]');
     await p.waitForSelector(".amount-row");
     const capture = async name => {
       await p.evaluate(() => document.fonts.ready);
