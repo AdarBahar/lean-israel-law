@@ -942,3 +942,37 @@ test("Live Knesset API matches the rendered comparison and catalog", async t=>{
   assert.equal(await today.locator(".alternative bdi").innerText(),
     money(couple.alternatives.withoutSeniorityOnDependants.todayILS));
 });
+
+for (const lang of ["he","en"]) {
+  test(lang+" homepage thanks merged community authors and respects opt-outs",async t=>{
+    const p=await open(t,lang,"index.html");
+    const endpoint="https://api.github.com/repos/matanpaul/lean-israel-law/pulls?*";
+    const entry=(number,login,extra={})=>({number,merged_at:"2026-12-13",base:{ref:"main"},
+      user:{login,type:"User"},labels:[],...extra});
+    let calls=0;
+    await p.route(endpoint,route=>{
+      calls++;
+      return route.fulfill({headers:{"access-control-allow-origin":"*"},json:[
+        entry(21,"author"),entry(22,"author"),entry(23,"other"),entry(24,"matanpaul"),
+        entry(25,"ignored",{merged_at:null}),entry(26,"optout",{labels:[{name:"no-homepage-credit"}]}),
+        entry(27,"bot",{user:{login:"bot",type:"Bot"}}),entry(28,"bad/path"),
+        entry(29,"staged",{base:{ref:"dev"}})
+      ]});
+    });
+    await p.setViewportSize({width:375,height:850});
+    await p.reload();
+    await p.waitForSelector("#community li");
+    assert.deepEqual(await p.locator("#community li a").allTextContents(),["@author","#21","#22","@other","#23"]);
+    assert.equal(await p.getAttribute("#community li a:nth-child(2)","href"),"https://github.com/matanpaul/lean-israel-law/pull/21");
+    assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+    await p.click("#lang");
+    await p.reload();
+    await p.waitForSelector("#community li");
+    assert.equal(calls,1);
+    await p.evaluate(()=>sessionStorage.clear());
+    await p.route(endpoint,r=>r.fulfill({status:403,headers:{"access-control-allow-origin":"*"}}));
+    await p.reload();
+    assert.ok(await p.isVisible("#community > a"));
+    assert.equal(await p.locator("#community li").count(),0);
+  });
+}

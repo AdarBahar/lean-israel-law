@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Homepage credits link recent contributors to merged drafts and code.
+- עמוד הבית מציג את שמות המשתמש של תורמי הקהילה וקישורים לתרומות שמוזגו.
+
 ## 2026-12-13
 
 - בדיקת שלוש טענות על הקצבאות עם קישורים להוכחות ולדוגמה נגדית.
