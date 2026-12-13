@@ -1,0 +1,43 @@
+{
+  "source": "R2934042L15:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "והגדרה זו תחול גם על תקנות שהותקנו לפי אותו חיקוק",
+  "effect": "Carry the defined meaning into regulations made under this enactment.",
+  "limits": "Assumes the same term. Grammatical derivatives and contextual incompatibility require a reader.",
+  "facts": {
+    "definedInParent": "Bool",
+    "madeUnderParent": "Bool",
+    "override": "Bool",
+    "incompatible": "Bool"
+  },
+  "when": "definedInParent and madeUnderParent and not override and not incompatible",
+  "requires": "madeUnderParent",
+  "examples": [
+    {
+      "input": {
+        "definedInParent": true,
+        "madeUnderParent": true,
+        "override": false,
+        "incompatible": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "definedInParent": true,
+        "madeUnderParent": false,
+        "override": false,
+        "incompatible": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "definedInParent": true,
+        "madeUnderParent": true,
+        "override": true,
+        "incompatible": false
+      },
+      "supports": false
+    }
+  ]
+}

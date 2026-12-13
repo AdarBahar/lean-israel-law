@@ -1,0 +1,31 @@
+{
+  "source": "R2934042L117:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "להחיות דבר שלא היה לו תוקף",
+  "effect": "Rule out revival by the repeal alone.",
+  "limits": "Only paragraph 1. A separate revival provision, past acts and accrued rights require review.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "repealAlone": "Bool",
+    "inForceAtRepeal": "Bool"
+  },
+  "when": "defaultsApply and repealAlone and not inForceAtRepeal",
+  "requires": "not inForceAtRepeal",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "repealAlone": true,
+        "inForceAtRepeal": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "repealAlone": true,
+        "inForceAtRepeal": true
+      },
+      "supports": false
+    }
+  ]
+}

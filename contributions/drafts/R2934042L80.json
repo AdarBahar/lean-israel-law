@@ -1,0 +1,34 @@
+{
+  "source": "R2934042L80:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "במהירות הראויה ולחזור ולעשותו מזמן לזמן",
+  "effect": "Require repeated performance when the circumstances demand it.",
+  "limits": "Covers a duty only. The appropriate speed and the need for repetition are external judgments.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "duty": "Bool",
+    "timeSpecified": "Bool",
+    "repetitionNeeded": "Bool"
+  },
+  "when": "defaultsApply and duty and not timeSpecified and repetitionNeeded",
+  "requires": "not timeSpecified",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "duty": true,
+        "timeSpecified": false,
+        "repetitionNeeded": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "duty": true,
+        "timeSpecified": true,
+        "repetitionNeeded": true
+      },
+      "supports": false
+    }
+  ]
+}

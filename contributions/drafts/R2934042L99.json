@@ -1,0 +1,31 @@
+{
+  "source": "R2934042L99:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "ככל שאלה לא נקבעו בחיקוק",
+  "effect": "Infer authority to set a missing working procedure.",
+  "limits": "Only §17(a). Applies to the unregulated part. No inference about reasonable ancillary powers under §17(b).",
+  "facts": {
+    "defaultsApply": "Bool",
+    "qualifyingPower": "Bool",
+    "procedureSetByLaw": "Bool"
+  },
+  "when": "defaultsApply and qualifyingPower and not procedureSetByLaw",
+  "requires": "not procedureSetByLaw",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "qualifyingPower": true,
+        "procedureSetByLaw": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "qualifyingPower": true,
+        "procedureSetByLaw": true
+      },
+      "supports": false
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "source": "R2934042L126:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "הנוסח החדש מחייב",
+  "effect": "Use the new version for the pre-state English law.",
+  "limits": "The existence of a qualifying new text under the cited §16 is supplied. Other language disputes excluded.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "englishOriginal": "Bool",
+    "preState": "Bool",
+    "newVersionUnder16": "Bool"
+  },
+  "when": "defaultsApply and englishOriginal and preState and newVersionUnder16",
+  "requires": "newVersionUnder16",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "englishOriginal": true,
+        "preState": true,
+        "newVersionUnder16": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "englishOriginal": true,
+        "preState": true,
+        "newVersionUnder16": false
+      },
+      "supports": false
+    }
+  ]
+}
