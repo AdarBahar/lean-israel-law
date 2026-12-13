@@ -68,6 +68,29 @@ async function rejects(page) {
   for (const id of ["#steps", "#proof", "#statement"]) assert.equal(await page.textContent(id), "");
 }
 
+async function checkLawPanel(page) {
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [821, 1170, 1440]) {
+    await page.setViewportSize({width, height:850});
+    const positions = await page.evaluate(() => {
+      const panel = document.querySelector(".law-panel");
+      // Measure the visible text. The topic label also contains a taller select.
+      const textCenter = node => {
+        const range = document.createRange();
+        const first = node.firstChild;
+        range.selectNodeContents(first.nodeType === Node.TEXT_NODE ? first : first.firstChild);
+        const {top, height} = range.getClientRects()[0];
+        return top + height / 2;
+      };
+      return [0,1].map(index => [...panel.children].map(col => textCenter(col.children[index])));
+    });
+    for (const row of positions) {
+      assert.equal(row.length, 3);
+      assert.ok(Math.max(...row)-Math.min(...row) <= 1, "Misaligned panel at "+width+"px: "+row);
+    }
+  }
+}
+
 async function checkLayout(page) {
   await page.evaluate(() => document.fonts.ready);
   const art = page.locator(".page-heading .page-art");
@@ -581,6 +604,7 @@ for (const lang of ["he","en"]) {
     await p.waitForSelector(".law-detail");
     assert.equal(await toggle.getAttribute("aria-expanded"),"true");
     assert.equal(await p.inputValue(".law-tools select"),"pension");
+    await checkLawPanel(p);
     await p.selectOption(".law-tools select","children");
     await p.waitForSelector('.law-detail [data-model="children"]');
     await checkLayout(p);
