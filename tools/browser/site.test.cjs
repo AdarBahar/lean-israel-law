@@ -524,9 +524,45 @@ test("missing text shards leave title and alias search available", async t => {
 });
 
 for (const lang of ["he","en"]) {
+  test(lang + " pension simulator is reachable from the homepage and calculator tabs", async t => {
+    const page = await open(t,lang,"");
+    const card = page.locator('.pension-card[href="impact.html"]');
+    assert.match(await card.locator("h2").innerText(),lang === "he" ? /איך הצעות החוק ישפיעו עליכם/ : /How would these bills affect you/);
+    await checkLayout(page);
+    for (const width of [390,1360]) {
+      await page.setViewportSize({width,height:844});
+      const preview = async name => {
+        if (process.env.PENSION_PREVIEWS) await page.screenshot({
+          path: path.join(process.env.PENSION_PREVIEWS, lang+"-"+name+"-"+width+".png")});
+      };
+      await preview("home");
+      await card.click();
+      await page.waitForSelector(".amount-row");
+      assert.equal(page.url(),base+"impact.html");
+      assert.equal(await page.getAttribute("html","lang"),lang);
+      await page.click('a[href="rules.html#pension"]');
+      await page.waitForSelector('#choices [data-rule="pension"][aria-current]');
+      const tabs = page.locator("#choices a");
+      assert.equal(await tabs.count(),5);
+      const simulator = tabs.last();
+      await page.evaluate(() => document.fonts.ready);
+      const box = await simulator.boundingBox();
+      assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width);
+      assert.ok(box.y + box.height <= (await page.locator(".result").boundingBox()).y);
+      assert.equal(await simulator.getAttribute("href"),"impact.html");
+      assert.equal(await simulator.innerText(),lang === "he" ? "סימולטור קצבאות" : "Pension simulator");
+      await preview("calculators");
+      await simulator.click();
+      await page.waitForSelector(".amount-row");
+      assert.equal(page.url(),base+"impact.html");
+      assert.equal(await page.getAttribute("html","lang"),lang);
+      await page.goto(base);
+    }
+  });
+
   test(lang + " pension comparisons, sandbox and share round trip", async t => {
     const p = await open(t,lang,"rules.html");
-    await p.click('a[href="impact.html"]');
+    await p.click('#choices a[href="impact.html"]');
     await p.waitForSelector(".amount-row");
     const capture = async name => {
       await p.evaluate(() => document.fonts.ready);

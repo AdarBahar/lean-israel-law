@@ -109,6 +109,31 @@ footer p { margin-top: .42rem; color: var(--muted); font-size: .9rem }
 .examples { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.08rem; margin-top: 1.13rem; color: var(--muted); font-size: .92rem }
 .examples a { color: var(--link); font-weight: 520 }
 .examples a:hover { text-decoration: underline; text-underline-offset: 3px }
+.pension-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 570px;
+  margin-top: 1.55rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 3px 10px #1a478009;
+}
+.pension-card:hover, .pension-card:focus-visible { border-color: var(--blue) }
+.pension-icon { width: 44px; height: 44px; padding: 10px; background: var(--ice); color: var(--blue); border-radius: 12px }
+.pension-card h2 { font-size: 1.2rem; line-height: 1.25; margin-bottom: .2rem; text-wrap: balance }
+.pension-card span { display: block; color: var(--link); font-size: .94rem; font-weight: 520; text-wrap: balance }
+.pension-card .forward { margin-inline-start: auto; color: var(--blue) }
+@media (max-width: 960px) {
+  .pension-card { gap: .7rem; padding: .9rem; margin-top: 1.2rem; max-width: none }
+  .pension-card h2 { font-size: 1.08rem }
+  .pension-card span { font-size: .88rem }
+}
+@media (max-width: 480px) {
+  .pension-icon { display: none }
+}
 .summary { border-block: 1px solid var(--line); background: var(--surface) }
 .metrics { display: grid; grid-template-columns: repeat(4, 1fr); padding-block: 2.36rem }
 .metrics a { display: grid; grid-template-columns: auto auto; column-gap: 1.12rem; align-items: center; justify-content: center; line-height: 1.2; padding: .1rem .5rem }
