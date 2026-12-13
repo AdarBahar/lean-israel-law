@@ -358,7 +358,11 @@
   }
 
   const tracked = laws ? JSON.parse($("#validation").textContent) : {};
-  function topicLinks({topic, proposal}) {
+  // Keep the selection when the background text index finishes or language changes.
+  const expanded = new Map();
+  let lastSearch;
+
+  function actionsFor({topic, proposal}) {
     const labels = {
       simulate: ["סימולטור", "Simulator"],
       calculator: topic.calculatorLabel || ["מחשבון", "Calculator"],
@@ -367,20 +371,28 @@
       claims: ["בדיקת טענות", "Claim checks"],
       review: ["בדיקת הנחות", "Review assumptions"]
     };
-    const group = el("span", null, "model-links");
-    group.dataset.model = topic.key;
-    group.dir = document.documentElement.dir;
-    group.append(el("strong",tr(...topic.label)));
-    for (const [kind, target] of Object.entries(topic.links)) {
+    return Object.entries(topic.links).map(([kind, target]) => {
       let href = target;
       if (kind === "compare" && proposal) href += "#bill-"+proposal.billNumber;
-      group.append(link(href, tr(...labels[kind]), "link"));
-    }
-    return group;
+      return {href, labels:labels[kind]};
+    });
   }
 
-  function lawStatus(row) {
-    const topics = !row[0].includes("/") && topicsByLaw.get(row[2]);
+  function primaryTool(match) {
+    const {topic} = match;
+    const actions = actionsFor(match);
+    const query = normalize(q.value);
+    const requested = actions.find(a => a.labels.some(name =>
+      query===normalize(name) || query.endsWith(" "+normalize(name))));
+    const action = requested || actions[0];
+    if (!action) return null;
+    const node = link(action.href, tr(...topic.label)+" · "+tr(...action.labels), "primary-tool");
+    node.dataset.model = topic.key;
+    node.append(el("span", tr("←","→")));
+    return node;
+  }
+
+  function lawStatus(row, hasModels) {
     const status = el("div", null, "law-status");
     const law = tracked[row[2]];
     if (law?.title === row[0]) {
@@ -391,25 +403,82 @@
         tr("סעיפים עם הוכחה ב־Lean ","Sections with a Lean proof "),count(law.modeled));
     } else {
       status.append(tr("טרם תועדה בדיקה אנושית מלאה","No full human review recorded"), el("br"),
-        topics ? tr("מידול חלקי ב־Lean","Partial Lean model") :
+        hasModels ? tr("מידול חלקי ב־Lean","Partial Lean model") :
           tr("טרם תועד מודל ב־Lean","No Lean model recorded"));
     }
-    if (topics) {
-      const matches = topicMatches.get(row[2]) || topics.map(topic => ({topic}));
-      // Bound the visible actions even as a law acquires dozens of models.
-      const shown = matches.slice(0,2);
-      status.prepend(...shown.map(topicLinks));
-      const rest = topics.filter(topic => !shown.some(hit => hit.topic === topic));
-      if (rest.length) {
-        const more = el("details");
-        more.append(el("summary",tr("כלים נוספים בחוק","Other tools for this law")+" ("+rest.length+")"));
-        more.addEventListener("toggle", () => {
-          more.append(...rest.map(topic => topicLinks({topic})));
-        }, {once:true});
-        status.children[shown.length-1].after(more);
-      }
-    }
     return status;
+  }
+
+  function modelTools(row, topics, matches) {
+    const tools = el("div", null, "law-tools");
+    const group = el("div", null, "model-links");
+    const show = topic => {
+      expanded.set(row, topic.key);
+      group.dataset.model = topic.key;
+      const hit = matches.find(m => m.topic === topic);
+      group.replaceChildren(...actionsFor(hit || {topic}).map(a => link(a.href,tr(...a.labels))));
+    };
+    const selected = topics.find(t => t.key === expanded.get(row)) || matches[0]?.topic || topics[0];
+    if (topics.length === 1) {
+      tools.append(el("strong",tr(...selected.label)));
+    } else {
+      const label = el("label", tr("נושא","Topic"));
+      const select = el("select");
+      for (const t of topics) select.add(new Option(tr(...t.label),t.key,false,t===selected));
+      select.onchange = () => show(topics[select.selectedIndex]);
+      label.append(select);
+      tools.append(label);
+    }
+    show(selected);
+    tools.append(group);
+    return tools;
+  }
+
+  function lawActions(row, line) {
+    const parent = !row[0].includes("/");
+    const topics = (parent && topicsByLaw.get(row[2])) || [];
+    const matches = (parent && topicMatches.get(row[2])) || [];
+    const primary = matches.length === 1 && primaryTool(matches[0]);
+    if (primary) line.cells[0].append(primary);
+    const label = topics.length ? tr("כלים ומקורות","Tools & sources") : tr("פרטים ומקורות","Details & sources");
+    const toggle = el("button", label, "law-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-label",label+" · "+row[0]);
+    const cell = line.insertCell();
+    cell.className = "source";
+    cell.append(toggle);
+    let detail;
+    function setOpen(open) {
+      toggle.setAttribute("aria-expanded",String(open));
+      line.classList.toggle("is-open",open);
+      if (!open) {
+        expanded.delete(row);
+        detail?.remove();
+        return;
+      }
+      detail = el("tr", null, "law-detail");
+      const full = detail.insertCell();
+      full.colSpan = columns.length;
+      const panel = el("div", null, "law-panel");
+      if (topics.length) panel.append(modelTools(row,topics,matches));
+      else expanded.set(row,null);
+      const refs = el("div");
+      refs.append(el("strong",tr("מקורות","Sources")), sources(row));
+      if (primary && matchedText.has(row)) refs.append(evidenceText(matchedText.get(row)));
+      const review = el("div");
+      review.append(el("strong",tr("מצב הבדיקה","Review status")), lawStatus(row,topics.length));
+      panel.append(refs,review);
+      full.append(panel);
+      line.after(detail);
+      detail.onkeydown = e => {
+        if (e.key === "Escape") {
+          setOpen(false);
+          toggle.focus();
+        }
+      };
+    }
+    toggle.onclick = () => setOpen(!expanded.has(row));
+    setOpen(expanded.has(row));
   }
 
   function sources(row) {
@@ -605,7 +674,7 @@
       { title: tr("הפניות שנבדקו", "Refs checked"), cls: "num", value: r => fmt(r[4]) },
       { title: tr("סעיפים חסרים", "Missing sections"), cls: "num flag", value: r => r[5] || "—" },
       { title: tr("שמות שלא זוהו", "Unresolved titles"), cls: "num flag", value: r => r[6] || "—" },
-      { title: tr("מקורות", "Sources"), cls: "source", value: sources }
+      { title: tr("אפשרויות", "Actions"), cls: "source" }
     ];
     rows = data.filter(filters[$("#filter").value] || (() => true));
     rows.sort(sorts[$("#sort").value] || ((a, b) => b[4] - a[4]));
@@ -613,7 +682,7 @@
 
   function urlFor(n) {
     const url = new URL(location.href);
-    for (const input of document.querySelectorAll(".browse input, .browse select")) {
+    for (const input of document.querySelectorAll(".browse input[id], .browse select[id]")) {
       if (input.value) url.searchParams.set(input.id, input.value);
       else url.searchParams.delete(input.id);
     }
@@ -658,6 +727,7 @@
     const head = table.createTHead().insertRow();
     for (const col of columns) {
       const th = el("th", col.title, col.cls);
+      if (laws && col.cls === "source") th.replaceChildren(el("span",col.title,"sr"));
       th.scope = "col";
       head.append(th);
     }
@@ -665,22 +735,26 @@
     for (const row of visible) {
       const line = body.insertRow();
       for (const col of columns) {
+        if (laws && col.cls === "source") {
+          lawActions(row,line);
+          continue;
+        }
         const cell = line.insertCell();
         cell.className = col.cls;
         const value = col.value(row);
         const content = el("bdi");
-        content.append(value);
+        const instrument = laws && col.cls === "instrument";
+        content.append(instrument ? link(wiki(row[0]),value,"law-title") : value);
         if (!laws && col === columns[0]) content.append(evidenceLink($("#type").value, row));
-        if (laws && col.cls === "instrument" && matchedAliases.has(row)) {
+        if (instrument && matchedAliases.has(row)) {
           const hint = el("small", tr("נמצא לפי ", "Matched on "));
           hint.append(el("bdi", matchedAliases.get(row)));
           content.append(hint);
         }
-        if (laws && col.cls === "instrument") {
-          if (matchedText.has(row)) content.append(evidenceText(matchedText.get(row)));
-        }
+        if (instrument && matchedText.has(row) &&
+            (row[0].includes("/") || topicMatches.get(row[2])?.length !== 1))
+          content.append(evidenceText(matchedText.get(row)));
         cell.append(el("span", col.title, "cell-label"), content);
-        if (laws && col.cls === "instrument") cell.append(lawStatus(row));
       }
     }
     const box = el("div", null, "panel tablebox");
@@ -703,7 +777,13 @@
     });
     const pages = Math.ceil(filtered.length / pageSize);
     if (!laws || pending !== "loading") page = Math.max(1, Math.min(pages, Math.trunc(page)));
-    history.replaceState(null, "", urlFor(page));
+    const startReview = laws && !lastSearch && params.get("view")==="review";
+    const url = urlFor(page);
+    if (startReview) url.searchParams.delete("view");
+    if (lastSearch !== url.search) expanded.clear();
+    if (startReview && query && filtered.length===1) expanded.set(filtered[0],null);
+    lastSearch = url.search;
+    history.replaceState(null, "", url);
     const start = (page - 1) * pageSize;
     const visible = filtered.slice(start, start + pageSize);
     const line = el("div", null, "result-line");

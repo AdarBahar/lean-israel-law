@@ -45,8 +45,10 @@ The sandbox samples 2,232 scenarios without population weights or a general guar
 
 Search for [קצבת אזרח ותיק](https://matanpaul.github.io/lean-israel-law/laws.html?q=קצבת+אזרח+ותיק),
 `pension`, `סעיף 244`, or `פ/381/26` to reach the relevant tools on the
-National Insurance Law result. A tool match does not count as a citation
-or human approval. Other instruments matching the text remain searchable.
+National Insurance Law result. The title opens the source text. A single
+matching topic gets one shortcut. Expand **Tools & sources** to switch
+topics, see all available actions and check review status. Other instruments
+matching the text remain searchable.
 
 To add a modeled topic, register its parent Knesset ID, section labels,
 Hebrew and English names, aliases and available local links in
