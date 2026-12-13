@@ -12,6 +12,12 @@ and English. Most source texts are in Hebrew.
 [Changelog](CHANGELOG.md) ·
 [How it works](https://matanpaul.github.io/lean-israel-law/#method)
 
+## Community contributors
+
+The [homepage](https://matanpaul.github.io/lean-israel-law/#community) automatically
+thanks recent community authors of merged PRs, including code and rule drafts.
+See [credit preferences](CONTRIBUTING.md#homepage-credit) to opt out.
+
 ## Help with one section
 
 [Copy a task for your AI assistant](https://matanpaul.github.io/lean-israel-law/#contribute)

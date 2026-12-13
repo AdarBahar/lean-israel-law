@@ -7,6 +7,19 @@ paste it into your assistant. It will show you one draft and the checks it ran.
 GitHub posts are public. Only share a draft you are comfortable publishing.
 See the [volunteer workflow](AGENTS.md) for the instructions your assistant uses.
 
+## Homepage credit
+
+The homepage links public GitHub usernames to their merged pull requests.
+To opt out, ask a maintainer to label the PR `no-homepage-credit`.
+Maintainers can label before or after merging. Issue-based volunteer credit
+continues to follow each reviewer's explicit choice.
+
+The browser requests the 100 most recently updated closed PRs targeting main
+from GitHub without credentials. It shows up to eight recent external human
+authors and four links each. A tab caches the filtered list for 15 minutes.
+If GitHub is unavailable, visitors can still open the complete PR history.
+A merged draft does not imply that its legal interpretation was validated.
+
 ## Report a finding or review a rule
 
 [Open an issue](https://github.com/matanpaul/lean-israel-law/issues/new)
