@@ -5,7 +5,19 @@
   "modelRevision": "2026-01-01.2",
   "modelDate": "2026-01-01",
   "source": "https://github.com/sefer-hachukim/laws/pull/402",
+  "knesset": 26,
+  "billNumber": 381,
   "sourceHead": "a1dce0bdb39176dab71c0e20dba84d498ea1eea7",
+  "scan": {
+    "date": "2026-12-12",
+    "runId": "49006377431",
+    "baseline": "i283836_internal",
+    "tested": 956,
+    "lostTargets": 0,
+    "proposedPairs": 524,
+    "missing": 0
+  },
+  "pdf": "https://fs.knesset.gov.il/26/law/26_lst_16562148.pdf",
   "review": "pending",
   "scope": "Gross monthly amount assuming full eligibility. No income or eligibility test.",
   "assumptions": {

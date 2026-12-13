@@ -18,6 +18,15 @@ The examples use the §2 wage (₪13,769) and keep=false. Two additional
 Rates are thousandths (200 = 20%).
 The seniority cap is a percentage. The examples assume full eligibility.
 
+Use `billNumber` within `knesset` for display and `billId` for joins. The catalog
+and reports include the original PDF and a dated scan. `scan.tested` and
+`lostTargets` describe replay of previously resolved citations. `proposedPairs`
+and `missing` describe extraction and lookup in the proposed text.
+To refresh, review the source heads in `blocks/pension-sources.json`, then run
+`node tools/pin-pension-scan.mjs path/to/report.json RUN_ID YYYY-MM-DD` on
+the corresponding Live Knesset artifact, followed by `node tools/pension-api.mjs --write`
+and `python3 tools/make-site.py --ui-only`. A changed head stops the import.
+
 ## Interpretation and revision checks
 
 **Seniority on dependants is an assumption.** Section 248 does not explicitly

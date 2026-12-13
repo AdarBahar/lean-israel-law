@@ -7,19 +7,55 @@
     {
       "billId": 2245935,
       "pr": 359,
+      "knesset": 26,
+      "billNumber": 380,
       "sourceHead": "5e4c18bb2c43b186dcd044fcfee83b34e4402c89",
+      "scan": {
+        "date": "2026-12-12",
+        "runId": "49006377431",
+        "baseline": "i283836_internal",
+        "tested": 956,
+        "lostTargets": 0,
+        "proposedPairs": 524,
+        "missing": 0
+      },
+      "pdf": "https://fs.knesset.gov.il/26/law/26_lst_16561917.pdf",
       "href": "2245935.json"
     },
     {
       "billId": 2246155,
       "pr": 402,
+      "knesset": 26,
+      "billNumber": 381,
       "sourceHead": "a1dce0bdb39176dab71c0e20dba84d498ea1eea7",
+      "scan": {
+        "date": "2026-12-12",
+        "runId": "49006377431",
+        "baseline": "i283836_internal",
+        "tested": 956,
+        "lostTargets": 0,
+        "proposedPairs": 524,
+        "missing": 0
+      },
+      "pdf": "https://fs.knesset.gov.il/26/law/26_lst_16562148.pdf",
       "href": "2246155.json"
     },
     {
       "billId": 2246035,
       "pr": 601,
+      "knesset": 26,
+      "billNumber": 743,
       "sourceHead": "9534e87c738e45aa7e2be9e409d871214e87d35c",
+      "scan": {
+        "date": "2026-12-12",
+        "runId": "49006377431",
+        "baseline": "i283836_internal",
+        "tested": 956,
+        "lostTargets": 0,
+        "proposedPairs": 524,
+        "missing": 0
+      },
+      "pdf": "https://fs.knesset.gov.il/26/law/26_lst_16768234.pdf",
       "href": "2246035.json"
     }
   ]

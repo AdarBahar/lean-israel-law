@@ -1,15 +1,18 @@
 // Public, dependency-free consumer interface. No network or storage calls.
+import {snapshots} from "./pension-sources.js";
 import {basic, defaultWage, modelRevision, monthly, policies, unit, wages}
   from "../../pension-model.js?v=2026-01-01.2";
 
 // Reject a differently cached model instead of attaching this revision's proof to it.
 if (modelRevision !== "2026-01-01.2") throw new Error("Pension model revision mismatch");
 
-const sources = new Map([
-  [2245935,"5e4c18bb2c43b186dcd044fcfee83b34e4402c89"],
-  [2246155,"a1dce0bdb39176dab71c0e20dba84d498ea1eea7"],
-  [2246035,"9534e87c738e45aa7e2be9e409d871214e87d35c"]
-]);
+const sources = new Map(snapshots);
+
+function publication(billId) {
+  const {knesset,billNumber,document,sourceHead,scan}=sources.get(billId);
+  return {knesset,billNumber,sourceHead,scan:{...scan},
+    pdf:"https://fs.knesset.gov.il/"+knesset+"/law/"+knesset+"_lst_"+document+".pdf"};
+}
 
 const assumptions = Object.freeze({
   seniorityOnSpouse: true,
@@ -31,7 +34,7 @@ function context(plan) {
   return {
     version:1, billId:plan.bill, pr:plan.pr, modelRevision, modelDate:"2026-01-01",
     source:"https://github.com/sefer-hachukim/laws/pull/"+plan.pr,
-    sourceHead:sources.get(plan.bill), review:"pending",
+    ...publication(plan.bill), review:"pending",
     scope:"Gross monthly amount assuming full eligibility. No income or eligibility test.",
     assumptions
   };
@@ -99,7 +102,7 @@ export function report(billId) {
 
 export function catalog() {
   return {version:1,resource:"old-age-pension",review:"pending",modelRevision,
-    bills:Array.from(sources,([billId,sourceHead])=>({
-      billId,pr:policy(billId).pr,sourceHead,href:billId+".json"
+    bills:Array.from(sources.keys(),billId=>({
+      billId,pr:policy(billId).pr,...publication(billId),href:billId+".json"
     }))};
 }

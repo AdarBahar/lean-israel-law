@@ -12,8 +12,20 @@ function publish(name,data) {
   }
 }
 publish("pensions.json",catalog());
-for (const {billId,href,sourceHead} of catalog().bills) {
+const pins=JSON.parse(readFileSync("blocks/pension-sources.json","utf8"));
+const keys=new Set();
+for (const {billId,href,sourceHead,knesset,billNumber,pdf,scan} of catalog().bills) {
   const doc=report(billId);
+  const pin=pins[billId];
+  assert.equal(sourceHead,pin.sourceHead);
+  assert.equal(billNumber,pin.billNumber);
+  assert.equal(knesset,pin.knesset);
+  assert.equal(pdf,"https://fs.knesset.gov.il/"+knesset+"/law/"+knesset+"_lst_"+pin.document+".pdf");
+  assert.ok(!keys.has(knesset+"/"+billNumber));
+  keys.add(knesset+"/"+billNumber);
+  assert.deepEqual(scan,doc.scan);
+  for (const key of ["tested","lostTargets","proposedPairs","missing"])
+    assert.ok(Number.isSafeInteger(scan[key]) && scan[key]>=0);
   assert.match(sourceHead,/^[0-9a-f]{40}$/);
   assert.equal(doc.sourceHead,sourceHead);
   assert.equal(doc.review,"pending");
@@ -35,6 +47,7 @@ for (const {billId,href,sourceHead} of catalog().bills) {
   }
   publish(href,doc);
 }
+assert.equal(keys.size,Object.keys(pins).length);
 
 const f={older:true,partner:true,kids:2,years:10,delay:1};
 const result=compare(2246035,f);
