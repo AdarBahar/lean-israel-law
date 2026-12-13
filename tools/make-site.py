@@ -169,7 +169,7 @@ def write_site(out, counts, special, verified, laws):
     assets.update(review_data.encode("utf-8"))
     special.update({
         "brief_version": hashlib.sha256(b"".join((SRC / name).read_bytes() for name in
-            ("brief.css", "bills.js"))).hexdigest()[:10],
+            ("brief.css", "bills.js", "claims.js"))).hexdigest()[:10],
         "impact_version": hashlib.sha256(b"".join((SRC / name).read_bytes() for name in
             ("impact.js", "impact.css", "pension-model.js"))).hexdigest()[:10],
         "title_groups": f'{data["external"]["total"]:,}',
@@ -192,11 +192,11 @@ def write_site(out, counts, special, verified, laws):
     for path in out.glob("*.html"):
         page = path.stem
         content = path.read_text(encoding="utf-8")
-        special["title"] = {"index": "", "bills": "Legislative impact · ", "impact": "Pension simulator · ", "findings": "Findings · ", "laws": "Legislation · ",
+        special["title"] = {"index": "", "claims": "Claim verification · ", "bills": "Legislative impact · ", "impact": "Pension simulator · ", "findings": "Findings · ", "laws": "Legislation · ",
                             "review": "Review · ", "rules": "Calculators · "}[page] + "Lean Israel Law"
         special["page_css"] = (f'<link rel="stylesheet" href="{page}.css?v={special["assets"]}">'
                                if page in ("rules", "review") else "")
-        if page == "bills":
+        if page in ("bills", "claims"):
             special["page_css"] = f'<link rel="stylesheet" href="brief.css?v={special["brief_version"]}">'
         if page == "impact":
             special["page_css"] = f'<link rel="stylesheet" href="impact.css?v={special["impact_version"]}">'

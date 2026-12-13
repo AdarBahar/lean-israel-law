@@ -18,6 +18,14 @@ and English. Most source texts are in Hebrew.
 Review findings against the official text. The calculators assume eligibility.
 Neither the site nor this repository provides legal advice.
 
+## Claim verification
+
+[Read the three pension checks](https://matanpaul.github.io/lean-israel-law/claims.html).
+These are example propositions written for the project. [Lean](IlLaw/PensionClaims.lean)
+checks a counterexample to equal payments and a comparison allowing ties.
+The [baseline guarantee](IlLaw/PensionImpact.lean) applies to the encoded assumptions.
+Reproduce with `lake build IlLaw.PensionClaims`. Human interpretation review remains open.
+
 ## Legislative impact
 
 [Compare three pension proposals](https://matanpaul.github.io/lean-israel-law/bills.html).

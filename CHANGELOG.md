@@ -2,6 +2,9 @@
 
 ## 2026-12-13
 
+- בדיקת שלוש טענות על הקצבאות עם קישורים להוכחות ולדוגמה נגדית.
+- Inspect three shareable pension claims with proofs and a counterexample.
+
 - השוואת ההשפעה של שלוש הצעות חוק על קצבת אזרח ותיק לפי הרכב משק הבית.
 - Compare three pension bills by household and inspect each amendment.
 

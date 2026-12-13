@@ -637,3 +637,31 @@ for (const lang of ["he","en"]) {
     assert.deepEqual(await p.locator(".amount-row .line:first-child bdi").allTextContents(),expected);
   });
 }
+
+for(const lang of ["he","en"]) {
+  test(lang+" claim evidence, direct links and reproducible example",async t=>{
+    const p=await open(t,lang,"bills.html");
+    await p.click(".check-cta");
+    await p.waitForSelector("#evidence .stat");
+    assert.equal(await p.innerText(".stat bdi"),money(2327));
+    assert.deepEqual(await p.locator(".witness bdi").allTextContents(),[6209,8536].map(money));
+    await briefPreview(p,lang,"claims",1360);
+    await briefPreview(p,lang,"claims",390);
+    await p.click('#checks a[href="#no-loss"]');
+    await p.waitForSelector('#checks [href="#no-loss"][aria-current]');
+    assert.equal(await p.innerText(".stat bdi"),"3 / 3");
+    await briefPreview(p,lang,"guarantee",1360);
+    await p.click('#checks a[href="#highest"]');
+    await p.waitForSelector('#checks [href="#highest"][aria-current]');
+    await p.evaluate(()=>Object.defineProperty(navigator,"clipboard",{
+      value:{writeText:url=>{window.shared=url;}}}));
+    await p.click("#copy-claim");
+    assert.equal(await p.evaluate(()=>window.shared),base+"claims.html#highest");
+    await p.reload();
+    await p.waitForSelector("#evidence .stat");
+    assert.deepEqual(await p.locator(".witness bdi").allTextContents(),[3442,3442,2754].map(money));
+    await p.click('#evidence a[href*="household=solo"]');
+    await p.waitForSelector(".pay");
+    assert.equal(await p.innerText("#gap"),money(0));
+  });
+}
