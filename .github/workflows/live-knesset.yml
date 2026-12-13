@@ -12,6 +12,8 @@ on:
     paths:
       - '.github/workflows/live-knesset.yml'
       - 'tools/live_knesset.py'
+      - 'tools/model_index.py'
+      - 'blocks/models.json'
       - 'tools/bill_dependencies.py'
       - 'tools/BillChecks.lean'
       - 'tools/test_live_knesset.py'

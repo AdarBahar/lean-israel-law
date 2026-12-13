@@ -526,8 +526,7 @@ test("missing text shards leave title and alias search available", async t => {
 for (const lang of ["he","en"]) {
   test(lang + " pension simulator is reachable from the homepage and calculator tabs", async t => {
     const page = await open(t,lang,"");
-    const card = page.locator('.pension-card[href="impact.html"]');
-    assert.match(await card.locator("h2").innerText(),lang === "he" ? /איך הצעות החוק ישפיעו עליכם/ : /How would these bills affect you/);
+    const card = page.locator('.shortcuts a[href="impact.html"]');
     await checkLayout(page);
     for (const width of [390,1360]) {
       await page.setViewportSize({width,height:844});
@@ -538,6 +537,8 @@ for (const lang of ["he","en"]) {
       await preview("home");
       await card.click();
       await page.waitForSelector(".amount-row");
+      assert.deepEqual(await page.locator(".amount-row a").evaluateAll(nodes =>
+        nodes.map(a=>a.textContent.match(/\d+/)[0])),["380","381","743"]);
       assert.equal(page.url(),base+"impact.html");
       assert.equal(await page.getAttribute("html","lang"),lang);
       await page.click('a[href="rules.html#pension"]');
@@ -558,6 +559,39 @@ for (const lang of ["he","en"]) {
       assert.equal(await page.getAttribute("html","lang"),lang);
       await page.goto(base);
     }
+  });
+
+  test(lang + " search ranks modeled topics on the parent law and keeps other matches", async t => {
+    const p = await open(t,lang,"");
+    await p.fill("#home-q",lang==="he"?"קצבת זקנה":"pension");
+    await p.press("#home-q","Enter");
+    const first=p.locator("td.instrument").first();
+    const pension=first.locator('[data-model="pension"]');
+    await pension.waitFor();
+    assert.match(await first.innerText(),/חוק הביטוח הלאומי/);
+    await checkLayout(p);
+    await first.locator("summary").click();
+    await first.locator('[data-model="children"]').waitFor();
+    for(const query of ["קצבת אזרח ותיק","קצבת זיקנה","סעיף 244","סעיף 248 לחוק הביטוח הלאומי","Bill 381","פ/380/26","2246035","פנסיה"]){
+      await p.fill("#q",query);
+      await pension.waitFor();
+      assert.equal(await p.locator('[data-model="pension"]').count(),1);
+    }
+    await p.waitForSelector(".body-match");
+    for(const [query,key] of [["קצבת ילדים","children"],["income support","support"],["נקודות זיכוי","tax"]]){
+      await p.fill("#q",query);
+      await first.locator('[data-model="'+key+'"] a[href="rules.html#'+key+'"]').waitFor();
+    }
+    await p.fill("#q","פ/381/25");
+    assert.equal(await p.locator(".model-links").count(),0);
+    await p.fill("#q","סעיף 244 לפקודת מס הכנסה");
+    assert.equal(await p.locator(".model-links").count(),0);
+    await p.fill("#q","pension");
+    await p.selectOption("#filter","clear");
+    assert.equal(await p.locator(".model-links").count(),0);
+    await p.selectOption("#filter","");
+    await pension.locator('a[href="impact.html"]').click();
+    await p.waitForSelector(".amount-row");
   });
 
   test(lang + " pension comparisons, sandbox and share round trip", async t => {

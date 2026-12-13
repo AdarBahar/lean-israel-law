@@ -150,11 +150,50 @@
 
   const lawIndex = new Map();
   const matchedAliases = new Map();
+  const topicsByLaw = new Map();
+  const topicMatches = new Map();
+
+  // Topics are search aids. They never add an instrument or suppress full-text hits.
+  function indexTopics() {
+    for (const topic of JSON.parse($("#models").textContent)) {
+      const list = topicsByLaw.get(topic.lawId) || [];
+      topic.names = [...topic.label, ...topic.aliases].map(normalize);
+      list.push(topic);
+      topicsByLaw.set(topic.lawId, list);
+    }
+  }
+
+  function matchTopics(query, sameTitle) {
+    topicMatches.clear();
+    if (!query) return;
+    // A number alone is a bill identifier only on an exact match. A section
+    // number must be qualified to avoid treating every "1" as a law search.
+    const bill = query.match(/^(?:(?:הצעת חוק|הצעה|bill)\s*#?\s*|פ\s*\/\s*)?(\d+)(?:\s*\/\s*(\d+))?$/);
+    const section = query.match(/^(.*?)\s*(?:סעיף|section|§)\s*(\d+[א-ת]?)(?:\s+(.+))?$/);
+    const qualifier = section && (section[1] || section[3] || "").replace(/^ל(?=חוק|פקודת)/,"");
+    for (const [id, topics] of topicsByLaw) {
+      const matches = [];
+      for (const topic of topics) {
+        const proposal = bill && topic.bills?.find(b => (
+          String(b.billNumber) === bill[1] || String(b.billId) === bill[1]) &&
+          (!bill[2] || String(b.knesset) === bill[2]));
+        if (proposal || topic.names.some(sameTitle) || (section && topic.sections.includes(section[2])
+            && (!qualifier || topic.names.includes(qualifier) || topic.title?.includes(qualifier)))) {
+          matches.push({topic, proposal});
+        }
+      }
+      if (matches.length) topicMatches.set(id, matches);
+    }
+  }
 
   function indexLaws() {
+    indexTopics();
     for (const row of data) {
       // Wikisource subpages can share their parent law's ID.
       const names = row[0].includes("/") ? [] : lawAliases.get(row[2]) || [];
+      if (!row[0].includes("/")) {
+        for (const topic of topicsByLaw.get(row[2]) || []) topic.title = normalize(row[0]);
+      }
       lawIndex.set(row, {
         titles: [normalize(row[0]), normalize(row[1] || "")],
         aliases: names.map(name => ({ name, key: normalize(name) }))
@@ -261,10 +300,11 @@
 
   function searchLaws(query, terms, tests) {
     const sameTitle = searchTest(query, true);
+    matchTopics(query, sameTitle);
     updateTextSearch(query, terms, sameTitle);
     matchedAliases.clear();
     if (!terms.length) return rows;
-    const official = [], alternate = [], exactAlias = [], partial = [];
+    const official = [], alternate = [], exactAlias = [], modeled = [], partial = [];
     for (const row of rows) {
       const { titles, aliases } = lawIndex.get(row);
       if (titles.includes(query)) {
@@ -273,6 +313,10 @@
       }
       if (titles.some(sameTitle)) {
         alternate.push(row);
+        continue;
+      }
+      if (!row[0].includes("/") && topicMatches.has(row[2])) {
+        modeled.push(row);
         continue;
       }
       const missing = tests.filter(test => !titles.some(test));
@@ -285,7 +329,7 @@
       if (direct) exactAlias.push(row);
       else partial.push(row);
     }
-    const titles = official.concat(alternate, exactAlias, partial);
+    const titles = official.concat(alternate, exactAlias, modeled, partial);
     const seen = new Set(titles);
     const body = rows.filter(row => matchedText.has(row) && !seen.has(row));
     if (!$("#sort").value) body.sort((a,b) => matchedText.get(b).score - matchedText.get(a).score);
@@ -314,16 +358,30 @@
   }
 
   const tracked = laws ? JSON.parse($("#validation").textContent) : {};
-  // Legacy calculators only have partial scope, without a section-level ledger.
-  // Citation proofs, AI reports and open issues do not establish either status.
-  const coverage = new Map([
-    [2000198, {models: [["children","קצבת ילדים","Child allowance"], ["pension","אזרח ותיק","Old-age pension"]]}],
-    [2000193, {models: [["support","הבטחת הכנסה לזוג","Couple income support"]]}],
-    [2000944, {models: [["tax","נקודות זיכוי","Tax credits"]]}]
-  ]);
+  function topicLinks({topic, proposal}) {
+    const labels = {
+      simulate: ["סימולטור", "Simulator"],
+      calculator: topic.calculatorLabel || ["מחשבון", "Calculator"],
+      compare: proposal ? ["הצעה "+proposal.billNumber, "Bill "+proposal.billNumber] :
+        ["השוואת הצעות", "Compare bills"],
+      claims: ["בדיקת טענות", "Claim checks"],
+      review: ["בדיקת הנחות", "Review assumptions"]
+    };
+    const group = el("span", null, "model-links");
+    group.dataset.model = topic.key;
+    group.dir = document.documentElement.dir;
+    group.append(el("strong",tr(...topic.label)));
+    for (const [kind, target] of Object.entries(topic.links)) {
+      let href = target;
+      if (kind === "compare" && proposal) href += "#bill-"+proposal.billNumber;
+      group.append(link(href, tr(...labels[kind]), "link"));
+    }
+    return group;
+  }
+
   function lawStatus(row) {
-    const record = row[0].includes("/") ? null : coverage.get(row[2]);
-    const status = el("small", null, "law-status");
+    const topics = !row[0].includes("/") && topicsByLaw.get(row[2]);
+    const status = el("div", null, "law-status");
     const law = tracked[row[2]];
     if (law?.title === row[0]) {
       const count = n => el("bdi", n+"/"+law.total);
@@ -331,15 +389,25 @@
         tr("אישור אנושי ","Human approval "),count(law.human),el("br"),
         tr("השוואת AI ","AI comparison "),count(law.compared),el("br"),
         tr("סעיפים עם הוכחה ב־Lean ","Sections with a Lean proof "),count(law.modeled));
-      return status;
-    }
-    status.append(tr("טרם תועדה בדיקה אנושית מלאה","No full human review recorded"), el("br"));
-    if (!record?.models) {
-      status.append(tr("טרם תועד מודל ב־Lean","No Lean model recorded"));
     } else {
-      status.append(tr("מידול חלקי ב־Lean","Partial Lean model"));
-      for (const [id, he, en] of record.models)
-        status.append(" · ", link("rules.html#"+id,tr(he,en),"link"));
+      status.append(tr("טרם תועדה בדיקה אנושית מלאה","No full human review recorded"), el("br"),
+        topics ? tr("מידול חלקי ב־Lean","Partial Lean model") :
+          tr("טרם תועד מודל ב־Lean","No Lean model recorded"));
+    }
+    if (topics) {
+      const matches = topicMatches.get(row[2]) || topics.map(topic => ({topic}));
+      // Bound the visible actions even as a law acquires dozens of models.
+      const shown = matches.slice(0,2);
+      status.prepend(...shown.map(topicLinks));
+      const rest = topics.filter(topic => !shown.some(hit => hit.topic === topic));
+      if (rest.length) {
+        const more = el("details");
+        more.append(el("summary",tr("כלים נוספים בחוק","Other tools for this law")+" ("+rest.length+")"));
+        more.addEventListener("toggle", () => {
+          more.append(...rest.map(topic => topicLinks({topic})));
+        }, {once:true});
+        status.children[shown.length-1].after(more);
+      }
     }
     return status;
   }
@@ -610,9 +678,9 @@
         }
         if (laws && col.cls === "instrument") {
           if (matchedText.has(row)) content.append(evidenceText(matchedText.get(row)));
-          content.append(lawStatus(row));
         }
         cell.append(el("span", col.title, "cell-label"), content);
+        if (laws && col.cls === "instrument") cell.append(lawStatus(row));
       }
     }
     const box = el("div", null, "panel tablebox");

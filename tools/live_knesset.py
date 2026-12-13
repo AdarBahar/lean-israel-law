@@ -9,6 +9,7 @@ import tempfile
 from urllib.request import urlopen
 
 from refs import LABEL, SECWORD
+from model_index import dependencies, models
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = 'https://github.com/sefer-hachukim/laws'
@@ -45,11 +46,7 @@ def body_citations(lines):
             imported = True
 
 
-RULES = {
-    2000198: {'children': ['68'], 'pension': ['1','2','244','247א','248','249']},
-    2000193: {'support': ['5','6']},
-    2000944: {'tax': ['33א','34','36','36א']},
-}
+RULES = dependencies(models())
 
 
 def split_document(doc):
