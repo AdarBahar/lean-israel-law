@@ -603,3 +603,37 @@ for (const lang of ["he","en"]) {
     assert.ok(await p.isDisabled("#share"));
   });
 }
+
+async function briefPreview(page,lang,name,width) {
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(()=>document.fonts.ready);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if(process.env.PENSION_PREVIEWS) await page.screenshot({
+    path:process.env.PENSION_PREVIEWS+"/"+lang+"-"+name+"-"+width+".png",fullPage:true});
+}
+
+for (const lang of ["he","en"]) {
+  test(lang+" legislative impact and simulator agree",async t=>{
+    const p=await open(t,lang,"index.html");
+    await p.click('a[href="bills.html"]');
+    await p.waitForSelector(".pay");
+    assert.equal(await p.innerText("#gap"),money(2327));
+    await briefPreview(p,lang,"bills",1360);
+    await briefPreview(p,lang,"bills",390);
+    for(const [profile,gap] of [["solo",0],["family",2327],["couple",565]]) {
+      await p.click('[data-profile="'+profile+'"]');
+      assert.equal(await p.innerText("#gap"),money(gap));
+    }
+    await p.click('#comparison a[href="#bill-381"]');
+    await p.waitForSelector("#bill-381[open]");
+    await briefPreview(p,lang,"amendment",390);
+    await p.reload();
+    await p.waitForSelector("#bill-381[open]");
+    assert.equal(await p.innerText("#gap"),money(565));
+    const expected=await p.locator(".pay bdi:first-of-type").allTextContents();
+    assert.deepEqual(expected,[2762,4667,5232,4131].map(money));
+    await p.click("#simulator");
+    await p.waitForSelector(".amount-row");
+    assert.deepEqual(await p.locator(".amount-row .line:first-child bdi").allTextContents(),expected);
+  });
+}

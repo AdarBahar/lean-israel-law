@@ -18,6 +18,15 @@ and English. Most source texts are in Hebrew.
 Review findings against the official text. The calculators assume eligibility.
 Neither the site nor this repository provides legal advice.
 
+## Legislative impact
+
+[Compare three pension proposals](https://matanpaul.github.io/lean-israel-law/bills.html).
+Choose a household and open each amendment to see its original text, rates and
+the [12 December scan](https://github.com/matanpaul/lean-israel-law/actions/runs/49006377431).
+The dashboard pins three reviewed-by-software snapshots from Live Knesset,
+with human review pending. See [model assumptions](blocks/old-age-pension.md).
+Private bill numbers 380, 381 and 743 correspond to upstream PRs 359, 402 and 601.
+
 ## Compare old-age pensions
 
 [Open the pension simulator](https://matanpaul.github.io/lean-israel-law/impact.html)

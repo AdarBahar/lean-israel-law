@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13
+
+- השוואת ההשפעה של שלוש הצעות חוק על קצבת אזרח ותיק לפי הרכב משק הבית.
+- Compare three pension bills by household and inspect each amendment.
+
 ## 2026-12-12
 
 - [Pension simulator](https://matanpaul.github.io/lean-israel-law/impact.html) compares three proposals and tests custom terms against sample households.
