@@ -1,0 +1,31 @@
+{
+  "source": "R2934042L55:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "אף חבר-בני-אדם במשמע",
+  "effect": "Include a group of persons in the reference to a person regardless of incorporation.",
+  "limits": "General defaults subject to §1. Whether an entity is a group of persons is an input.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "refersToPerson": "Bool",
+    "groupOfPersons": "Bool"
+  },
+  "when": "defaultsApply and refersToPerson and groupOfPersons",
+  "requires": "refersToPerson",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "refersToPerson": true,
+        "groupOfPersons": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "refersToPerson": false,
+        "groupOfPersons": true
+      },
+      "supports": false
+    }
+  ]
+}

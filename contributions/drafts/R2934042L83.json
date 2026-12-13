@@ -1,0 +1,43 @@
+{
+  "source": "R2934042L83:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "אף במקצת או בתנאים",
+  "effect": "Extend the relief power to a partial or conditional grant.",
+  "limits": "Assumes relief within the original power. No decision on the validity of a particular condition.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "powerToGrantRelief": "Bool",
+    "partial": "Bool",
+    "conditional": "Bool"
+  },
+  "when": "defaultsApply and powerToGrantRelief and (partial or conditional)",
+  "requires": "powerToGrantRelief",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "powerToGrantRelief": true,
+        "partial": true,
+        "conditional": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "powerToGrantRelief": false,
+        "partial": true,
+        "conditional": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "powerToGrantRelief": true,
+        "partial": false,
+        "conditional": true
+      },
+      "supports": true
+    }
+  ]
+}

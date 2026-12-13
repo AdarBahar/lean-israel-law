@@ -1,0 +1,31 @@
+{
+  "source": "R2934042L20:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "הוראה שניתנה מכוח חוק והיא בת-פעל תחיקתי",
+  "effect": "Classify the direction as a regulation under the definition of תקנה.",
+  "limits": "This is one definition only. Applicability includes the §1 date test. Legislative effect is a supplied legal judgment.",
+  "facts": {
+    "definitionApplies": "Bool",
+    "underStatute": "Bool",
+    "legislativeEffect": "Bool"
+  },
+  "when": "definitionApplies and underStatute and legislativeEffect",
+  "requires": "legislativeEffect",
+  "examples": [
+    {
+      "input": {
+        "definitionApplies": true,
+        "underStatute": true,
+        "legislativeEffect": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "definitionApplies": true,
+        "underStatute": true,
+        "legislativeEffect": false
+      },
+      "supports": false
+    }
+  ]
+}

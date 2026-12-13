@@ -121,9 +121,38 @@ async function checkLayout(page) {
 }
 
 for (const language of ["he", "en"]) {
+  test(language + " copy a volunteer task with a manual clipboard fallback", async t => {
+    const page = await open(t, language, "");
+    const button = page.locator("[data-copy-task]");
+    await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+      configurable: true, value: { writeText: async value => { window.copiedTask = value; } }
+    }));
+    await button.click();
+    const task = await page.evaluate(() => window.copiedTask);
+    assert.ok(task.includes("https://github.com/matanpaul/lean-israel-law"));
+    assert.ok(task.includes("AGENTS.md"));
+    assert.match(task, language === "he" ? /בקשו אישור/ : /Ask before posting/);
+    await page.locator(".task-feedback").getByText(/Copied|הועתקה/).waitFor();
+    await checkLayout(page);
+    await page.goto(base+"review.html#contribute");
+    await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async () => { throw Error("denied"); } }
+    }));
+    await button.click();
+    const field = page.locator("#contribute textarea");
+    assert.equal(await field.inputValue(), task);
+    assert.equal(await field.evaluate(el => el.selectionEnd - el.selectionStart), task.length);
+    await checkLayout(page);
+    await page.click("#lang");
+    assert.equal(await field.count(), 0);
+    await button.click();
+    assert.notEqual(await field.inputValue(), task);
+  });
+
   test(language + " community review keeps answers separate and asks for credit consent", async t => {
     const page = await open(t, language, "");
-    await page.click(".invite-links .link");
+    await page.click('.invite-links a[href="review.html#help"]');
+    await page.click('a[href="review.html?mode=ai#children"]');
     await page.waitForSelector("#prompt");
     assert.equal(await page.locator("#queue a").count(), 4);
     assert.equal(await page.locator("#question option").count(), 6);
@@ -253,7 +282,7 @@ for (const language of ["he", "en"]) {
 
   test(language + " search and finding tables load from the snapshot", async t => {
     const page = await open(t, language, "");
-    await page.click(".invite-links .rv-btn");
+    await page.click('.invite-links a[href="review.html#help"]');
     await page.waitForSelector("#help");
     assert.equal(await page.locator(".help-grid a").count(), 8);
     const external = page.locator('.help-grid a[href="findings.html?type=external"]');

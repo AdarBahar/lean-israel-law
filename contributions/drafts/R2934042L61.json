@@ -1,0 +1,47 @@
+{
+  "source": "R2934042L61:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "אף לשון נקבה במשמע",
+  "effect": "Extend the grammatical wording to the opposite form.",
+  "limits": "Models the two grammatical forms in §6 only. The §1 context test is supplied separately.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "masculineWording": "Bool",
+    "feminineForm": "Bool"
+  },
+  "when": "defaultsApply and ((masculineWording and feminineForm) or (not masculineWording and not feminineForm))",
+  "requires": "defaultsApply",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "masculineWording": true,
+        "feminineForm": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "masculineWording": true,
+        "feminineForm": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "masculineWording": false,
+        "feminineForm": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": false,
+        "masculineWording": true,
+        "feminineForm": true
+      },
+      "supports": false
+    }
+  ]
+}

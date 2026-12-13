@@ -1,0 +1,43 @@
+{
+  "source": "R2934042L123:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "יעמדו בתקפם עד שיבוטלו",
+  "effect": "Continue the subordinate regulation under the replacement provisions.",
+  "limits": "Assumes a valid regulation made under the repealed provisions. No decision on appointments or unrelated expiry grounds.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "parentRepealed": "Bool",
+    "replacementProvisions": "Bool",
+    "cancelledUnderReplacement": "Bool"
+  },
+  "when": "defaultsApply and parentRepealed and replacementProvisions and not cancelledUnderReplacement",
+  "requires": "replacementProvisions and not cancelledUnderReplacement",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "parentRepealed": true,
+        "replacementProvisions": true,
+        "cancelledUnderReplacement": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "parentRepealed": true,
+        "replacementProvisions": false,
+        "cancelledUnderReplacement": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "parentRepealed": true,
+        "replacementProvisions": true,
+        "cancelledUnderReplacement": true
+      },
+      "supports": false
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "source": "R2934042L129:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "לרבות הוראות שנוספו בו",
+  "effect": "Include an added provision when resolving a statutory reference at the time of use.",
+  "limits": "Only additions. Time of use, transitional rules and the lineage of replacements require separate analysis.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "statutoryCrossReference": "Bool",
+    "addedProvision": "Bool",
+    "inForceAtUse": "Bool"
+  },
+  "when": "defaultsApply and statutoryCrossReference and addedProvision and inForceAtUse",
+  "requires": "inForceAtUse",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "statutoryCrossReference": true,
+        "addedProvision": true,
+        "inForceAtUse": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "statutoryCrossReference": true,
+        "addedProvision": true,
+        "inForceAtUse": false
+      },
+      "supports": false
+    }
+  ]
+}

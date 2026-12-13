@@ -1,0 +1,52 @@
+{
+  "source": "R2934042L12:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "אם אין הוראה אחרת לענין הנדון",
+  "effect": "Apply the general interpretation defaults to this instrument.",
+  "limits": "Only the opening rule. The special cutover for older definitions in §3 is a separate question.",
+  "facts": {
+    "enactment": "Bool",
+    "administrativeDirection": "Bool",
+    "overridingProvision": "Bool",
+    "contextConflict": "Bool"
+  },
+  "when": "(enactment or administrativeDirection) and not overridingProvision and not contextConflict",
+  "requires": "not contextConflict",
+  "examples": [
+    {
+      "input": {
+        "enactment": true,
+        "administrativeDirection": false,
+        "overridingProvision": false,
+        "contextConflict": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "enactment": true,
+        "administrativeDirection": false,
+        "overridingProvision": true,
+        "contextConflict": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "enactment": false,
+        "administrativeDirection": true,
+        "overridingProvision": false,
+        "contextConflict": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "enactment": false,
+        "administrativeDirection": true,
+        "overridingProvision": false,
+        "contextConflict": true
+      },
+      "supports": false
+    }
+  ]
+}

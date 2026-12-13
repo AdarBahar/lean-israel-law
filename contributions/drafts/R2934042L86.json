@@ -1,0 +1,31 @@
+{
+  "source": "R2934042L86:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "של מי שממלא את המשרה מזמן לזמן",
+  "effect": "Identify the current office holder as the addressee of the appointment.",
+  "limits": "Only §13(b) appointments by office title alone. Who holds the office is taken as fact.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "officeTitleAlone": "Bool",
+    "currentHolder": "Bool"
+  },
+  "when": "defaultsApply and officeTitleAlone and currentHolder",
+  "requires": "currentHolder",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "officeTitleAlone": true,
+        "currentHolder": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "officeTitleAlone": true,
+        "currentHolder": false
+      },
+      "supports": false
+    }
+  ]
+}

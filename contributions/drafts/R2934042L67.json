@@ -1,0 +1,43 @@
+{
+  "source": "R2934042L67:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "משמעו עד ועד בכלל",
+  "effect": "Include the endpoint when interpreting עד.",
+  "limits": "The context is supplied. No date arithmetic or interpretation of other terms.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "usesUntil": "Bool",
+    "timeContext": "Bool",
+    "citationContext": "Bool"
+  },
+  "when": "defaultsApply and usesUntil and (timeContext or citationContext)",
+  "requires": "timeContext or citationContext",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "usesUntil": true,
+        "timeContext": true,
+        "citationContext": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "usesUntil": true,
+        "timeContext": false,
+        "citationContext": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "usesUntil": true,
+        "timeContext": false,
+        "citationContext": true
+      },
+      "supports": true
+    }
+  ]
+}

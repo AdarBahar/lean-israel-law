@@ -1,5 +1,12 @@
 # Contributing to Lean Israel Law
 
+## Let a coding assistant do the setup
+
+[Copy a task](https://matanpaul.github.io/lean-israel-law/#contribute) and
+paste it into your assistant. It will show you one draft and the checks it ran.
+GitHub posts are public. Only share a draft you are comfortable publishing.
+See the [volunteer workflow](AGENTS.md) for the instructions your assistant uses.
+
 ## Report a finding or review a rule
 
 [Open an issue](https://github.com/matanpaul/lean-israel-law/issues/new)

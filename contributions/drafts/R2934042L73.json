@@ -1,0 +1,52 @@
+{
+  "source": "R2934042L73:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "אותו יום לא יבוא במנין",
+  "effect": "Exclude the named starting day from the count.",
+  "limits": "Only §10(a). Excludes calendar-month calculations, holidays and final-day adjustments.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "namedStartingDay": "Bool",
+    "countedInDays": "Bool",
+    "countedInWeeks": "Bool"
+  },
+  "when": "defaultsApply and namedStartingDay and (countedInDays or countedInWeeks)",
+  "requires": "namedStartingDay",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "namedStartingDay": true,
+        "countedInDays": true,
+        "countedInWeeks": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "namedStartingDay": true,
+        "countedInDays": false,
+        "countedInWeeks": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "namedStartingDay": true,
+        "countedInDays": false,
+        "countedInWeeks": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "namedStartingDay": false,
+        "countedInDays": true,
+        "countedInWeeks": false
+      },
+      "supports": false
+    }
+  ]
+}

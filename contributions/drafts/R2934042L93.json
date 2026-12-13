@@ -1,0 +1,34 @@
+{
+  "source": "R2934042L93:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "בדרך שהותקנו התקנות או ניתנה ההוראה",
+  "effect": "Extend the rulemaking power to amendment by the same procedure.",
+  "limits": "Regulations only. Assumes a reader has checked which procedure was used. Suspension and repeal omitted.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "regulationPower": "Bool",
+    "amendment": "Bool",
+    "sameProcedure": "Bool"
+  },
+  "when": "defaultsApply and regulationPower and amendment and sameProcedure",
+  "requires": "sameProcedure",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "regulationPower": true,
+        "amendment": true,
+        "sameProcedure": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "regulationPower": true,
+        "amendment": true,
+        "sameProcedure": false
+      },
+      "supports": false
+    }
+  ]
+}

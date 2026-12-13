@@ -1,0 +1,63 @@
+{
+  "source": "R2934042L109:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "כשרה אם נעשתה בידי רובם",
+  "effect": "The acting majority suffices for this joint action.",
+  "limits": "Counts distinct assigned people. Assumes §1 applies and no special quorum rule. A failed test leaves other grounds open.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "assigned": "Nat",
+    "acting": "Nat"
+  },
+  "when": "defaultsApply and assigned > 1 and acting <= assigned and acting * 2 > assigned",
+  "requires": "acting > 0",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "assigned": 3,
+        "acting": 2
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "assigned": 4,
+        "acting": 2
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "assigned": 4,
+        "acting": 3
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "assigned": 3,
+        "acting": 4
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "assigned": 1,
+        "acting": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": false,
+        "assigned": 3,
+        "acting": 2
+      },
+      "supports": false
+    }
+  ]
+}

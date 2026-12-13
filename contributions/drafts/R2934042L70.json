@@ -1,0 +1,31 @@
+{
+  "source": "R2934042L70:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "גם לפי תקנות שהותקנו מכוחו של החיקוק",
+  "effect": "Include regulations made under the named enactment in an according-to reference.",
+  "limits": "Readers determine equivalent phrasing and the authority for the regulation.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "accordingTo": "Bool",
+    "madeUnderNamedAct": "Bool"
+  },
+  "when": "defaultsApply and accordingTo and madeUnderNamedAct",
+  "requires": "madeUnderNamedAct",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "accordingTo": true,
+        "madeUnderNamedAct": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "accordingTo": true,
+        "madeUnderNamedAct": false
+      },
+      "supports": false
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "source": "R2934042L90:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "לפטר את מי שנתמנה או להשעותו מתפקידו",
+  "effect": "Derive dismissal or suspension authority from the appointment power.",
+  "limits": "Limited to the appointed person. Does not decide procedural requirements or exercise of discretion.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "appointmentPower": "Bool",
+    "dismiss": "Bool",
+    "suspend": "Bool"
+  },
+  "when": "defaultsApply and appointmentPower and (dismiss or suspend)",
+  "requires": "appointmentPower",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "appointmentPower": true,
+        "dismiss": true,
+        "suspend": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "appointmentPower": false,
+        "dismiss": true,
+        "suspend": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "appointmentPower": true,
+        "dismiss": false,
+        "suspend": true
+      },
+      "supports": true
+    }
+  ]
+}

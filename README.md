@@ -12,6 +12,20 @@ and English. Most source texts are in Hebrew.
 [Changelog](CHANGELOG.md) ·
 [How it works](https://matanpaul.github.io/lean-israel-law/#method)
 
+## Help with one section
+
+[Copy a task for your AI assistant](https://matanpaul.github.io/lean-israel-law/#contribute)
+and paste it into Codex, Claude Code, Gemini CLI or another coding assistant.
+You can also copy this message directly.
+
+```text
+Help me contribute one section to https://github.com/matanpaul/lean-israel-law. Open a clean checkout, read AGENTS.md and follow the volunteer task. Use only my existing tools and subscription. Show me the draft and checks in plain English. Ask before posting anything on GitHub. If access is unavailable, give me the draft file.
+```
+
+The assistant picks one task and prepares the changes. You choose whether
+to share them. You can also [review the wording yourself](https://matanpaul.github.io/lean-israel-law/review.html#help).
+[How drafts are checked](contributions/README.md).
+
 **Independent research.** The collection draws on the volunteer-maintained
 [open law book on Hebrew Wikisource](https://he.wikisource.org/wiki/ספר_החוקים_הפתוח) and the
 [Knesset registry](https://main.knesset.gov.il/apps/legislation/main/laws).

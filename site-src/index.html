@@ -41,14 +41,15 @@
   </div>
 </div>
 
-<section class="wrap invite">
+<section class="wrap invite" id="contribute">
   <div>
-    <h2 data-en="Where we need help">איפה אנחנו צריכים עזרה?</h2>
-    <p data-en="Our checks found {{kernel_proved.external_faults}} citations with unresolved titles. Help identify the intended law or check a calculation with AI. You can request credit for your contribution.">מצאנו {{kernel_proved.external_faults}} הפניות שבהן לא הצלחנו לזהות את שם החוק. עזרו לנו לזהות את היעד או לבדוק חישוב בעזרת AI. אפשר לבקש קרדיט על התרומה.</p>
+    <h2 data-en="Help turn one section into code">עזרו להפוך סעיף אחד לקוד</h2>
+    <p data-en="Copy the task and paste it into Codex, Claude Code or Gemini CLI. Your assistant picks a section and checks the draft. You decide what to share.">העתיקו את המשימה והדביקו אותה ב־Codex, ב־Claude Code או ב־Gemini CLI. העוזר יבחר סעיף ויבדוק את הטיוטה. אתם תחליטו מה לשתף.</p>
+    <div class="task-feedback" role="status"></div>
   </div>
   <div class="invite-links">
-    <a class="rv-btn" href="review.html#help"><span data-en="Review findings">בדיקת ממצאים</span><svg class="forward" aria-hidden="true"><use href="#arrow"/></svg></a>
-    <a class="link" href="review.html?mode=ai#children" data-en="Check a calculation with AI">בדיקת חישוב עם AI</a>
+    <button type="button" class="rv-btn" data-copy-task data-en="Copy task for AI">העתקת משימה לעוזר AI</button>
+    <a class="link" href="review.html#help" data-en="Other ways to help">דרכים נוספות לעזור</a>
   </div>
 </section>
 <div class="wrap shortcuts panel">

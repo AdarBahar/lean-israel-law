@@ -8,7 +8,12 @@
 <div class="wrap review-wrap">
   <section class="panel rv-work" id="new-law">
     <h2 data-en="Validate and formalize a law">בדיקת חוק ומידול ב־Lean</h2>
-    <p data-en="Start with any law, even if our checks flagged nothing. You can review the whole text or focus on one section.">אפשר לבחור כל חוק, גם אם הבדיקות לא העלו ממצאים. תוכלו לבדוק את החוק כולו או להתמקד בסעיף אחד.</p>
+    <div id="contribute">
+      <p data-en="Paste the task into Codex, Claude Code or Gemini CLI. Your assistant picks one section and prepares a draft for you to review before sharing.">הדביקו את המשימה ב־Codex, ב־Claude Code או ב־Gemini CLI. העוזר יבחר סעיף אחד ויכין טיוטה שתוכלו לבדוק לפני השיתוף.</p>
+      <button type="button" class="rv-btn" data-copy-task data-en="Copy task for AI">העתקת משימה לעוזר AI</button>
+      <div class="task-feedback" role="status"></div>
+    </div>
+    <p data-en="Or choose a law yourself">או בחרו חוק בעצמכם</p>
     <form action="laws.html" class="rv-actions">
       <input type="hidden" name="view" value="review">
       <label class="search">
@@ -43,7 +48,7 @@
   <section id="help">
     <div class="rv-head">
       <h2 data-en="Where we need help">איפה אנחנו צריכים עזרה?</h2>
-      <a class="link" href="#calculations" data-en="Go to calculations">מעבר לבדיקת חישובים</a>
+      <a class="link" href="review.html?mode=ai#children" data-en="Check a calculation with AI">בדיקת חישוב עם AI</a>
     </div>
     <p data-en="Our biggest task is identifying which laws the citations refer to. Start with one citation. A mismatch can come from an old title or a gap in our data.">המשימה הגדולה ביותר היא לזהות לאיזה חוק מכוונת כל הפניה. אפשר להתחיל בהפניה אחת. לפעמים הסיבה לאי־התאמה היא שם ישן או מידע שחסר במאגר שלנו.</p>
     <div class="help-grid">

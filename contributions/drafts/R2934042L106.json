@@ -1,0 +1,34 @@
+{
+  "source": "R2934042L106:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "אין בהם כשהם לעצמם כדי לגרוע מסמכות",
+  "effect": "Preserve the other enactment’s power against this grant alone.",
+  "limits": "Only powers. An express competing provision or other ground for derogation requires separate review.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "existingPower": "Bool",
+    "otherActGrant": "Bool",
+    "grantAlone": "Bool"
+  },
+  "when": "defaultsApply and existingPower and otherActGrant and grantAlone",
+  "requires": "grantAlone",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "existingPower": true,
+        "otherActGrant": true,
+        "grantAlone": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "existingPower": true,
+        "otherActGrant": true,
+        "grantAlone": false
+      },
+      "supports": false
+    }
+  ]
+}

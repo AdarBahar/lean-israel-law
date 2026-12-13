@@ -1,0 +1,47 @@
+{
+  "source": "R2934042L58:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "אף לשון רבים במשמע",
+  "effect": "Read the grammatical number as also including its counterpart.",
+  "limits": "Only the cross-number reading under §1. Number is supplied by the reader.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "singularWording": "Bool",
+    "pluralReferent": "Bool"
+  },
+  "when": "defaultsApply and ((singularWording and pluralReferent) or (not singularWording and not pluralReferent))",
+  "requires": "defaultsApply",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "singularWording": true,
+        "pluralReferent": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "singularWording": true,
+        "pluralReferent": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "singularWording": false,
+        "pluralReferent": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "singularWording": false,
+        "pluralReferent": true
+      },
+      "supports": false
+    }
+  ]
+}

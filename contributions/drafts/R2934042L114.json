@@ -1,0 +1,39 @@
+{
+  "source": "R2934042L114:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "בשעה 00.01 של יום תחילתו",
+  "effect": "Identify the default instant of commencement on the effective date.",
+  "limits": "Reads 00.01 as one minute after local midnight. The effective date and applicable clock must be supplied.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "effectiveDate": "Bool",
+    "minuteAfterMidnight": "Nat"
+  },
+  "when": "defaultsApply and effectiveDate and minuteAfterMidnight == 1",
+  "requires": "minuteAfterMidnight > 0",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "effectiveDate": true,
+        "minuteAfterMidnight": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "effectiveDate": true,
+        "minuteAfterMidnight": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "effectiveDate": true,
+        "minuteAfterMidnight": 2
+      },
+      "supports": false
+    }
+  ]
+}

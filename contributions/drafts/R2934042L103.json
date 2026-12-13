@@ -1,0 +1,34 @@
+{
+  "source": "R2934042L103:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "להחזיר את הענין עם הוראות לרשות שהחליטה",
+  "effect": "Infer the power to return the matter with instructions to the deciding authority.",
+  "limits": "Only remand. The power to hear and decide this challenge is an external input.",
+  "facts": {
+    "defaultsApply": "Bool",
+    "canHear": "Bool",
+    "canDecide": "Bool",
+    "challengeToAuthorityDecision": "Bool"
+  },
+  "when": "defaultsApply and canHear and canDecide and challengeToAuthorityDecision",
+  "requires": "canHear and canDecide",
+  "examples": [
+    {
+      "input": {
+        "defaultsApply": true,
+        "canHear": true,
+        "canDecide": true,
+        "challengeToAuthorityDecision": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "defaultsApply": true,
+        "canHear": true,
+        "canDecide": false,
+        "challengeToAuthorityDecision": true
+      },
+      "supports": false
+    }
+  ]
+}
