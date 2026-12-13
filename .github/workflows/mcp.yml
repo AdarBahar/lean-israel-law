@@ -1,0 +1,89 @@
+name: MCP server
+on:
+  push:
+    # mcp/, this file, and the snapshot inputs in DATA_PATHS
+    # (mcp/scripts/build-data.py, including INPUTS from tools/proof_inputs.py).
+    paths: &mcp-paths
+      - 'mcp/**'
+      - '.github/workflows/mcp.yml'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'IlLaw/Basic.lean'
+      - 'IlLaw/Index.lean'
+      - 'Gen/**'
+      - 'docs/data/laws.json'
+      - 'docs/data/results.json'
+      - 'results/**'
+      - 'docs/data/search/spelling.json'
+      - 'docs/data/search/manifest.json'
+  pull_request:
+    paths: *mcp-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mcp:
+    name: Data build, typecheck and local smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build the snapshot
+        run: npm run build:data
+      - name: Typecheck
+        run: npm run check
+      - name: Smoke test against local Wrangler
+        shell: bash
+        env:
+          # wrangler.jsonc also sets send_metrics to false. Local mode is the
+          # default; --local keeps remote bindings off. No Cloudflare token.
+          WRANGLER_SEND_METRICS: 'false'
+          CI: 'true'
+        run: |
+          set -euo pipefail
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_EMAIL CLOUDFLARE_ACCOUNT_ID
+          log="${RUNNER_TEMP:-/tmp}/wrangler-mcp.log"
+          # Own process group so EXIT can stop Wrangler and workerd together.
+          set -m
+          npm run dev -- --port 8794 --show-interactive-dev-session false >"$log" 2>&1 &
+          pid=$!
+          cleanup() {
+            kill -- "-$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for _ in $(seq 1 120); do
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "Wrangler exited before it was ready" >&2
+              cat "$log" >&2
+              exit 1
+            fi
+            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 http://127.0.0.1:8794/mcp || true)"
+            # GET /mcp is 405 once the Worker is accepting loopback requests.
+            if [[ "$code" == "405" ]]; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [[ "$ready" != 1 ]]; then
+            echo "Timed out waiting for Wrangler on 127.0.0.1:8794" >&2
+            cat "$log" >&2
+            exit 1
+          fi
+          echo "Wrangler is ready on 127.0.0.1:8794"
+          npm test
