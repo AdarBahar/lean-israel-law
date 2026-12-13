@@ -1,0 +1,28 @@
+[
+  {
+    "key": "pension", "lawId": 2000198, "sections": ["1","2","244","247א","248","249"],
+    "label": ["קצבת אזרח ותיק", "Old-age pension"],
+    "aliases": ["קצבת זקנה","קצבת זיקנה","קצבאות זקנה","קצבת אזרחים ותיקים","אזרח ותיק","פנסיה","תוספת ותק","ביטוח לאומי","pension","national insurance","pension simulator"],
+    "links": {"compare":"bills.html","simulate":"impact.html","calculator":"rules.html#pension","review":"review.html#pension"},
+    "calculatorLabel": ["תוספת ותק","Seniority"],
+    "catalog": "api/v1/pensions.json"
+  },
+  {
+    "key": "children", "lawId": 2000198, "sections": ["68"],
+    "label": ["קצבת ילדים","Child allowance"],
+    "aliases": ["קצבאות ילדים","ביטוח לאומי","child benefit","national insurance"],
+    "links": {"calculator":"rules.html#children","review":"review.html#children"}
+  },
+  {
+    "key": "support", "lawId": 2000193, "sections": ["5","6"],
+    "label": ["הבטחת הכנסה לזוג","Couple income support"],
+    "aliases": ["income support","income support calculator"],
+    "links": {"calculator":"rules.html#support","review":"review.html#support"}
+  },
+  {
+    "key": "tax", "lawId": 2000944, "sections": ["33א","34","36","36א"],
+    "label": ["נקודות זיכוי","Tax credits"],
+    "aliases": ["נקודת זיכוי","נקודות זיכוי במס הכנסה","tax credit","income tax"],
+    "links": {"calculator":"rules.html#tax","review":"review.html#tax"}
+  }
+]

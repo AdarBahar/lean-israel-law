@@ -1,7 +1,11 @@
 import {monthly, policies, scan, unit} from "./pension-model.js?v=2026-01-01.2";
+import {contextLink} from "./pension-links.js";
 
 const $ = id => document.getElementById(id);
 const form = $("facts");
+const bills = JSON.parse($("pension-catalog").textContent).bills;
+const billNumber = q => bills.find(b=>b.billId===q.bill).billNumber;
+for (const b of bills) $("preset").add(new Option(b.billNumber,b.pr));
 const fields = form.elements;
 const tr = (he,en) => document.documentElement.lang === "he" ? he : en;
 const fmt = n => n.toLocaleString("en-US");
@@ -58,6 +62,7 @@ function render() {
   $("distribution").replaceChildren();
   $("readings").hidden = true;
   $("share").disabled=invalidLink || !form.checkValidity();
+  $("comparison-links").hidden=$("share").disabled || mode!=="bills";
   if (invalidLink) {
     $("answer").textContent=tr("הקישור מכיל ערכים לא תקינים. אפסו את הנתונים כדי להתחיל מחדש.",
       "This scenario link contains invalid inputs. Reset the inputs to start again.");
@@ -70,6 +75,8 @@ function render() {
   const f={older:checked("older"),partner:checked("partner"),kids:number("kids"),
     years:number("years"),delay:number("delay")};
   const wage=number("wage"), keep=checked("keep");
+  const context={f,wage,keep};
+  $("compare-bills").href=contextLink("bills",context);
   $("readings").hidden = false;
   $("age-note").hidden = mode !== "bills";
   const custom={basis:fields.basis.value,cap:number("cap")};
@@ -79,7 +86,7 @@ function render() {
   const amounts=list.map(q=>monthly(q,f,wage,keep));
   const max=Math.max(...amounts);
   const name=q=>q===law?tr("היום","Today"):q===custom?tr("התיקון שלכם","Your amendment"):
-    '<a href="https://github.com/sefer-hachukim/laws/pull/'+q.pr+'">'+tr("הצעה","Bill")+' '+q.bill+' ↗</a>';
+    '<a href="'+contextLink("bills",context,"bill-"+billNumber(q))+'">'+tr("הצעה","Bill")+' '+billNumber(q)+'</a>';
   const rows=list.map((q,i)=>{
     const delta=Math.round(amounts[i]/unit)-Math.round(amounts[0]/unit);
     const change=delta===0?"±₪0":(delta>0?"+":"−")+"₪"+fmt(Math.abs(delta));

@@ -3,6 +3,14 @@
   const toggle = document.querySelector("#lang");
   const menu = document.querySelector("#menu");
   const bar = document.querySelector(".bar");
+  // A skip link moves focus without replacing the scenario or claim fragment.
+  const main = document.getElementById("main");
+  document.querySelector(".skip").addEventListener("click", event => {
+    event.preventDefault();
+    main.tabIndex = -1;
+    main.focus({preventScroll:true});
+    main.scrollIntoView();
+  });
 
   function language(lang) {
     root.lang = lang;

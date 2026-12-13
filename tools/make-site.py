@@ -13,6 +13,7 @@ import tempfile
 from proof_inputs import record_matches, shards
 from refs import check_alignment
 from validation import progress
+from model_index import models, search_models
 import search_index
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -169,12 +170,16 @@ def write_site(out, counts, special, verified, laws):
     assets.update(review_data.encode("utf-8"))
     special.update({
         "brief_version": hashlib.sha256(b"".join((SRC / name).read_bytes() for name in
-            ("brief.css", "bills.js"))).hexdigest()[:10],
+            ("brief.css", "bills.js", "pension-links.js", "pension-model.js"))).hexdigest()[:10],
         "impact_version": hashlib.sha256(b"".join((SRC / name).read_bytes() for name in
-            ("impact.js", "impact.css", "pension-model.js"))).hexdigest()[:10],
+            ("impact.js", "impact.css", "pension-model.js", "pension-links.js"))).hexdigest()[:10],
         "title_groups": f'{data["external"]["total"]:,}',
         "review_data": review_data,
         "validation": progress(laws),
+        "pension_catalog": json.dumps(read_json(SRC / "api/v1/pensions.json"),
+                                      separators=(",", ":")).replace("<", "\\u003c"),
+        "models": json.dumps(search_models(laws, SRC, models()), ensure_ascii=False,
+                             separators=(",", ":")).replace("<", "\\u003c"),
         "rules_data": rules,
         "assets": assets.hexdigest()[:10],
         "coverage": f"{coverage:.1f}%",

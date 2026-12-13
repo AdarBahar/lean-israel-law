@@ -9,6 +9,7 @@ import tempfile
 from urllib.request import urlopen
 
 from refs import LABEL, SECWORD
+from model_index import dependencies, models
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = 'https://github.com/sefer-hachukim/laws'
@@ -45,11 +46,7 @@ def body_citations(lines):
             imported = True
 
 
-RULES = {
-    2000198: {'children': ['68'], 'pension': ['1','2','244','247א','248','249']},
-    2000193: {'support': ['5','6']},
-    2000944: {'tax': ['33א','34','36','36א']},
-}
+RULES = dependencies(models())
 
 
 def split_document(doc):
@@ -238,6 +235,21 @@ def collect(numbers, folder):
     return results
 
 
+def pension_rechecks(pulls, full_scan, catalog):
+    """Flag drift without rewriting the reviewed inputs or inferring new rates."""
+    heads = {pr['number']: pr['head'] for pr in pulls}
+    rechecks = []
+    for item in catalog['bills']:
+        number = item['pr']
+        if number not in heads and not full_scan:
+            continue
+        head = heads.get(number)
+        if head != item['sourceHead']:
+            rechecks.append(dict(pr=number, billId=item['billId'], pinned=item['sourceHead'],
+                                 observed=head, reason='revision changed' if head else 'absent from open bills'))
+    return rechecks
+
+
 def totals(report):
     counts = Counter(pr['status'] for pr in report['pulls'])
     summary = {k: counts[k] for k in ('compared', 'incomplete', 'error')}
@@ -287,6 +299,10 @@ def markdown(report):
                                    for item in law['recheck']) or 'no mapped match'
             num = pr['number']
             lines.append(f'| [#{num}]({URL}/pull/{num}) | {applied} | {status} | {changed} | {lookups} | {skipped} | {review} |')
+    if report.get('pension_rechecks'):
+        warnings = [f"**Review pension snapshot {r['billId']}** · PR #{r['pr']} {r['reason']}"
+                    for r in report['pension_rechecks']]
+        lines[2:2] = warnings + ['']
     return '\n'.join(lines)+'\n'
 
 
@@ -301,6 +317,8 @@ def main():
     numbers = sorted(set(map(int, args.pulls.split()))) if args.pulls else open_pulls()
     with tempfile.TemporaryDirectory() as folder:
         report = dict(source=URL, licence='CC BY-SA 4.0', pulls=collect(numbers, folder))
+    catalog = json.loads((ROOT / 'docs/api/v1/pensions.json').read_text(encoding='utf-8'))
+    report['pension_rechecks'] = pension_rechecks(report['pulls'], not args.pulls, catalog)
     report['totals'] = totals(report)
     summary = markdown(report)
     if args.lean:

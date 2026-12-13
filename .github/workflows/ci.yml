@@ -28,6 +28,8 @@ jobs:
           python3 tools/make-site.py --ui-only
           git status --short
           test -z "$(git status --porcelain)"
+      - name: Check the versioned pension API and example responses
+        run: node tools/pension-api.mjs
       - name: Run Hebrew and English browser tests
         working-directory: tools/browser
         run: |

@@ -4,6 +4,7 @@
   const tr = (he, en) => document.documentElement.lang === "he" ? he : en;
   const repo = "https://github.com/matanpaul/lean-israel-law";
   const {version, accepted} = JSON.parse(el("review-data").textContent);
+  const modelIndex = JSON.parse(el("models").textContent);
   const knesset = "https://main.knesset.gov.il/Activity/Legislation/Laws/Pages/LawPrimary.aspx?t=lawlaws&st=lawlaws&lawitemid=";
   const btl = "https://www.btl.gov.il/";
   const pension = knesset + "2000198";
@@ -197,8 +198,12 @@
     el("download").href = fileUrl(prompt+"\n\n"+tr("לבודק האנושי: פתחו את המקור, בדקו את התשובה וחזרו לכאן להשוואה ולהגשה.",
       "Human reviewer: open the source, check the answer and return here to compare and submit.")+"\n"+location.href);
     el("model").textContent = tr(...task.model);
-    el("model-links").replaceChildren(link("rules.html#"+block,block === "pension" ?
-      tr("מחשבון אחוז הוותק בלבד","Seniority percentage only") : tr("למחשבון","Try the calculator")),
+    const model = modelIndex.find(m => m.links.review === "review.html#"+block);
+    const labels = {calculator: model?.calculatorLabel || ["למחשבון","Try the calculator"],
+      compare:["השוואת הצעות","Compare bills"],simulate:["סימולטור","Simulator"],
+      claims:["בדיקת טענות","Claim checks"]};
+    el("model-links").replaceChildren(...Object.entries(model?.links || {})
+      .filter(([kind]) => labels[kind]).map(([kind,href]) => link(href,tr(...labels[kind]))),
       link(repo+"/blob/main/"+(block === "pension" ? "blocks/old-age-pension.md" : "IlLaw/Rules.lean"),
         tr("פרטי המודל","Model details")));
     toggleFields();

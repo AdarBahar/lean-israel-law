@@ -67,6 +67,15 @@ dependency. The script reads the upstream repository as Git data in a
 temporary bare repository. It never checks out bill code, posts comments,
 or updates branches upstream.
 
+## Pension snapshots
+
+The scanner compares upstream heads with the source revisions in the
+[pension catalog](../docs/api/v1/pensions.json). Changed revisions appear
+in `pension_rechecks` and at the top of the summary. A full scan also
+flags listed proposals missing from the open set. A targeted scan ignores
+unselected proposals. These warnings request review of the pinned model
+and do not change the [API](../PENSION_API.md) or the citation results.
+
 ## Baseline proofs
 
 For an unambiguous title match, the checker reads previously resolved body
