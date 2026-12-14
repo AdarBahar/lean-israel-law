@@ -1,0 +1,77 @@
+{
+  "source": "R2967520L35:ed605c6d6c5297fdd9bf88c73430ae208d3a4af7f2739075aefabd13333d3d7f",
+  "quote": "מעסיק רשאי להודיע לעובד, בהודעה מוקדמת לפיטורים, כי הוא מוותר על נוכחות העובד ועל עבודתו בפועל בתקופת ההודעה האמורה, כולה או מקצתה, ובלבד שישלם לעובדו פיצוי בסכום השווה לשכרו הרגיל של העובד בעד התקופה שלגביה ויתר על עבודתו.",
+  "effect": "לפי סעיף 6(א), תשלום פיצוי בגובה השכר הרגיל בעד התקופה שהמעסיק ויתר בה על עבודת העובד מקיים את תנאי הפיצוי של הסעיף, אם הוויתור נכלל בהודעה המוקדמת לפיטורים.",
+  "limits": "המודל מבוסס על גרסת המקור המקובעת. תחולת סעיף 6(א), לרבות השאלה אם חל חריג לפי סעיף 10, ותוקף ההודעה הם נתונים חיצוניים. מדובר בפיטורים, ולא בהתפטרות לפי סעיף 6(ב) או באי־מתן הודעה מוקדמת לפי סעיף 7. המודל אינו מחשב את השכר הרגיל לפי סעיף 1 או את אורכה של תקופת הוויתור, ואינו קובע אם הוויתור תקף או אם קיימות זכויות נוספות לפי סעיף 12. סכום שאינו שווה בדיוק לשכר הרגיל אינו מקבל תוצאה חיובית במבחן ההשוואה; אין בכך קביעה שתשלום עודף מפר את החוק. הסכומים מוזנים באגורות שלמות.",
+  "facts": {
+    "coveredDismissalNotice": "Bool",
+    "waiverStated": "Bool",
+    "compensationPaid": "Bool",
+    "paidAgorot": "Nat",
+    "regularWagesAgorot": "Nat"
+  },
+  "when": "coveredDismissalNotice and waiverStated and compensationPaid and paidAgorot == regularWagesAgorot",
+  "requires": "compensationPaid and paidAgorot == regularWagesAgorot",
+  "examples": [
+    {
+      "input": {
+        "coveredDismissalNotice": true,
+        "waiverStated": true,
+        "compensationPaid": true,
+        "paidAgorot": 120000,
+        "regularWagesAgorot": 120000
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredDismissalNotice": true,
+        "waiverStated": true,
+        "compensationPaid": true,
+        "paidAgorot": 119999,
+        "regularWagesAgorot": 120000
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredDismissalNotice": true,
+        "waiverStated": true,
+        "compensationPaid": true,
+        "paidAgorot": 120001,
+        "regularWagesAgorot": 120000
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredDismissalNotice": true,
+        "waiverStated": true,
+        "compensationPaid": false,
+        "paidAgorot": 120000,
+        "regularWagesAgorot": 120000
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredDismissalNotice": true,
+        "waiverStated": false,
+        "compensationPaid": true,
+        "paidAgorot": 120000,
+        "regularWagesAgorot": 120000
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredDismissalNotice": false,
+        "waiverStated": true,
+        "compensationPaid": true,
+        "paidAgorot": 120000,
+        "regularWagesAgorot": 120000
+      },
+      "supports": false
+    }
+  ]
+}
