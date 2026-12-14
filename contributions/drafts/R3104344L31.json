@@ -1,0 +1,70 @@
+{
+  "source": "R3104344L31:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "לא יעלה יום עבודה של עובד חדשי במשק בית פרטי שאינו עובד חלקי, על 10 שעות עבודה",
+  "effect": "A workday of a full-time monthly employee in a private household that runs over ten working hours exceeds the daily maximum this paragraph sets.",
+  "limits": "Covers only §4(b), a monthly employee in a private household who is not part-time. Whether the employee is monthly, whether the household is private and whether the employee is part-time are inputs. Does not decide how the hours are counted, the weekly maximum under §3, overtime pay, or what the text means by treating this workday like a workday under §2. A failed test leaves other grounds open, including the lower limits in §2.",
+  "facts": {
+    "monthlyEmployee": "Bool",
+    "privateHousehold": "Bool",
+    "partTime": "Bool",
+    "workdayHours": "Nat"
+  },
+  "when": "monthlyEmployee and privateHousehold and not partTime and workdayHours > 10",
+  "requires": "workdayHours > 10",
+  "examples": [
+    {
+      "input": {
+        "monthlyEmployee": true,
+        "privateHousehold": true,
+        "partTime": false,
+        "workdayHours": 11
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "monthlyEmployee": true,
+        "privateHousehold": true,
+        "partTime": false,
+        "workdayHours": 10
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "monthlyEmployee": true,
+        "privateHousehold": true,
+        "partTime": false,
+        "workdayHours": 9
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "monthlyEmployee": true,
+        "privateHousehold": true,
+        "partTime": true,
+        "workdayHours": 11
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "monthlyEmployee": true,
+        "privateHousehold": false,
+        "partTime": false,
+        "workdayHours": 11
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "monthlyEmployee": false,
+        "privateHousehold": true,
+        "partTime": false,
+        "workdayHours": 11
+      },
+      "supports": false
+    }
+  ]
+}
