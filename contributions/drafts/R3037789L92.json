@@ -1,0 +1,70 @@
+{
+  "source": "R3037789L92:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "ואם עבד עבודה סדירה בשכר, איבד את זכותו לדמי חופשה",
+  "effect": "An employee who does regular paid work during vacation days loses the right to vacation pay (דמי חופשה) under this section.",
+  "limits": "Models only the loss of the right, not its extent: whether it covers all vacation pay or only the days worked is not decided. Whether work is regular (סדירה) and paid is a judgment supplied as input. Assumes the days are vacation days under this law. Ignores recovery or deduction of sums already paid, disputes (§14(ב)) and other rights. A failed test leaves other grounds open.",
+  "facts": {
+    "vacationDays": "Bool",
+    "regularPaidWork": "Bool",
+    "workedDays": "Nat",
+    "grantedDays": "Nat"
+  },
+  "when": "vacationDays and regularPaidWork and workedDays > 0 and workedDays <= grantedDays",
+  "requires": "grantedDays > 0",
+  "examples": [
+    {
+      "input": {
+        "vacationDays": true,
+        "regularPaidWork": true,
+        "workedDays": 1,
+        "grantedDays": 7
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "vacationDays": true,
+        "regularPaidWork": true,
+        "workedDays": 7,
+        "grantedDays": 7
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "vacationDays": true,
+        "regularPaidWork": true,
+        "workedDays": 0,
+        "grantedDays": 7
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "vacationDays": true,
+        "regularPaidWork": true,
+        "workedDays": 8,
+        "grantedDays": 7
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "vacationDays": true,
+        "regularPaidWork": false,
+        "workedDays": 2,
+        "grantedDays": 7
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "vacationDays": false,
+        "regularPaidWork": true,
+        "workedDays": 2,
+        "grantedDays": 7
+      },
+      "supports": false
+    }
+  ]
+}
