@@ -1,0 +1,42 @@
+{
+  "source": "R3037789L200:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "לענין חוק זה דין עובד המדינה כדין כל עובד אחר",
+  "effect": "A State employee is treated like any other employee under the Annual Leave Law, so the Law's provisions apply to them equally.",
+  "limits": "Covers only the equal treatment of State employees. Whether a person is a State employee is an input. Assumes no exclusion under §35 applies, and does not decide whether the Law's other provisions are met in a given case, or how a collective agreement or a special statute for State employees interacts with it (see §38). A failed test leaves other grounds open.",
+  "facts": {
+    "stateEmployee": "Bool",
+    "excludedUnderSection35": "Bool"
+  },
+  "when": "stateEmployee and not excludedUnderSection35",
+  "requires": "stateEmployee",
+  "examples": [
+    {
+      "input": {
+        "stateEmployee": true,
+        "excludedUnderSection35": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "stateEmployee": true,
+        "excludedUnderSection35": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "stateEmployee": false,
+        "excludedUnderSection35": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "stateEmployee": false,
+        "excludedUnderSection35": true
+      },
+      "supports": false
+    }
+  ]
+}
