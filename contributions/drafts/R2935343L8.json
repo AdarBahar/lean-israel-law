@@ -1,0 +1,61 @@
+{
+  "source": "R2935343L8:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "עובד שענין תשלום לתקופת מחלה אינו מוסדר לגביו על פי הסכם קיבוצי",
+  "effect": "The worker is an 'employee' as this Law defines the term.",
+  "limits": "Tests only the definition of 'employee' in §1; employment status is an input. The three collective sources follow §1's definition of 'collective agreement': an agreement under §1 of the Collective Agreements Law, registered or not, another collective arrangement, or an extension order. A personal contract or workplace custom does not exclude a worker (see §12). Whether partial or less favourable collective regulation of sick pay is enough to exclude a worker is not decided; that is an input. §4א(ג) widens the term for that section only. A false result does not decide rights under the collective agreement.",
+  "facts": {
+    "employee": "Bool",
+    "collectiveAgreement": "Bool",
+    "otherCollectiveArrangement": "Bool",
+    "extensionOrder": "Bool"
+  },
+  "when": "employee and not collectiveAgreement and not otherCollectiveArrangement and not extensionOrder",
+  "requires": "not collectiveAgreement and not otherCollectiveArrangement and not extensionOrder",
+  "examples": [
+    {
+      "input": {
+        "employee": true,
+        "collectiveAgreement": false,
+        "otherCollectiveArrangement": false,
+        "extensionOrder": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employee": true,
+        "collectiveAgreement": true,
+        "otherCollectiveArrangement": false,
+        "extensionOrder": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employee": true,
+        "collectiveAgreement": false,
+        "otherCollectiveArrangement": true,
+        "extensionOrder": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employee": true,
+        "collectiveAgreement": false,
+        "otherCollectiveArrangement": false,
+        "extensionOrder": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employee": false,
+        "collectiveAgreement": false,
+        "otherCollectiveArrangement": false,
+        "extensionOrder": false
+      },
+      "supports": false
+    }
+  ]
+}
