@@ -1,0 +1,42 @@
+{
+  "source": "R2967520L50:ed605c6d6c5297fdd9bf88c73430ae208d3a4af7f2739075aefabd13333d3d7f",
+  "quote": "לבית דין אזורי לעבודה תהא סמכות ייחודית לדון בהליך שעילתו בחוק זה.",
+  "effect": "סעיף 9 מקנה לבית דין אזורי לעבודה סמכות ייחודית לדון בהליך שעילתו בחוק הודעה מוקדמת לפיטורים ולהתפטרות.",
+  "limits": "השאלה אם עילת ההליך נעוצה בחוק זה היא נתון חיצוני. המודל אינו מכריע אם עילה מסוימת מתקיימת, אם יש עילות נוספות, מהו בית הדין האזורי המוסמך מבחינה מקומית או אילו דיני ערעור חלים. תוצאה שלילית פירושה שסעיף 9 לבדו אינו מבסס את הסמכות הייחודית של הערכאה שנבדקה.",
+  "facts": {
+    "causeUnderThisLaw": "Bool",
+    "candidateIsRegionalLabourCourt": "Bool"
+  },
+  "when": "causeUnderThisLaw and candidateIsRegionalLabourCourt",
+  "requires": "causeUnderThisLaw",
+  "examples": [
+    {
+      "input": {
+        "causeUnderThisLaw": true,
+        "candidateIsRegionalLabourCourt": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "causeUnderThisLaw": true,
+        "candidateIsRegionalLabourCourt": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "causeUnderThisLaw": false,
+        "candidateIsRegionalLabourCourt": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "causeUnderThisLaw": false,
+        "candidateIsRegionalLabourCourt": false
+      },
+      "supports": false
+    }
+  ]
+}
