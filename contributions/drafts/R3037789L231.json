@@ -1,0 +1,87 @@
+{
+  "source": "R3037789L231:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "ערב חג המולד; ערב ראשית השנה; ערב חג ההתגלות; ערב חג הפסחא; יום הבשורה; ערב עליית ישו השמיימה; ערב חג השבועות",
+  "effect": "A day listed in item 2 of the schedule may be the one additional day an employee takes from annual leave under §6(ב), given at least 30 days' notice to the employer.",
+  "limits": "This line only lists days in the schedule to §6; the permission comes from §6(ב). Assumes the employee is covered by the Law. The text does not say which employees may use which item (items appear grouped by community); that stays open as mayUseListedDay. Calendar dates, including which church calendar applies, are inputs. Does not decide whether §5 makes the day non-countable. Notice is read as at least 30 days before the day. The separate free-choice day, additions by order under §6(ג) and later amendments are outside. Modelled like the item 5 draft in #23.",
+  "facts": {
+    "isItem2Day": "Bool",
+    "mayUseListedDay": "Bool",
+    "noticeDays": "Nat",
+    "unusedLeaveDays": "Nat",
+    "scheduleDaysAlreadyTaken": "Nat"
+  },
+  "when": "isItem2Day and mayUseListedDay and noticeDays >= 30 and unusedLeaveDays >= 1 and scheduleDaysAlreadyTaken == 0",
+  "requires": "noticeDays >= 30",
+  "examples": [
+    {
+      "input": {
+        "isItem2Day": true,
+        "mayUseListedDay": true,
+        "noticeDays": 30,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isItem2Day": true,
+        "mayUseListedDay": true,
+        "noticeDays": 29,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isItem2Day": true,
+        "mayUseListedDay": true,
+        "noticeDays": 60,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isItem2Day": true,
+        "mayUseListedDay": true,
+        "noticeDays": 60,
+        "unusedLeaveDays": 0,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isItem2Day": false,
+        "mayUseListedDay": true,
+        "noticeDays": 60,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isItem2Day": true,
+        "mayUseListedDay": false,
+        "noticeDays": 60,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isItem2Day": true,
+        "mayUseListedDay": true,
+        "noticeDays": 60,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    }
+  ]
+}
