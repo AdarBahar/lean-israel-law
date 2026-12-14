@@ -1,0 +1,117 @@
+{
+  "source": "R3104344L87:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "עובד שמעסיקו דורש ממנו לעבוד בימי המנוחה השבועית, או שהודיע לו על כוונתו לדרוש ממנו לעבוד כאמור, רשאי להודיע למעסיקו, לא יאוחר משלושה ימים מיום הדרישה או ההודעה כאמור, שהוא אינו מסכים לעבוד בימי המנוחה השבועית על פי איסור שבמצוות דתו שאותן הוא מקיים.",
+  "effect": "The employee is entitled under §9ד(א) to give this timely notice of refusal to work on weekly rest days based on an observed religious prohibition.",
+  "limits": "Models only the employee's initial refusal notice under §9ד(א) as gated by §30(א) (general applicability of the Law) and §9ו(ב)(1)-(5) (excluded workplaces and work, including ministerial orders under §9ו(ב)(5)). Does not model a subsequent employer demand for a written affidavit under §9ד(ב) (7 days from that demand, with §9ג(ב) particulars); under §9ו(א), a false notice or failure to deliver a demanded affidavit voids the notice. Even after a valid notice, §9ה allows the employer to reasonably modify work terms and arrangements, and §23 allows ministerial exemptions from §§20 and 22. Weekly rest days follow §7 (and §8 regulations), and genuine religious observance, §30(א) coverage, and §9ו(ב) exclusions are external determinations supplied as inputs. The 3-day period is modeled as whole elapsed days from the demand or notice of intent; day-counting rules (such as excluding the trigger day under Interpretation Law §10(ג), counting non-working days, or whether a later demand restarts the clock after a prior notice of intent) are unresolved in §9ד. Enforcement claims under §§9ג-9ו are subject to §9ז(ב)'s 12-month limitation. A failed test leaves other grounds open, including non-religious refusal under §9ד1(א)(2), hiring-stage protection under §9ג(א), and the baseline prohibition on weekly rest work without a §12 permit under §9.",
+  "facts": {
+    "actApplies": "Bool",
+    "excludedBy9vB": "Bool",
+    "employerDemanded": "Bool",
+    "employerNotifiedIntent": "Bool",
+    "observedReligiousProhibition": "Bool",
+    "daysSinceTrigger": "Nat"
+  },
+  "when": "actApplies and not excludedBy9vB and (employerDemanded or employerNotifiedIntent) and observedReligiousProhibition and daysSinceTrigger <= 3",
+  "requires": "daysSinceTrigger <= 3 and not excludedBy9vB",
+  "examples": [
+    {
+      "input": {
+        "actApplies": true,
+        "excludedBy9vB": false,
+        "employerDemanded": true,
+        "employerNotifiedIntent": false,
+        "observedReligiousProhibition": true,
+        "daysSinceTrigger": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "excludedBy9vB": false,
+        "employerDemanded": false,
+        "employerNotifiedIntent": true,
+        "observedReligiousProhibition": true,
+        "daysSinceTrigger": 3
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "excludedBy9vB": false,
+        "employerDemanded": true,
+        "employerNotifiedIntent": true,
+        "observedReligiousProhibition": true,
+        "daysSinceTrigger": 2
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "excludedBy9vB": false,
+        "employerDemanded": true,
+        "employerNotifiedIntent": false,
+        "observedReligiousProhibition": true,
+        "daysSinceTrigger": 4
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "excludedBy9vB": true,
+        "employerDemanded": true,
+        "employerNotifiedIntent": false,
+        "observedReligiousProhibition": true,
+        "daysSinceTrigger": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": false,
+        "excludedBy9vB": false,
+        "employerDemanded": true,
+        "employerNotifiedIntent": false,
+        "observedReligiousProhibition": true,
+        "daysSinceTrigger": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "excludedBy9vB": false,
+        "employerDemanded": true,
+        "employerNotifiedIntent": false,
+        "observedReligiousProhibition": false,
+        "daysSinceTrigger": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "excludedBy9vB": false,
+        "employerDemanded": false,
+        "employerNotifiedIntent": false,
+        "observedReligiousProhibition": true,
+        "daysSinceTrigger": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "excludedBy9vB": true,
+        "employerDemanded": false,
+        "employerNotifiedIntent": true,
+        "observedReligiousProhibition": true,
+        "daysSinceTrigger": 3
+      },
+      "supports": false
+    }
+  ]
+}
