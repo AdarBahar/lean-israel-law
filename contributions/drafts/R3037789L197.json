@@ -1,0 +1,77 @@
+{
+  "source": "R3037789L197:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "רשאי שר העבודה, בצו כללי או מיוחד, לדחות את מועד החופשה",
+  "effect": "This order of the Minister of Labour postponing annual vacation is a valid use of the §32 power, including the §37 consultation.",
+  "limits": "ministerOrder means a general or special order by the Minister postponing the vacation date for all employees or a class of them. supplyNeeds records the Minister's opinion that the State's supply needs require it; review of that opinion is outside. consulted is the §37 consultation with the largest national employees' organization and representative employers' organizations. Treats setting a start date or a way to compensate as part of a compliant order; whether it may follow later is unresolved. Whether an order may replace the vacation entirely with compensation is not decided. A false result does not decide the vacation date under §6.",
+  "facts": {
+    "ministerOrder": "Bool",
+    "supplyNeeds": "Bool",
+    "consulted": "Bool",
+    "setsStartDate": "Bool",
+    "setsCompensation": "Bool"
+  },
+  "when": "ministerOrder and supplyNeeds and consulted and (setsStartDate or setsCompensation)",
+  "requires": "setsStartDate or setsCompensation",
+  "examples": [
+    {
+      "input": {
+        "ministerOrder": true,
+        "supplyNeeds": true,
+        "consulted": true,
+        "setsStartDate": true,
+        "setsCompensation": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "ministerOrder": true,
+        "supplyNeeds": true,
+        "consulted": true,
+        "setsStartDate": false,
+        "setsCompensation": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "ministerOrder": true,
+        "supplyNeeds": true,
+        "consulted": true,
+        "setsStartDate": false,
+        "setsCompensation": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "ministerOrder": true,
+        "supplyNeeds": false,
+        "consulted": true,
+        "setsStartDate": true,
+        "setsCompensation": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "ministerOrder": true,
+        "supplyNeeds": true,
+        "consulted": false,
+        "setsStartDate": true,
+        "setsCompensation": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "ministerOrder": false,
+        "supplyNeeds": true,
+        "consulted": true,
+        "setsStartDate": true,
+        "setsCompensation": false
+      },
+      "supports": false
+    }
+  ]
+}
