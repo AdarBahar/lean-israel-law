@@ -1,0 +1,56 @@
+{
+  "source": "R2963882L93:711734ff0a2be599d5b3e499aa071784f59ec50af02d3e8ca4dc61b952a41e63",
+  "quote": "שלושה חודשים ממועד פרסומו",
+  "effect": "This provision of the Law as originally enacted in 2002 had come into force on the day checked.",
+  "limits": "Applies to provisions as originally enacted; later amendments carry their own commencement and are outside. isPenaltySection marks §4 (penalties). monthsSincePublication counts whole months from the Law's publication to the day checked; the counting convention is an input. 'Three months from the commencement day' for §4 is modelled as six months from publication. Application to employees hired before commencement (§10) is separate. A false result does not decide duties under other laws.",
+  "facts": {
+    "isPenaltySection": "Bool",
+    "monthsSincePublication": "Nat"
+  },
+  "when": "(not isPenaltySection and monthsSincePublication >= 3) or (isPenaltySection and monthsSincePublication >= 6)",
+  "requires": "monthsSincePublication >= 3",
+  "examples": [
+    {
+      "input": {
+        "isPenaltySection": false,
+        "monthsSincePublication": 2
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isPenaltySection": false,
+        "monthsSincePublication": 3
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isPenaltySection": true,
+        "monthsSincePublication": 3
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isPenaltySection": true,
+        "monthsSincePublication": 5
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isPenaltySection": true,
+        "monthsSincePublication": 6
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isPenaltySection": false,
+        "monthsSincePublication": 100
+      },
+      "supports": true
+    }
+  ]
+}
