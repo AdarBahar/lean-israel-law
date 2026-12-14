@@ -1,0 +1,87 @@
+{
+  "source": "R3104344L144:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "היתר כללי לפי סעיף קטן (א) לא יינתן אלא על פי החלטת ועדת שרים המורכבת מראש הממשלה, השר לשירותי דת ושר העבודה.",
+  "effect": "A general permit under subsection (a) meets §12(ב) when a ministers' committee composed of the Prime Minister, the Minister of Religious Services and the Minister of Labor has decided to give it.",
+  "limits": "Models only the committee condition in §12(ב) for a general permit under §12(א). A committee decision is necessary under this sentence and is not, by itself, a duty to issue the permit. Does not decide the harm test in §12(א), the factors in §12(א1), or the details a special permit must list under §12(ג). Does not decide extra members, alternates, delegates, a vote inside the committee, or a later change of a ministry title. Does not apply the ban in §9, conditions in §14, or publication and the two-year cap in §15. The two publication notes are not part of the condition. A false result means this sentence does not establish the condition and leaves other grounds open.",
+  "facts": {
+    "generalPermit": "Bool",
+    "committeeDecided": "Bool",
+    "hasPrimeMinister": "Bool",
+    "hasReligiousServicesMinister": "Bool",
+    "hasLaborMinister": "Bool"
+  },
+  "when": "generalPermit and committeeDecided and hasPrimeMinister and hasReligiousServicesMinister and hasLaborMinister",
+  "requires": "committeeDecided",
+  "examples": [
+    {
+      "input": {
+        "generalPermit": true,
+        "committeeDecided": true,
+        "hasPrimeMinister": true,
+        "hasReligiousServicesMinister": true,
+        "hasLaborMinister": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "generalPermit": true,
+        "committeeDecided": false,
+        "hasPrimeMinister": true,
+        "hasReligiousServicesMinister": true,
+        "hasLaborMinister": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "generalPermit": true,
+        "committeeDecided": true,
+        "hasPrimeMinister": true,
+        "hasReligiousServicesMinister": false,
+        "hasLaborMinister": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "generalPermit": true,
+        "committeeDecided": true,
+        "hasPrimeMinister": false,
+        "hasReligiousServicesMinister": true,
+        "hasLaborMinister": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "generalPermit": true,
+        "committeeDecided": true,
+        "hasPrimeMinister": true,
+        "hasReligiousServicesMinister": true,
+        "hasLaborMinister": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "generalPermit": false,
+        "committeeDecided": true,
+        "hasPrimeMinister": true,
+        "hasReligiousServicesMinister": true,
+        "hasLaborMinister": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "generalPermit": true,
+        "committeeDecided": false,
+        "hasPrimeMinister": false,
+        "hasReligiousServicesMinister": false,
+        "hasLaborMinister": true
+      },
+      "supports": false
+    }
+  ]
+}
