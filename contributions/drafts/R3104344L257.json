@@ -1,0 +1,115 @@
+{
+  "source": "R3104344L257:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "חוק זה אינו חל על העסקתם של",
+  "effect": "No exclusion in §30(א) takes this employment outside the Hours of Work and Rest Law.",
+  "limits": "Each category in §30(א) is an input: police or prison service; a state employee whose role requires availability outside regular hours; seafarers and fishing workers; aircrew; management roles or roles requiring special personal trust; and work whose conditions allow the employer no supervision of hours. How these categories are read is a judgment for human review; disputes go to the labour court under §30(ב), which is not modelled. Tests one role at a time. A true result only means §30(א) does not exclude the employment; other laws, regulations or permits may still change which rules apply.",
+  "facts": {
+    "employment": "Bool",
+    "policeOrPrison": "Bool",
+    "stateOnCall": "Bool",
+    "seaOrFishing": "Bool",
+    "aircrew": "Bool",
+    "managementOrTrust": "Bool",
+    "noSupervision": "Bool"
+  },
+  "when": "employment and not policeOrPrison and not stateOnCall and not seaOrFishing and not aircrew and not managementOrTrust and not noSupervision",
+  "requires": "not managementOrTrust and not noSupervision",
+  "examples": [
+    {
+      "input": {
+        "employment": true,
+        "policeOrPrison": false,
+        "stateOnCall": false,
+        "seaOrFishing": false,
+        "aircrew": false,
+        "managementOrTrust": false,
+        "noSupervision": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employment": true,
+        "policeOrPrison": true,
+        "stateOnCall": false,
+        "seaOrFishing": false,
+        "aircrew": false,
+        "managementOrTrust": false,
+        "noSupervision": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employment": true,
+        "policeOrPrison": false,
+        "stateOnCall": true,
+        "seaOrFishing": false,
+        "aircrew": false,
+        "managementOrTrust": false,
+        "noSupervision": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employment": true,
+        "policeOrPrison": false,
+        "stateOnCall": false,
+        "seaOrFishing": true,
+        "aircrew": false,
+        "managementOrTrust": false,
+        "noSupervision": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employment": true,
+        "policeOrPrison": false,
+        "stateOnCall": false,
+        "seaOrFishing": false,
+        "aircrew": true,
+        "managementOrTrust": false,
+        "noSupervision": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employment": true,
+        "policeOrPrison": false,
+        "stateOnCall": false,
+        "seaOrFishing": false,
+        "aircrew": false,
+        "managementOrTrust": true,
+        "noSupervision": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employment": true,
+        "policeOrPrison": false,
+        "stateOnCall": false,
+        "seaOrFishing": false,
+        "aircrew": false,
+        "managementOrTrust": false,
+        "noSupervision": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employment": false,
+        "policeOrPrison": false,
+        "stateOnCall": false,
+        "seaOrFishing": false,
+        "aircrew": false,
+        "managementOrTrust": false,
+        "noSupervision": false
+      },
+      "supports": false
+    }
+  ]
+}
