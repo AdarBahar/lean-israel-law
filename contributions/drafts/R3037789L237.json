@@ -1,0 +1,77 @@
+{
+  "source": "R3037789L237:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "יום האזכרה הפרטית של חלל מערכות ישראל או של מי שנפטר כתוצאה מפגיעת איבה - לגבי קרוב משפחתו של מי מהם",
+  "effect": "The private memorial day of a fallen soldier or of a person who died from a hostile act may be the one additional day the deceased's family member takes from annual leave under §6(ב), given at least 30 days' notice.",
+  "limits": "This line lists the day in the schedule to §6; the permission comes from §6(ב). familyMember follows §4א of the Memorial Day Law or §7ה of the Victims of Hostile Acts Law, as applicable; who qualifies is an input. The date of the private memorial is an input. Assumes the employee is covered by the Law. Does not decide whether §5 makes the day non-countable. Notice is read as at least 30 days before the day. Item 9 (a deceased relative generally), the free-choice day and additions under §6(ג) are separate. Modelled like items 2 and 5 (#95, #23).",
+  "facts": {
+    "isPrivateMemorialDay": "Bool",
+    "familyMember": "Bool",
+    "noticeDays": "Nat",
+    "unusedLeaveDays": "Nat",
+    "scheduleDaysAlreadyTaken": "Nat"
+  },
+  "when": "isPrivateMemorialDay and familyMember and noticeDays >= 30 and unusedLeaveDays >= 1 and scheduleDaysAlreadyTaken == 0",
+  "requires": "familyMember",
+  "examples": [
+    {
+      "input": {
+        "isPrivateMemorialDay": true,
+        "familyMember": true,
+        "noticeDays": 30,
+        "unusedLeaveDays": 3,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isPrivateMemorialDay": true,
+        "familyMember": true,
+        "noticeDays": 29,
+        "unusedLeaveDays": 3,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isPrivateMemorialDay": true,
+        "familyMember": false,
+        "noticeDays": 45,
+        "unusedLeaveDays": 3,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isPrivateMemorialDay": true,
+        "familyMember": true,
+        "noticeDays": 45,
+        "unusedLeaveDays": 3,
+        "scheduleDaysAlreadyTaken": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isPrivateMemorialDay": true,
+        "familyMember": true,
+        "noticeDays": 45,
+        "unusedLeaveDays": 0,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isPrivateMemorialDay": false,
+        "familyMember": true,
+        "noticeDays": 45,
+        "unusedLeaveDays": 3,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    }
+  ]
+}
