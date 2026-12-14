@@ -1,0 +1,87 @@
+{
+  "source": "R2963882L82:711734ff0a2be599d5b3e499aa071784f59ec50af02d3e8ca4dc61b952a41e63",
+  "quote": "הוראות חוק זה לא יחולו לגבי עובד שתקופת עבודתו אינה עולה על שלושים ימים ואם היה העובד נער - אינה עולה על שבעה ימים.",
+  "effect": "Under §9, the provisions of the Notice to Employee and Job Candidate Law, 2002 do not apply to this employee because the employment period falls within the short-term threshold (up to 30 days, or up to 7 days for a youth).",
+  "limits": "Employee status and youth status (defined by reference to the Youth Labor Law, 1953, per §1) are external inputs. Models whole employment days of at least 1 day, leaving zero-day or uncommenced engagements outside this rule (cf. §1 running from the day work began). Does not resolve whether 'days' means calendar days or actual workdays, how partial days are counted, whether 'period of employment' means the agreed term or actual duration worked (such as early termination of an indefinite contract), whether successive short contracts are aggregated, or status changes upon turning 18. Reflects the pinned text incorporating Amendment 3 (2009) without checking §12 commencement dates. Excludes only duties under this Law; preserves rights from other laws, extension orders, collective agreements or contracts (cf. §6), and leaves separate §2(c)(2) employer exemptions and §3א(c)-(d) job-candidate exclusions open. A failed test leaves other grounds open.",
+  "facts": {
+    "isEmployee": "Bool",
+    "isYouth": "Bool",
+    "employmentDays": "Nat"
+  },
+  "when": "isEmployee and employmentDays >= 1 and ((not isYouth and employmentDays <= 30) or (isYouth and employmentDays <= 7))",
+  "requires": "employmentDays <= 30",
+  "examples": [
+    {
+      "input": {
+        "isEmployee": true,
+        "isYouth": false,
+        "employmentDays": 30
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "isYouth": false,
+        "employmentDays": 31
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "isYouth": false,
+        "employmentDays": 14
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "isYouth": true,
+        "employmentDays": 7
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "isYouth": true,
+        "employmentDays": 8
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "isYouth": true,
+        "employmentDays": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "isYouth": true,
+        "employmentDays": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployee": false,
+        "isYouth": false,
+        "employmentDays": 14
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "isYouth": false,
+        "employmentDays": 0
+      },
+      "supports": false
+    }
+  ]
+}
