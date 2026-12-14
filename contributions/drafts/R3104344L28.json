@@ -1,0 +1,49 @@
+{
+  "source": "R3104344L28:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "שבוע עבודה לא יעלה על ארבעים וחמש שעות עבודה",
+  "effect": "The employee's work hours in this week exceed the 45-hour work week set by §3.",
+  "limits": "weekMinutes counts work hours as §1 defines them (time at the disposal of the work, including short agreed breaks and §20א(א) breaks, excluding §20 breaks), in minutes; how the week is delimited is an input. standardWeek is false when a §4 regulation or a collective agreement approved under §5 sets a different work week; those rules are not modelled. A shorter week under a collective agreement or extension order (such as the 42-hour week since 2018) does not change the statutory figure and is outside this draft. Hours above the limit are overtime under §1; whether they are permitted (§6, §10, §11) and how they are paid (§16) are separate. A false result does not mean the week is lawful.",
+  "facts": {
+    "standardWeek": "Bool",
+    "weekMinutes": "Nat"
+  },
+  "when": "standardWeek and weekMinutes > 2700",
+  "requires": "weekMinutes > 2700",
+  "examples": [
+    {
+      "input": {
+        "standardWeek": true,
+        "weekMinutes": 2700
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "standardWeek": true,
+        "weekMinutes": 2701
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "standardWeek": true,
+        "weekMinutes": 3000
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "standardWeek": true,
+        "weekMinutes": 2580
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "standardWeek": false,
+        "weekMinutes": 3000
+      },
+      "supports": false
+    }
+  ]
+}
