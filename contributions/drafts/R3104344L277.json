@@ -1,0 +1,139 @@
+{
+  "source": "R3104344L277:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "שר העבודה רשאי להעביר את הסמכויות הנתונות לו על פי חוק זה, חוץ מן הסמכויות להתקין תקנות, ליתן צו לפי [[סעיף 13]] או היתר כללי לפי [[הסעיפים 11]], [[12]] [[ו-23]] ולפרסם הודעה לפי [[סעיף 25(ב)]].",
+  "effect": "The Minister of Labor may transfer this power under the Law.",
+  "limits": "Uses only the first sentence of section 34. A general permit is reserved when its section is 11, 12, or 23. A special permit is not reserved. An order under section 13 is reserved. A special notice under section 13 is not decided. Publication in Reshumot is a separate duty. The draft does not decide validity, the recipient, or a later ministerial title. A false result leaves other grounds open.",
+  "facts": {
+    "powerUnderThisLaw": "Bool",
+    "makeRegulations": "Bool",
+    "section13Order": "Bool",
+    "generalPermit": "Bool",
+    "permitSection": "Nat",
+    "section25bNotice": "Bool"
+  },
+  "when": "powerUnderThisLaw and not makeRegulations and not section13Order and not (generalPermit and (permitSection == 11 or permitSection == 12 or permitSection == 23)) and not section25bNotice",
+  "requires": "powerUnderThisLaw and not makeRegulations",
+  "examples": [
+    {
+      "input": {
+        "powerUnderThisLaw": true,
+        "makeRegulations": false,
+        "section13Order": false,
+        "generalPermit": false,
+        "permitSection": 0,
+        "section25bNotice": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "powerUnderThisLaw": true,
+        "makeRegulations": true,
+        "section13Order": false,
+        "generalPermit": false,
+        "permitSection": 0,
+        "section25bNotice": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "powerUnderThisLaw": true,
+        "makeRegulations": false,
+        "section13Order": false,
+        "generalPermit": true,
+        "permitSection": 11,
+        "section25bNotice": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "powerUnderThisLaw": true,
+        "makeRegulations": false,
+        "section13Order": false,
+        "generalPermit": true,
+        "permitSection": 10,
+        "section25bNotice": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "powerUnderThisLaw": true,
+        "makeRegulations": false,
+        "section13Order": false,
+        "generalPermit": true,
+        "permitSection": 12,
+        "section25bNotice": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "powerUnderThisLaw": true,
+        "makeRegulations": false,
+        "section13Order": false,
+        "generalPermit": true,
+        "permitSection": 23,
+        "section25bNotice": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "powerUnderThisLaw": true,
+        "makeRegulations": false,
+        "section13Order": false,
+        "generalPermit": true,
+        "permitSection": 24,
+        "section25bNotice": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "powerUnderThisLaw": true,
+        "makeRegulations": false,
+        "section13Order": false,
+        "generalPermit": false,
+        "permitSection": 11,
+        "section25bNotice": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "powerUnderThisLaw": true,
+        "makeRegulations": false,
+        "section13Order": true,
+        "generalPermit": false,
+        "permitSection": 0,
+        "section25bNotice": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "powerUnderThisLaw": true,
+        "makeRegulations": false,
+        "section13Order": false,
+        "generalPermit": false,
+        "permitSection": 0,
+        "section25bNotice": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "powerUnderThisLaw": false,
+        "makeRegulations": false,
+        "section13Order": false,
+        "generalPermit": false,
+        "permitSection": 0,
+        "section25bNotice": false
+      },
+      "supports": false
+    }
+  ]
+}
