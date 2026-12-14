@@ -1,0 +1,88 @@
+{
+  "source": "R3037789L194:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "תקופת ההתישנות לכל תביעה על פי חוק זה, בין אזרחית ובין פלילית, היא שלוש שנים.",
+  "effect": "The limitation period for a civil or criminal claim under this law is three years.",
+  "limits": "States the length only. The start day, suspension and interruption are unresolved. The unit is the three years stated in this section. The work-year in §1 is a separate definition. Whether a demand is a claim under this law is an input. The exclusions in §35 are outside this rule. An unclassified claim is outside this encoding. Either a civil claim or a criminal claim is enough. The law takes effect on 1 October 1951. A claim from before that day is unresolved. A failed test leaves other limitation rules open.",
+  "facts": {
+    "claimUnderThisLaw": "Bool",
+    "civilClaim": "Bool",
+    "criminalClaim": "Bool",
+    "limitationYears": "Nat"
+  },
+  "when": "claimUnderThisLaw and (civilClaim or criminalClaim) and limitationYears == 3",
+  "requires": "limitationYears == 3",
+  "examples": [
+    {
+      "input": {
+        "claimUnderThisLaw": true,
+        "civilClaim": true,
+        "criminalClaim": false,
+        "limitationYears": 3
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "claimUnderThisLaw": true,
+        "civilClaim": false,
+        "criminalClaim": true,
+        "limitationYears": 3
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "claimUnderThisLaw": true,
+        "civilClaim": true,
+        "criminalClaim": true,
+        "limitationYears": 3
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "claimUnderThisLaw": true,
+        "civilClaim": true,
+        "criminalClaim": false,
+        "limitationYears": 2
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "claimUnderThisLaw": true,
+        "civilClaim": true,
+        "criminalClaim": false,
+        "limitationYears": 4
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "claimUnderThisLaw": false,
+        "civilClaim": true,
+        "criminalClaim": false,
+        "limitationYears": 3
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "claimUnderThisLaw": true,
+        "civilClaim": false,
+        "criminalClaim": false,
+        "limitationYears": 3
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "claimUnderThisLaw": true,
+        "civilClaim": false,
+        "criminalClaim": true,
+        "limitationYears": 0
+      },
+      "supports": false
+    }
+  ]
+}
