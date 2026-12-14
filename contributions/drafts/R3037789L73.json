@@ -1,0 +1,117 @@
+{
+  "source": "R3037789L73:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "החופשה תהיה רצופה, אלא שבהסכמת העובד והמעסיק ובאישור ועד העובדים במקום, אם ישנו, אפשר לחלקה, ובלבד, שפרק אחד ממנה יהיה לפחות שבעה ימים.",
+  "effect": "Section 8 permits splitting an employee's annual leave into multiple whole-day segments when both the employee and employer consent, the workplace workers' committee approves if one exists, and at least one segment is at least seven days.",
+  "limits": "Assumes the employee is entitled to annual leave under §§2-3 and is not excluded by §35 (agricultural workers paid solely in crop share, services or in kind; casual workers outside the employer's business or profession), §4 (temporary wage workers with fewer than 75 consecutive days receiving leave-equivalent payment under §15) or §34 (worker groups); applies from the Law's commencement on 1 October 1951 (§39). Measures leave in whole days (cf. §3(b)(2), §3(c)(2)) and requires totalLeaveDays > longestSegmentDays to model an actual split; does not model half-day splits or resolve whether 'seven days' means seven consecutive calendar days including weekly rest (cf. §3(a)) or seven workdays (inputs must use a consistent day unit). Does not determine what constitutes valid consent or a workplace workers' committee. Excludes §5 interruptions during leave, §6(a) timing, §6(b) unilateral choice and Schedule days with 30 days' notice, §7 leave accumulation, §9 advance notice for segments of seven or more days, §32 emergency deferrals and §38 better rights under law, collective agreement, contract or custom. A failed test leaves other grounds open.",
+  "facts": {
+    "employeeConsents": "Bool",
+    "employerConsents": "Bool",
+    "hasWorkersCommittee": "Bool",
+    "committeeApproves": "Bool",
+    "totalLeaveDays": "Nat",
+    "longestSegmentDays": "Nat"
+  },
+  "when": "employeeConsents and employerConsents and (not hasWorkersCommittee or committeeApproves) and longestSegmentDays >= 7 and totalLeaveDays > longestSegmentDays",
+  "requires": "totalLeaveDays >= 8",
+  "examples": [
+    {
+      "input": {
+        "employeeConsents": true,
+        "employerConsents": true,
+        "hasWorkersCommittee": false,
+        "committeeApproves": false,
+        "totalLeaveDays": 16,
+        "longestSegmentDays": 7
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employeeConsents": true,
+        "employerConsents": true,
+        "hasWorkersCommittee": true,
+        "committeeApproves": true,
+        "totalLeaveDays": 14,
+        "longestSegmentDays": 10
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employeeConsents": true,
+        "employerConsents": true,
+        "hasWorkersCommittee": false,
+        "committeeApproves": false,
+        "totalLeaveDays": 8,
+        "longestSegmentDays": 7
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employeeConsents": true,
+        "employerConsents": true,
+        "hasWorkersCommittee": false,
+        "committeeApproves": false,
+        "totalLeaveDays": 16,
+        "longestSegmentDays": 6
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeConsents": true,
+        "employerConsents": true,
+        "hasWorkersCommittee": true,
+        "committeeApproves": false,
+        "totalLeaveDays": 16,
+        "longestSegmentDays": 9
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeConsents": false,
+        "employerConsents": true,
+        "hasWorkersCommittee": true,
+        "committeeApproves": true,
+        "totalLeaveDays": 16,
+        "longestSegmentDays": 9
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeConsents": true,
+        "employerConsents": false,
+        "hasWorkersCommittee": false,
+        "committeeApproves": false,
+        "totalLeaveDays": 16,
+        "longestSegmentDays": 8
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeConsents": true,
+        "employerConsents": true,
+        "hasWorkersCommittee": false,
+        "committeeApproves": false,
+        "totalLeaveDays": 7,
+        "longestSegmentDays": 7
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeConsents": true,
+        "employerConsents": true,
+        "hasWorkersCommittee": false,
+        "committeeApproves": false,
+        "totalLeaveDays": 6,
+        "longestSegmentDays": 7
+      },
+      "supports": false
+    }
+  ]
+}
