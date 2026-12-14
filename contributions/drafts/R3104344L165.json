@@ -1,0 +1,55 @@
+{
+  "source": "R3104344L165:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "היתר מיוחד לא יינתן לתקופה העולה על שתי שנים",
+  "effect": "A special permit may not be granted for a validity period that runs past two years.",
+  "limits": "Covers only the two-year cap for special permits in §15(ב). Assumes a permit under §11 or §12; whether an inspector's written permit under §10(ב) is covered is not decided. daysPastTwoYears is 0 when the permit's validity period ends on or before the last day of two years from its start, and counts the days after that; the start date and the counting of years are inputs. Open-ended permits and successive renewals are not modelled. Permits under §11(1א) are excluded: §14(ג) keeps them in force while the emergency decision stands, and whether the cap still applies to them is unresolved. The Reshumot notice for general permits and the duty to display a special permit are separate duties. A false result does not mean the permit is valid.",
+  "facts": {
+    "specialPermit": "Bool",
+    "emergencyPermit": "Bool",
+    "daysPastTwoYears": "Nat"
+  },
+  "when": "specialPermit and not emergencyPermit and daysPastTwoYears > 0",
+  "requires": "daysPastTwoYears > 0",
+  "examples": [
+    {
+      "input": {
+        "specialPermit": true,
+        "emergencyPermit": false,
+        "daysPastTwoYears": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "specialPermit": true,
+        "emergencyPermit": false,
+        "daysPastTwoYears": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "specialPermit": true,
+        "emergencyPermit": false,
+        "daysPastTwoYears": 365
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "specialPermit": false,
+        "emergencyPermit": false,
+        "daysPastTwoYears": 1095
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "specialPermit": true,
+        "emergencyPermit": true,
+        "daysPastTwoYears": 100
+      },
+      "supports": false
+    }
+  ]
+}
