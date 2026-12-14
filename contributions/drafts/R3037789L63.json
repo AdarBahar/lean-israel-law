@@ -1,0 +1,117 @@
+{
+  "source": "R3037789L63:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "על אף הוראות סעיף קטן (א), רשאי עובד לקחת יום אחד מן החופשה במהלך שנת העבודה שבעדה היא ניתנת במועד שיבחר ויום אחד נוסף באחד מהימים המנויים [[בתוספת]], ואולם אין ברשימת הימים כאמור כדי לפגוע בהוראות [[סעיף 5]], ובלבד שהודיע על כך למעסיקו 30 ימים מראש לפחות.",
+  "effect": "Under §6(ב), a covered employee may take one chosen day from their annual leave during the work year for which it is given, on a date of their choosing, having given the employer at least 30 days' advance notice.",
+  "limits": "Models only the single free-choice day in §6(ב), not the general timing rule in §6(א), the additional day from the Schedule (התוספת) in §6(ב), or Ministerial additions under §6(ג). coveredEmployee is an input assuming the Law applies (effective 1 October 1951 per §39, including State employees under §33), excluding §35 workers, §4/§15/§34 leave-pay-only workers, and §32 emergency deferrals. withinLeaveWorkYear follows §1 (12 months starting January 1). availableLeaveDays takes the year's §3 leave balance as an input without resolving whether an unaccrued day may be taken in advance. Assumes the chosen date is not excluded from leave counting under §5. Leaves open notice form, how the 30 days are counted, employer operational objections, and interactions with §7 accumulation, §8 continuity, §9, and §38 better rights. A failed test leaves other grounds open.",
+  "facts": {
+    "coveredEmployee": "Bool",
+    "withinLeaveWorkYear": "Bool",
+    "availableLeaveDays": "Nat",
+    "chosenDaysTaken": "Nat",
+    "requestedDays": "Nat",
+    "noticeDays": "Nat"
+  },
+  "when": "coveredEmployee and withinLeaveWorkYear and requestedDays == 1 and chosenDaysTaken == 0 and availableLeaveDays >= requestedDays and noticeDays >= 30",
+  "requires": "noticeDays >= 30 and availableLeaveDays >= 1",
+  "examples": [
+    {
+      "input": {
+        "coveredEmployee": true,
+        "withinLeaveWorkYear": true,
+        "availableLeaveDays": 1,
+        "chosenDaysTaken": 0,
+        "requestedDays": 1,
+        "noticeDays": 30
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "withinLeaveWorkYear": true,
+        "availableLeaveDays": 16,
+        "chosenDaysTaken": 0,
+        "requestedDays": 1,
+        "noticeDays": 45
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "withinLeaveWorkYear": true,
+        "availableLeaveDays": 16,
+        "chosenDaysTaken": 0,
+        "requestedDays": 1,
+        "noticeDays": 29
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "withinLeaveWorkYear": true,
+        "availableLeaveDays": 15,
+        "chosenDaysTaken": 1,
+        "requestedDays": 1,
+        "noticeDays": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "withinLeaveWorkYear": true,
+        "availableLeaveDays": 16,
+        "chosenDaysTaken": 0,
+        "requestedDays": 2,
+        "noticeDays": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "withinLeaveWorkYear": true,
+        "availableLeaveDays": 16,
+        "chosenDaysTaken": 0,
+        "requestedDays": 0,
+        "noticeDays": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "withinLeaveWorkYear": true,
+        "availableLeaveDays": 0,
+        "chosenDaysTaken": 0,
+        "requestedDays": 1,
+        "noticeDays": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "withinLeaveWorkYear": false,
+        "availableLeaveDays": 16,
+        "chosenDaysTaken": 0,
+        "requestedDays": 1,
+        "noticeDays": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": false,
+        "withinLeaveWorkYear": true,
+        "availableLeaveDays": 16,
+        "chosenDaysTaken": 0,
+        "requestedDays": 1,
+        "noticeDays": 30
+      },
+      "supports": false
+    }
+  ]
+}
