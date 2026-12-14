@@ -1,0 +1,95 @@
+{
+  "source": "R2935343L32:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "והמעסיק הציע לו עבודה מתאימה אחרת, מלאה או חלקית, באותו מקום עבודה - לא יהיה העובד זכאי לדמי מחלה",
+  "effect": "For the period of the doctor's finding, an employee who can work only partly, and was offered suitable other work at the same workplace after consulting the workers' committee, is not entitled to sick pay under this law.",
+  "limits": "Treats a doctor's finding on medical grounds, partial ability and a suitable offer as inputs; whether work is suitable (§3(c)) is not decided. Reads §3(d) as: the offer counts only if the workers' committee was consulted, and a workplace without a committee is treated as having made no offer, so sick pay stays due under §3(b). The text could also be read differently where no committee exists. Does not model the wage floor for the offered work, how long the finding lasts, the amount of sick pay under §3(b), or the length of entitlement under §4. A failed test leaves other grounds open.",
+  "facts": {
+    "doctorFoundLimits": "Bool",
+    "onlyPartialAbility": "Bool",
+    "offeredSuitableWork": "Bool",
+    "sameWorkplace": "Bool",
+    "workersCommitteeExists": "Bool",
+    "committeeConsulted": "Bool"
+  },
+  "when": "doctorFoundLimits and onlyPartialAbility and offeredSuitableWork and sameWorkplace and workersCommitteeExists and committeeConsulted",
+  "requires": "offeredSuitableWork and workersCommitteeExists and committeeConsulted",
+  "examples": [
+    {
+      "input": {
+        "doctorFoundLimits": true,
+        "onlyPartialAbility": true,
+        "offeredSuitableWork": true,
+        "sameWorkplace": true,
+        "workersCommitteeExists": true,
+        "committeeConsulted": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "doctorFoundLimits": true,
+        "onlyPartialAbility": true,
+        "offeredSuitableWork": false,
+        "sameWorkplace": true,
+        "workersCommitteeExists": true,
+        "committeeConsulted": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "doctorFoundLimits": true,
+        "onlyPartialAbility": true,
+        "offeredSuitableWork": true,
+        "sameWorkplace": false,
+        "workersCommitteeExists": true,
+        "committeeConsulted": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "doctorFoundLimits": true,
+        "onlyPartialAbility": true,
+        "offeredSuitableWork": true,
+        "sameWorkplace": true,
+        "workersCommitteeExists": false,
+        "committeeConsulted": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "doctorFoundLimits": true,
+        "onlyPartialAbility": true,
+        "offeredSuitableWork": true,
+        "sameWorkplace": true,
+        "workersCommitteeExists": true,
+        "committeeConsulted": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "doctorFoundLimits": true,
+        "onlyPartialAbility": false,
+        "offeredSuitableWork": true,
+        "sameWorkplace": true,
+        "workersCommitteeExists": true,
+        "committeeConsulted": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "doctorFoundLimits": false,
+        "onlyPartialAbility": true,
+        "offeredSuitableWork": true,
+        "sameWorkplace": true,
+        "workersCommitteeExists": true,
+        "committeeConsulted": true
+      },
+      "supports": false
+    }
+  ]
+}
