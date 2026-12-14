@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The volunteer queue now includes 530 additional tasks from 16 employment laws.
+- נוספו 530 משימות להתנדבות מתוך 16 חוקים בתחום העבודה.
+
 - Homepage credits link recent contributors to merged drafts and code.
 - עמוד הבית מציג את שמות המשתמש של תורמי הקהילה וקישורים לתרומות שמוזגו.
 
