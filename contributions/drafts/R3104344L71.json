@@ -1,0 +1,55 @@
+{
+  "source": "R3104344L71:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "העסקת עובד במנוחה השבועית אסורה",
+  "effect": "Employing this employee during their weekly rest is prohibited by §9.",
+  "limits": "duringWeeklyRest uses the weekly rest of §7 (at least 36 consecutive hours, including Saturday for a Jewish employee, or Saturday, Sunday or Friday for a non-Jewish employee by their custom) or a shorter rest set by regulations under §8; locating those hours is an input. permit12 means a general or special §12 permit covers this employee and work; whether breaching a §14 condition removes the permission is not decided. lawApplies is false when §30 excludes the employment. The ban on owners working in §9א, the protections in §9ג to §9ה and pay under §17 are separate. A false result does not mean the work is lawful.",
+  "facts": {
+    "lawApplies": "Bool",
+    "duringWeeklyRest": "Bool",
+    "permit12": "Bool"
+  },
+  "when": "lawApplies and duringWeeklyRest and not permit12",
+  "requires": "not permit12",
+  "examples": [
+    {
+      "input": {
+        "lawApplies": true,
+        "duringWeeklyRest": true,
+        "permit12": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "duringWeeklyRest": true,
+        "permit12": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "duringWeeklyRest": false,
+        "permit12": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": false,
+        "duringWeeklyRest": true,
+        "permit12": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "duringWeeklyRest": false,
+        "permit12": true
+      },
+      "supports": false
+    }
+  ]
+}
