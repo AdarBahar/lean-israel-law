@@ -1,0 +1,61 @@
+{
+  "source": "R3104344L129:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "אם ניתנה החלטה על שעת חירום ומצב המשק בשל שעת החירום מחייב זאת",
+  "effect": "The Minister of Labour may permit overtime on the emergency ground in §11(1א).",
+  "limits": "Models only paragraph (1א); grounds (1) to (8) are separate. The three decisions are a special home-front declaration under §9ג of the Civil Defence Law, a reserve call-up order under §8 of the Reserve Service Law and a civil emergency declaration under §90ב of the Police Ordinance; whether one was given is an input. Whether the economy's situation requires overtime is the Minister's judgment, also an input. The paragraph says 'החלטה על שעת חירום' but defines 'החלטה על מצב חירום'; the draft treats them as one term. The permit's area and duration (§14(ג)) and the §15 cap are separate. A false result does not mean a permit is invalid on another ground.",
+  "facts": {
+    "homeFrontDeclaration": "Bool",
+    "reserveCallUp": "Bool",
+    "civilEmergency": "Bool",
+    "economyRequires": "Bool"
+  },
+  "when": "(homeFrontDeclaration or reserveCallUp or civilEmergency) and economyRequires",
+  "requires": "homeFrontDeclaration or reserveCallUp or civilEmergency",
+  "examples": [
+    {
+      "input": {
+        "homeFrontDeclaration": true,
+        "reserveCallUp": false,
+        "civilEmergency": false,
+        "economyRequires": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "homeFrontDeclaration": false,
+        "reserveCallUp": true,
+        "civilEmergency": false,
+        "economyRequires": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "homeFrontDeclaration": false,
+        "reserveCallUp": false,
+        "civilEmergency": true,
+        "economyRequires": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "homeFrontDeclaration": true,
+        "reserveCallUp": false,
+        "civilEmergency": false,
+        "economyRequires": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "homeFrontDeclaration": false,
+        "reserveCallUp": false,
+        "civilEmergency": false,
+        "economyRequires": true
+      },
+      "supports": false
+    }
+  ]
+}
