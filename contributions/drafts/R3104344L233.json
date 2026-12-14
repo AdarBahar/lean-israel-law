@@ -1,0 +1,70 @@
+{
+  "source": "R3104344L233:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "לא בוצע הרישום בפנקס כאמור בפסקה (1) באמצעים מכניים, דיגיטליים או אלקטרוניים, ייחתם הרישום מדי יום בידי העובד ויאושר בחתימת אחראי שהמעסיק מינה לכך",
+  "effect": "A working-hours, weekly-rest or overtime record not made by mechanical, digital or electronic means must be signed daily by the employee and approved by a responsible person the employer appointed.",
+  "limits": "Assumes the employer is covered by section 25 under the notice in (b), and that the entry concerns working hours, weekly rest or overtime as in paragraph (1). Does not decide what counts as mechanical, digital or electronic means, whether the minister's alternative method was validly set, or the consequences of non-compliance. Records of overtime pay and weekly-rest pay are not modelled. A false result leaves other grounds open.",
+  "facts": {
+    "employerCoveredBySection25": "Bool",
+    "entryIsHoursRestOrOvertime": "Bool",
+    "madeByMechanicalOrElectronicMeans": "Bool",
+    "ministerSetOtherMethod": "Bool"
+  },
+  "when": "employerCoveredBySection25 and entryIsHoursRestOrOvertime and not madeByMechanicalOrElectronicMeans and not ministerSetOtherMethod",
+  "requires": "not madeByMechanicalOrElectronicMeans",
+  "examples": [
+    {
+      "input": {
+        "employerCoveredBySection25": true,
+        "entryIsHoursRestOrOvertime": true,
+        "madeByMechanicalOrElectronicMeans": false,
+        "ministerSetOtherMethod": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerCoveredBySection25": true,
+        "entryIsHoursRestOrOvertime": true,
+        "madeByMechanicalOrElectronicMeans": true,
+        "ministerSetOtherMethod": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerCoveredBySection25": true,
+        "entryIsHoursRestOrOvertime": true,
+        "madeByMechanicalOrElectronicMeans": false,
+        "ministerSetOtherMethod": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerCoveredBySection25": false,
+        "entryIsHoursRestOrOvertime": true,
+        "madeByMechanicalOrElectronicMeans": false,
+        "ministerSetOtherMethod": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerCoveredBySection25": true,
+        "entryIsHoursRestOrOvertime": false,
+        "madeByMechanicalOrElectronicMeans": false,
+        "ministerSetOtherMethod": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerCoveredBySection25": true,
+        "entryIsHoursRestOrOvertime": true,
+        "madeByMechanicalOrElectronicMeans": true,
+        "ministerSetOtherMethod": true
+      },
+      "supports": false
+    }
+  ]
+}
