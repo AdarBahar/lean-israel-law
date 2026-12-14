@@ -1,0 +1,107 @@
+{
+  "source": "R3104344L214:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "בין יום עבודה למשנהו תחול הפסקה של שמונה שעות לפחות.",
+  "effect": "An uninterrupted break of at least eight hours between one workday and the next meets the minimum inter-workday break length set by §21 for an employee covered by the Law.",
+  "limits": "breakMinutes counts completed whole minutes off duty when the employee is not at the disposal of work (§1); 8 hours equals 480 minutes. Employee status (including §28 work-groups and §31 State employees) and §30(a)(1)-(6) exclusions (subject to §30(b) Labor Court review) are external inputs. Unlike §7(a) and §20(a), §21 does not expressly state that the break must be continuous; this narrow rule requires an uninterrupted break and leaves split or interrupted breaks unresolved. What separates two consecutive workdays (such as on-call time, split shifts versus §20(b)'s three-hour intra-day break cap, or work for multiple employers) is outside this rule. §23 permits ministerial deviations from §§20 and 22, not §21; interaction with §10(a)(1) emergencies or external statutes is not modeled. Assumes post-commencement employment (28 September 1951, §37). Covers §21's eight-hour floor only, not §2-§5 workday/workweek limits, §7-§8 weekly rest, §10-§11 overtime, §20/§20א/§22 breaks and night work, §26-§27 penalties, or longer breaks preserved under §35 (other laws, collective agreements, contracts, or custom). A false result leaves other grounds open.",
+  "facts": {
+    "isEmployee": "Bool",
+    "excludedBySec30": "Bool",
+    "betweenWorkdays": "Bool",
+    "uninterrupted": "Bool",
+    "breakMinutes": "Nat"
+  },
+  "when": "isEmployee and not excludedBySec30 and betweenWorkdays and uninterrupted and breakMinutes >= 480",
+  "requires": "not excludedBySec30 and breakMinutes >= 480",
+  "examples": [
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedBySec30": false,
+        "betweenWorkdays": true,
+        "uninterrupted": true,
+        "breakMinutes": 480
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedBySec30": false,
+        "betweenWorkdays": true,
+        "uninterrupted": true,
+        "breakMinutes": 481
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedBySec30": false,
+        "betweenWorkdays": true,
+        "uninterrupted": true,
+        "breakMinutes": 720
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedBySec30": false,
+        "betweenWorkdays": true,
+        "uninterrupted": true,
+        "breakMinutes": 479
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedBySec30": false,
+        "betweenWorkdays": true,
+        "uninterrupted": true,
+        "breakMinutes": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedBySec30": true,
+        "betweenWorkdays": true,
+        "uninterrupted": true,
+        "breakMinutes": 540
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": false,
+        "excludedBySec30": false,
+        "betweenWorkdays": true,
+        "uninterrupted": true,
+        "breakMinutes": 600
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedBySec30": false,
+        "betweenWorkdays": false,
+        "uninterrupted": true,
+        "breakMinutes": 480
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedBySec30": false,
+        "betweenWorkdays": true,
+        "uninterrupted": false,
+        "breakMinutes": 480
+      },
+      "supports": false
+    }
+  ]
+}
