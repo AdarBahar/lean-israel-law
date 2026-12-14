@@ -1,0 +1,79 @@
+{
+  "source": "R3037789L89:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "אם העובד יצא לחופשה של שבעה ימים לפחות, ודרש להקדים את תשלום דמי החופשה - ישולמו לכל המאוחר שני ימים לפני תחילת החופשה.",
+  "effect": "Early vacation pay for a vacation of at least seven days is on time when the employee demanded it and payment is at least two days before the vacation starts.",
+  "limits": "Models only the early-payment clause in §11, not the ordinary payday in the first clause. Counts whole days. Seven days is included. Payment on the second day before the start is on time, and one day before is not. daysBeforeStart is zero for payment on the start day. Payment after the start is outside this encoding. Does not decide calendar counting, which wage day applies, whether a split vacation under §8 counts, loss of pay under §12, the amount under §10, or whether the law applies on a given date. A failed test leaves the ordinary payday and other grounds open.",
+  "facts": {
+    "vacationDays": "Nat",
+    "demandedEarly": "Bool",
+    "daysBeforeStart": "Nat"
+  },
+  "when": "vacationDays >= 7 and demandedEarly and daysBeforeStart >= 2",
+  "requires": "daysBeforeStart >= 2",
+  "examples": [
+    {
+      "input": {
+        "vacationDays": 7,
+        "demandedEarly": true,
+        "daysBeforeStart": 2
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "vacationDays": 8,
+        "demandedEarly": true,
+        "daysBeforeStart": 3
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "vacationDays": 28,
+        "demandedEarly": true,
+        "daysBeforeStart": 14
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "vacationDays": 6,
+        "demandedEarly": true,
+        "daysBeforeStart": 2
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "vacationDays": 7,
+        "demandedEarly": false,
+        "daysBeforeStart": 2
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "vacationDays": 7,
+        "demandedEarly": true,
+        "daysBeforeStart": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "vacationDays": 7,
+        "demandedEarly": true,
+        "daysBeforeStart": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "vacationDays": 0,
+        "demandedEarly": false,
+        "daysBeforeStart": 0
+      },
+      "supports": false
+    }
+  ]
+}
