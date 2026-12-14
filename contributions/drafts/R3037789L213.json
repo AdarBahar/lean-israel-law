@@ -1,0 +1,42 @@
+{
+  "source": "R3037789L213:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "רשאי להתקין תקנות בכל ענין הנוגע לביצועו",
+  "effect": "The Minister of Labor has authority to make regulations on a matter relating to the execution of the Annual Leave Law.",
+  "limits": "Covers only the existence of the power. Whether a matter relates to execution, and whether a given regulation is valid, are inputs. Does not model the duty to consult the representative national workers' and employers' organizations before making regulations under §37 (except under §26(a)), approval requirements elsewhere, or the content of any regulation. A failed test leaves other grounds open.",
+  "facts": {
+    "actorIsMinisterOfLabor": "Bool",
+    "matterRelatesToExecution": "Bool"
+  },
+  "when": "actorIsMinisterOfLabor and matterRelatesToExecution",
+  "requires": "matterRelatesToExecution",
+  "examples": [
+    {
+      "input": {
+        "actorIsMinisterOfLabor": true,
+        "matterRelatesToExecution": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actorIsMinisterOfLabor": true,
+        "matterRelatesToExecution": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actorIsMinisterOfLabor": false,
+        "matterRelatesToExecution": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actorIsMinisterOfLabor": false,
+        "matterRelatesToExecution": false
+      },
+      "supports": false
+    }
+  ]
+}
