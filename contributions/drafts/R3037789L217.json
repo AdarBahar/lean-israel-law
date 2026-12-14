@@ -1,0 +1,87 @@
+{
+  "source": "R3037789L217:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "אלא לאחר התייעצות עם ארגון העובדים הארצי המייצג את המספר הגדול ביותר של העובדים",
+  "effect": "§37 bars this act of the Minister of Labour because the required consultation did not take place.",
+  "limits": "Covered acts: regulations under this Law other than under §26(א), and the powers in §18(א), §21, §23(א), §26(ב) and §32; which act is in issue is an input. Consultation is required both with the national employees' organization representing the largest number of employees and with national employers' organizations the Minister considers representative and concerned. Identifying them and what counts as adequate consultation are judgments for human review. The consequence of acting without consultation is not modelled beyond the bar. A false result does not mean the act is valid.",
+  "facts": {
+    "regulations": "Bool",
+    "under26a": "Bool",
+    "listedPower": "Bool",
+    "consultedWorkers": "Bool",
+    "consultedEmployers": "Bool"
+  },
+  "when": "((regulations and not under26a) or listedPower) and not (consultedWorkers and consultedEmployers)",
+  "requires": "regulations or listedPower",
+  "examples": [
+    {
+      "input": {
+        "regulations": true,
+        "under26a": false,
+        "listedPower": false,
+        "consultedWorkers": false,
+        "consultedEmployers": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "regulations": true,
+        "under26a": false,
+        "listedPower": false,
+        "consultedWorkers": true,
+        "consultedEmployers": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "regulations": true,
+        "under26a": true,
+        "listedPower": false,
+        "consultedWorkers": false,
+        "consultedEmployers": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "regulations": false,
+        "under26a": false,
+        "listedPower": true,
+        "consultedWorkers": true,
+        "consultedEmployers": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "regulations": false,
+        "under26a": false,
+        "listedPower": true,
+        "consultedWorkers": false,
+        "consultedEmployers": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "regulations": false,
+        "under26a": false,
+        "listedPower": true,
+        "consultedWorkers": true,
+        "consultedEmployers": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "regulations": false,
+        "under26a": false,
+        "listedPower": false,
+        "consultedWorkers": false,
+        "consultedEmployers": false
+      },
+      "supports": false
+    }
+  ]
+}
