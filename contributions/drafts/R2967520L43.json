@@ -1,0 +1,63 @@
+{
+  "source": "R2967520L43:ed605c6d6c5297fdd9bf88c73430ae208d3a4af7f2739075aefabd13333d3d7f",
+  "quote": "עד תום ארבעה עשר ימים מיום העבודה האחרון של העובד או עד תום שבעה ימים מיום דרישת העובד בכתב, לפי המוקדם מביניהם",
+  "effect": "The employer missed the §8(ב) deadline for the written confirmation of the start and end of employment: the earlier of 14 days after the last work day or 7 days after the employee's written demand.",
+  "limits": "Days are counted to the day the confirmation was given, or to the day checked if it was never given; daysAfterLastDay and daysAfterDemand are 0 on that starting day, and the counting convention is an input. Only a written demand made on or after the last work day is modelled; a demand made earlier is not decided. Whether an incomplete confirmation counts as given, and details added under §8(ה), are inputs. Officer liability (§8(ג)-(ד)) and the fine are separate. A false result does not mean a confirmation was given.",
+  "facts": {
+    "daysAfterLastDay": "Nat",
+    "demandedInWriting": "Bool",
+    "daysAfterDemand": "Nat"
+  },
+  "when": "daysAfterLastDay > 14 or (demandedInWriting and daysAfterDemand > 7 and daysAfterDemand <= daysAfterLastDay)",
+  "requires": "daysAfterLastDay > 7",
+  "examples": [
+    {
+      "input": {
+        "daysAfterLastDay": 14,
+        "demandedInWriting": false,
+        "daysAfterDemand": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "daysAfterLastDay": 15,
+        "demandedInWriting": false,
+        "daysAfterDemand": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "daysAfterLastDay": 10,
+        "demandedInWriting": true,
+        "daysAfterDemand": 8
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "daysAfterLastDay": 9,
+        "demandedInWriting": true,
+        "daysAfterDemand": 7
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "daysAfterLastDay": 3,
+        "demandedInWriting": true,
+        "daysAfterDemand": 9
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "daysAfterLastDay": 10,
+        "demandedInWriting": false,
+        "daysAfterDemand": 9
+      },
+      "supports": false
+    }
+  ]
+}
