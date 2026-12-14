@@ -1,0 +1,42 @@
+{
+  "source": "R3037789L230:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "כל אלה, במועדים שבהם הם נחגגים על ידי בני העדה השומרונית",
+  "effect": "A day that is one of the listed festivals, on the date the Samaritan community celebrates it, is a day listed in the Schedule for the purpose of §6(ב).",
+  "limits": "Models only whether a day counts as a listed Samaritan festival day in the Schedule (item 1א). Which date the Samaritan community celebrates, and whether a festival is one of the eight listed, are inputs. Does not decide who may take the day, the 30-day notice, the limit of one such day, or the effect of §5, which §6(ב) leaves intact. Does not cover the other items of the Schedule or additions by order under §6(ג). A false result only means this item alone does not list the day.",
+  "facts": {
+    "listedFestival": "Bool",
+    "celebratedBySamaritans": "Bool"
+  },
+  "when": "listedFestival and celebratedBySamaritans",
+  "requires": "celebratedBySamaritans",
+  "examples": [
+    {
+      "input": {
+        "listedFestival": true,
+        "celebratedBySamaritans": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "listedFestival": true,
+        "celebratedBySamaritans": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "listedFestival": false,
+        "celebratedBySamaritans": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "listedFestival": false,
+        "celebratedBySamaritans": false
+      },
+      "supports": false
+    }
+  ]
+}
