@@ -1,0 +1,97 @@
+{
+  "source": "R3037789L234:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "יום הזיכרון לעדה הצ'רקסית",
+  "effect": "The Circassian Memorial Day may be the one additional day an employee takes from annual leave under section 6(b), if the employee gave the employer at least 30 days' notice. Lean check pending.",
+  "limits": "This line only lists the day in the schedule to section 6. The permission comes from section 6(b)-(c). Assumes the employee is covered by the Annual Leave Law and has at least one unused leave day, and that the one additional schedule day is not already used. The source text does not say which employees may use which numbered schedule item (it appears grouped by community); that is kept open as the external judgment mayUseListedDay. Does not fix the calendar date of the day and does not say whether section 5 makes the day non-countable (section 6(b) says the list does not override section 5). Does not cover the separate free-choice leave day, minister additions under 6(c), or later amendments. Notice is read as at least 30 days before the day. 6(b) wording could also be read as applying notice to both days; this draft only uses it for the additional day. Lean check pending; human review of interpretation still needed.",
+  "facts": {
+    "isCircassianMemorialDay": "Bool",
+    "mayUseListedDay": "Bool",
+    "noticeDays": "Nat",
+    "unusedLeaveDays": "Nat",
+    "scheduleDaysAlreadyTaken": "Nat"
+  },
+  "when": "isCircassianMemorialDay and mayUseListedDay and noticeDays >= 30 and unusedLeaveDays >= 1 and scheduleDaysAlreadyTaken == 0",
+  "requires": "noticeDays >= 30",
+  "examples": [
+    {
+      "input": {
+        "isCircassianMemorialDay": true,
+        "mayUseListedDay": true,
+        "noticeDays": 45,
+        "unusedLeaveDays": 10,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isCircassianMemorialDay": true,
+        "mayUseListedDay": true,
+        "noticeDays": 30,
+        "unusedLeaveDays": 10,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isCircassianMemorialDay": true,
+        "mayUseListedDay": true,
+        "noticeDays": 29,
+        "unusedLeaveDays": 10,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isCircassianMemorialDay": true,
+        "mayUseListedDay": true,
+        "noticeDays": 45,
+        "unusedLeaveDays": 0,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isCircassianMemorialDay": true,
+        "mayUseListedDay": true,
+        "noticeDays": 45,
+        "unusedLeaveDays": 10,
+        "scheduleDaysAlreadyTaken": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isCircassianMemorialDay": true,
+        "mayUseListedDay": false,
+        "noticeDays": 45,
+        "unusedLeaveDays": 10,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isCircassianMemorialDay": false,
+        "mayUseListedDay": true,
+        "noticeDays": 45,
+        "unusedLeaveDays": 10,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isCircassianMemorialDay": true,
+        "mayUseListedDay": true,
+        "noticeDays": 30,
+        "unusedLeaveDays": 1,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    }
+  ]
+}
