@@ -1,0 +1,87 @@
+{
+  "source": "R2935343L78:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "עובד שבתקופת מחלתו עבד למעשה בשכר או בתמורה אחרת לא יהיה זכאי לדמי מחלה עקב אותה מחלה",
+  "effect": "An employee who actually worked for wages or other consideration during that illness is not entitled to sick pay for that illness.",
+  "limits": "Statutory employee status follows §1 and is an input. Whether the activity was actual work, during that illness, for wages, or for other consideration, is an input. The §2(ב) day count is not applied. Models only the denial of sick pay for that illness, not repayment or deduction. Does not apply §2, §3, §4, §8 or §11. Prior payment is not required for the denial. Whether the denial covers only days of paid work is unresolved; the quoted words deny sick pay for that illness. A failed test leaves other grounds open.",
+  "facts": {
+    "statutoryEmployee": "Bool",
+    "duringThisIllness": "Bool",
+    "actuallyWorked": "Bool",
+    "forWages": "Bool",
+    "forOtherConsideration": "Bool"
+  },
+  "when": "statutoryEmployee and duringThisIllness and actuallyWorked and (forWages or forOtherConsideration)",
+  "requires": "actuallyWorked and (forWages or forOtherConsideration)",
+  "examples": [
+    {
+      "input": {
+        "statutoryEmployee": true,
+        "duringThisIllness": true,
+        "actuallyWorked": true,
+        "forWages": true,
+        "forOtherConsideration": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "statutoryEmployee": true,
+        "duringThisIllness": true,
+        "actuallyWorked": true,
+        "forWages": false,
+        "forOtherConsideration": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "statutoryEmployee": true,
+        "duringThisIllness": true,
+        "actuallyWorked": true,
+        "forWages": true,
+        "forOtherConsideration": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "statutoryEmployee": true,
+        "duringThisIllness": true,
+        "actuallyWorked": true,
+        "forWages": false,
+        "forOtherConsideration": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryEmployee": true,
+        "duringThisIllness": false,
+        "actuallyWorked": true,
+        "forWages": true,
+        "forOtherConsideration": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryEmployee": true,
+        "duringThisIllness": true,
+        "actuallyWorked": false,
+        "forWages": true,
+        "forOtherConsideration": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryEmployee": false,
+        "duringThisIllness": true,
+        "actuallyWorked": true,
+        "forWages": true,
+        "forOtherConsideration": false
+      },
+      "supports": false
+    }
+  ]
+}
