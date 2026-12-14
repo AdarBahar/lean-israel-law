@@ -1,0 +1,42 @@
+{
+  "source": "R2935343L66:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "דין דמי מחלה המשתלמים מאת מעסיק כדין שכר עבודה לכל דבר",
+  "effect": "Sick pay paid by an employer is treated as wages for every purpose.",
+  "limits": "Covers only sick pay paid by an employer. Payments from a provident fund or insurer under the insurance route of section 8 are not covered by this passage. Whether a payment is sick pay under this law is an input. Does not list which wage rules then apply, and does not decide how other laws read the word wages. A failed test leaves other grounds open.",
+  "facts": {
+    "isSickPay": "Bool",
+    "paidByEmployer": "Bool"
+  },
+  "when": "isSickPay and paidByEmployer",
+  "requires": "paidByEmployer",
+  "examples": [
+    {
+      "input": {
+        "isSickPay": true,
+        "paidByEmployer": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isSickPay": true,
+        "paidByEmployer": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isSickPay": false,
+        "paidByEmployer": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isSickPay": false,
+        "paidByEmployer": false
+      },
+      "supports": false
+    }
+  ]
+}
