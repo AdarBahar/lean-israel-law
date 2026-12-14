@@ -1,0 +1,117 @@
+{
+  "source": "R2935343L38:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "תקופת הזכאות לדמי מחלה לא תעלה על תקופה מצטברת של יום וחצי לכל חודש עבודה מלא שהעובד עבד אצל אותו מעסיק או באותו מקום עבודה החל מהיום שבו חל עליו חוק זה ולא יותר מ-90 יום, בניכוי התקופה שבעדה קיבל העובד דמי מחלה על פי חוק זה.",
+  "effect": "The claimed whole sick-pay days fall within the maximum entitlement period §4(a) sets for a covered employee, based solely on full months worked.",
+  "limits": "Checks only that the claimed days stay within the §4(a) ceiling; actual entitlement still depends on §§1-3, 10-11 and procedure regulations under §2(c). Covered-employee status (§1, sick pay not regulated by a collective agreement) and absence of §§8-9 sick-pay insurance (§4(c)) are inputs; the §4(c) proviso for uninsured illness periods is omitted. Counts only whole days and full months worked for the same employer or workplace since the Law applied (§14 commencement 1 October 1976); partial-month proportional accrual (§4(b)), half-day claims, paid-break regulations (§4(d)), and how half-paid days under §2(a)(2) or partial-day absences under §2(a1) are deducted from the §4(a) bank are unresolved. Applies the 90-day cap cumulatively before deduction (claimedDays + priorPaidDays <= 90), leaving open the competing reading that re-accrual up to a rolling 90-day balance is permitted after prior sick pay is used. Excludes better contractual or collective-agreement rights (§12). A false result leaves other grounds open.",
+  "facts": {
+    "coveredEmployee": "Bool",
+    "noSickPayInsurance": "Bool",
+    "fullMonthsWorked": "Nat",
+    "priorPaidDays": "Nat",
+    "claimedDays": "Nat"
+  },
+  "when": "coveredEmployee and noSickPayInsurance and claimedDays >= 1 and (claimedDays + priorPaidDays) * 2 <= fullMonthsWorked * 3 and claimedDays + priorPaidDays <= 90",
+  "requires": "fullMonthsWorked >= 1 and claimedDays <= 90",
+  "examples": [
+    {
+      "input": {
+        "coveredEmployee": true,
+        "noSickPayInsurance": true,
+        "fullMonthsWorked": 1,
+        "priorPaidDays": 0,
+        "claimedDays": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "noSickPayInsurance": true,
+        "fullMonthsWorked": 2,
+        "priorPaidDays": 0,
+        "claimedDays": 3
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "noSickPayInsurance": true,
+        "fullMonthsWorked": 2,
+        "priorPaidDays": 0,
+        "claimedDays": 4
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "noSickPayInsurance": true,
+        "fullMonthsWorked": 10,
+        "priorPaidDays": 10,
+        "claimedDays": 5
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "noSickPayInsurance": true,
+        "fullMonthsWorked": 10,
+        "priorPaidDays": 10,
+        "claimedDays": 6
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "noSickPayInsurance": true,
+        "fullMonthsWorked": 60,
+        "priorPaidDays": 0,
+        "claimedDays": 90
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "noSickPayInsurance": true,
+        "fullMonthsWorked": 62,
+        "priorPaidDays": 0,
+        "claimedDays": 91
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "noSickPayInsurance": true,
+        "fullMonthsWorked": 70,
+        "priorPaidDays": 10,
+        "claimedDays": 85
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": false,
+        "noSickPayInsurance": true,
+        "fullMonthsWorked": 10,
+        "priorPaidDays": 0,
+        "claimedDays": 5
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "noSickPayInsurance": false,
+        "fullMonthsWorked": 10,
+        "priorPaidDays": 0,
+        "claimedDays": 5
+      },
+      "supports": false
+    }
+  ]
+}
