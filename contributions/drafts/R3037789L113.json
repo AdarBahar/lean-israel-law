@@ -1,0 +1,70 @@
+{
+  "source": "R3037789L113:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "דמי חופשה, פדיון חופשה ותמורת חופשה, דינם לכל דבר כדין שכר עבודה.",
+  "effect": "A payment that is vacation pay, vacation redemption pay or vacation compensation under the Annual Leave Law is treated like wages for the purposes of other law.",
+  "limits": "Whether a payment really is vacation pay, redemption or compensation under §§10-13 and 15 is an input. Which wage rules exist (protection, timely payment, deductions, attachment, priority, limitation, or others) and whether each fits is outside this draft, and only the classification is covered here. Payments beyond the Law, such as extra contractual leave pay, are not decided. Does not decide the amount, interest or the court with jurisdiction. A failed test leaves other grounds open.",
+  "facts": {
+    "paidUnderThisLaw": "Bool",
+    "isVacationPay": "Bool",
+    "isRedemption": "Bool",
+    "isCompensation": "Bool"
+  },
+  "when": "paidUnderThisLaw and (isVacationPay or isRedemption or isCompensation)",
+  "requires": "isVacationPay or isRedemption or isCompensation",
+  "examples": [
+    {
+      "input": {
+        "paidUnderThisLaw": true,
+        "isVacationPay": true,
+        "isRedemption": false,
+        "isCompensation": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "paidUnderThisLaw": true,
+        "isVacationPay": false,
+        "isRedemption": true,
+        "isCompensation": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "paidUnderThisLaw": true,
+        "isVacationPay": false,
+        "isRedemption": false,
+        "isCompensation": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "paidUnderThisLaw": true,
+        "isVacationPay": false,
+        "isRedemption": false,
+        "isCompensation": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "paidUnderThisLaw": false,
+        "isVacationPay": true,
+        "isRedemption": false,
+        "isCompensation": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "paidUnderThisLaw": true,
+        "isVacationPay": true,
+        "isRedemption": true,
+        "isCompensation": true
+      },
+      "supports": true
+    }
+  ]
+}
