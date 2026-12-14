@@ -1,0 +1,79 @@
+{
+  "source": "R3037789L133:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "שר העבודה רשאי לקבוע בתקנות הוראות בדבר דרך יסודה של קרן חופשה",
+  "effect": "The Minister of Labour may prescribe by regulations rules on a listed operational matter of a vacation fund.",
+  "limits": "listedMatter is a supplied reading that the subject is one of the phrases in §22: manner of establishing a vacation fund; manner of its operation; keeping its accounts; submitting reports and publishing them; manners of supervising it; manner of investing funds; use of surpluses for rest and recreation; establishing audit committees, their composition and manners of operation. vacationFund means the §1 definition: a fund the Minister established or authorized under §18. Whether regulations on the manner of establishment may apply before that status exists is unresolved. The actor is the Minister named in this snapshot; successor titles and transfer-of-powers orders are unresolved. §25(ב) withholds regulation-making from powers transferable to the registrar; a transfer notice is not modeled here. This rule covers the §22 subject list only. It does not decide validity: §37 consultation before installing regulations, publication, §36 general regulation power, §21 model bylaws, §18 establishment, §19 supervision and §15 payment of leave consideration are outside it. The law takes effect under §39 from 1 October 1951; this unamended section is read from the pinned revision. Wikisource notes that regulations were later published are not part of the operative text and are not reviewed here. A failed test leaves other grounds open.",
+  "facts": {
+    "ministerOfLabour": "Bool",
+    "byRegulations": "Bool",
+    "vacationFund": "Bool",
+    "listedMatter": "Bool"
+  },
+  "when": "ministerOfLabour and byRegulations and vacationFund and listedMatter",
+  "requires": "ministerOfLabour",
+  "examples": [
+    {
+      "input": {
+        "ministerOfLabour": true,
+        "byRegulations": true,
+        "vacationFund": true,
+        "listedMatter": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "ministerOfLabour": true,
+        "byRegulations": true,
+        "vacationFund": true,
+        "listedMatter": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "ministerOfLabour": false,
+        "byRegulations": true,
+        "vacationFund": true,
+        "listedMatter": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "ministerOfLabour": true,
+        "byRegulations": false,
+        "vacationFund": true,
+        "listedMatter": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "ministerOfLabour": true,
+        "byRegulations": true,
+        "vacationFund": false,
+        "listedMatter": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "ministerOfLabour": false,
+        "byRegulations": false,
+        "vacationFund": true,
+        "listedMatter": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "ministerOfLabour": true,
+        "byRegulations": false,
+        "vacationFund": false,
+        "listedMatter": false
+      },
+      "supports": false
+    }
+  ]
+}
