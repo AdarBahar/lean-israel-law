@@ -24,16 +24,24 @@ Handle the technical steps yourself. Never ask them to paste credentials.
    the file marked “Lean check pending” for CI. No paid APIs or new accounts.
 5. **Show the volunteer** what the section says, one concrete example, what is
    uncertain and which checks passed. Give them the file. If publication has not
-   been approved, ask once whether to open a public reservation and draft pull
-   request under their GitHub username. They can simply keep the file instead.
+   been approved, ask once whether to open a public reservation and pull request
+   under their GitHub username. They can simply keep the file instead.
 6. **Only after approval**, refresh the upstream main branch and check that the
    same draft has not landed. If unreserved, run
    `python3 tools/contribute.py claim KEY`. Stop on a competing claim.
    Use a fresh branch named `codex/rule-KEY`, commit just the draft and push
-   to the volunteer’s fork (or a branch they can write). Use the GitHub integration
-   or `gh pr create --draft --repo matanpaul/lean-israel-law --base main` with
-   the appropriate head, a title naming the law and section, and a body containing
-   `Closes #NUMBER`, the source link, scope, AI assistance, limits and test result.
+   to the volunteer’s fork (or a branch they can write).
+7. **Open completed submissions ready for review.** When the file is complete and
+   the Lean check passed, explicitly set `draft: false` in the GitHub integration
+   or run `gh pr create --repo matanpaul/lean-israel-law --base main` with the
+   appropriate head. Name the law and section in the title. Include
+   `Closes #NUMBER`, the source link, scope, AI assistance, limits and test result
+   in the body. The legal model remains provisional even when the PR is ready.
+   If the volunteer requested a draft, the work is incomplete, or checks failed
+   or could not run, use `draft: true` or `--draft` and describe what is pending.
+   For an existing PR authorized for review, use `gh pr ready NUMBER` or the
+   equivalent integration once the work is complete and checks pass. Do not
+   override an explicit draft request or open a duplicate.
    Return the link. Leave merging and legal approval to people. If publishing
    is unavailable return the file and a ready-to-share summary, without claiming
    success or changing credentials. A connected GitHub tool can perform the same
