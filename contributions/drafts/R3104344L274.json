@@ -1,0 +1,55 @@
+{
+  "source": "R3104344L274:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "אלא לאחר התיעצות עם ארגון העובדים הארצי המייצג את המספר הגדול ביותר של עובדים ועם ארגונים ארציים רפרזנטטיביים של מעבידים",
+  "effect": "The Minister of Labor may not take one of the listed acts (such as regulations under certain sections, a general permit, or an order under §13) unless the Minister first consulted both the national workers' organization representing the most workers and the representative national employers' organizations (§33). Without both consultations, this section does not allow the act.",
+  "limits": "Models only the duty to consult for the listed acts as a whole. Which acts and sections are listed, which organizations are representative and relevant in the Minister's view, the special rule on joint recommendations for general permits under §11(8), and the legal effect of an act taken without consultation are not decided. A false result only means this passage alone does not show a breach.",
+  "facts": {
+    "actIsListedAct": "Bool",
+    "consultedLargestWorkersOrg": "Bool",
+    "consultedRepresentativeEmployersOrgs": "Bool"
+  },
+  "when": "actIsListedAct and not (consultedLargestWorkersOrg and consultedRepresentativeEmployersOrgs)",
+  "requires": "actIsListedAct",
+  "examples": [
+    {
+      "input": {
+        "actIsListedAct": true,
+        "consultedLargestWorkersOrg": true,
+        "consultedRepresentativeEmployersOrgs": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actIsListedAct": true,
+        "consultedLargestWorkersOrg": false,
+        "consultedRepresentativeEmployersOrgs": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actIsListedAct": true,
+        "consultedLargestWorkersOrg": false,
+        "consultedRepresentativeEmployersOrgs": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actIsListedAct": true,
+        "consultedLargestWorkersOrg": true,
+        "consultedRepresentativeEmployersOrgs": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actIsListedAct": false,
+        "consultedLargestWorkersOrg": false,
+        "consultedRepresentativeEmployersOrgs": false
+      },
+      "supports": false
+    }
+  ]
+}
