@@ -1,0 +1,117 @@
+{
+  "source": "R2967520L53:ed605c6d6c5297fdd9bf88c73430ae208d3a4af7f2739075aefabd13333d3d7f",
+  "quote": "על מעסיק, בנסיבות שבהן העובד שפוטר אינו זכאי לפיצויים",
+  "effect": "Sections 2 to 7 of the Advance Notice for Dismissal and Resignation Law, 5761-2001 do not apply to an employer dismissing an employee under §10(2).",
+  "limits": "Models only §10(2) (employer exemption on dismissal), not §10(1) (employee resignation in special circumstances or regulations thereunder). Relieves the employer only of §§2-7 (statutory notice duties, periods, work-waiver pay and non-notice compensation); §8 (written employment-period certificate) still applies, and §12 preserves employee rights under any other statute, collective agreement or employment contract. Whether the employee is completely disentitled to severance pay under §16 or §17 of the Severance Pay Law, 5723-1963, and whether a disciplinary tribunal's dismissal-without-severance order rests on an enactment establishing disciplinary jurisdiction, are external legal determinations supplied as inputs. Non-entitlement to severance pay on other grounds (such as under one year of employment under §1 of the Severance Pay Law) does not satisfy noSeveranceUnderSec16Or17. Whether partial reduction of severance pay under §§16-17 or by a disciplinary tribunal triggers full or partial exemption from §§2-7 is unresolved. Assumes dismissal after the Law's commencement under §15 (enacted 7 May 2001) and abstracts away post-dismissal judicial review and burden of proof. A failed test leaves other grounds open.",
+  "facts": {
+    "dismissedByEmployer": "Bool",
+    "noSeveranceUnderSec16Or17": "Bool",
+    "disciplinaryTribunalDismissal": "Bool",
+    "withoutSeveranceInOrder": "Bool",
+    "statutoryDisciplinaryJurisdiction": "Bool"
+  },
+  "when": "dismissedByEmployer and (noSeveranceUnderSec16Or17 or (disciplinaryTribunalDismissal and withoutSeveranceInOrder and statutoryDisciplinaryJurisdiction))",
+  "requires": "dismissedByEmployer and (noSeveranceUnderSec16Or17 or withoutSeveranceInOrder)",
+  "examples": [
+    {
+      "input": {
+        "dismissedByEmployer": true,
+        "noSeveranceUnderSec16Or17": true,
+        "disciplinaryTribunalDismissal": false,
+        "withoutSeveranceInOrder": false,
+        "statutoryDisciplinaryJurisdiction": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "dismissedByEmployer": true,
+        "noSeveranceUnderSec16Or17": false,
+        "disciplinaryTribunalDismissal": true,
+        "withoutSeveranceInOrder": true,
+        "statutoryDisciplinaryJurisdiction": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "dismissedByEmployer": true,
+        "noSeveranceUnderSec16Or17": true,
+        "disciplinaryTribunalDismissal": true,
+        "withoutSeveranceInOrder": true,
+        "statutoryDisciplinaryJurisdiction": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "dismissedByEmployer": true,
+        "noSeveranceUnderSec16Or17": true,
+        "disciplinaryTribunalDismissal": true,
+        "withoutSeveranceInOrder": true,
+        "statutoryDisciplinaryJurisdiction": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "dismissedByEmployer": true,
+        "noSeveranceUnderSec16Or17": false,
+        "disciplinaryTribunalDismissal": false,
+        "withoutSeveranceInOrder": false,
+        "statutoryDisciplinaryJurisdiction": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "dismissedByEmployer": false,
+        "noSeveranceUnderSec16Or17": true,
+        "disciplinaryTribunalDismissal": false,
+        "withoutSeveranceInOrder": false,
+        "statutoryDisciplinaryJurisdiction": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "dismissedByEmployer": false,
+        "noSeveranceUnderSec16Or17": false,
+        "disciplinaryTribunalDismissal": true,
+        "withoutSeveranceInOrder": true,
+        "statutoryDisciplinaryJurisdiction": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "dismissedByEmployer": true,
+        "noSeveranceUnderSec16Or17": false,
+        "disciplinaryTribunalDismissal": true,
+        "withoutSeveranceInOrder": false,
+        "statutoryDisciplinaryJurisdiction": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "dismissedByEmployer": true,
+        "noSeveranceUnderSec16Or17": false,
+        "disciplinaryTribunalDismissal": true,
+        "withoutSeveranceInOrder": true,
+        "statutoryDisciplinaryJurisdiction": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "dismissedByEmployer": true,
+        "noSeveranceUnderSec16Or17": false,
+        "disciplinaryTribunalDismissal": false,
+        "withoutSeveranceInOrder": false,
+        "statutoryDisciplinaryJurisdiction": true
+      },
+      "supports": false
+    }
+  ]
+}
