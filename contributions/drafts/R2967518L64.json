@@ -1,0 +1,45 @@
+{
+  "source": "R2967518L64:1e289899a29fb4c9d5aa0700d13aee749f9f63166b0d078dd01e3622121b7c38",
+  "quote": "בתובענה לפי חוק זה רשאי בית-הדין לעבודה לתת לארגון העוסק בזכויות נשים, לעובד העלול להיפגע מהתובענה או לארגון עובדים יציג או ארגון עובדים אחר כאמור [[בסעיף 9]], גם אם אינם צדדים לתובענה, להשמיע את דברם, בדרך שיורה.",
+  "effect": "In a claim under this Law, the Labor Court has the power to let the applicant be heard, in the manner the court directs, even if the applicant is not a party.",
+  "limits": "This is a discretionary power, not a right to be heard: the court may refuse. Whether the claim is under this Law, whether a body deals with women's rights, and whether an employee may be harmed by the claim are external judgments. Open reading: whether 'another workers' organization as in §9' must also meet the §9(a)(2) conditions (no representative organization at the workplace, the employee's consent, membership). The manner and extent of the hearing are not modeled. Other procedural rules may also let a person be heard.",
+  "facts": {
+    "claimUnderThisLaw": "Bool",
+    "womensRightsOrganization": "Bool",
+    "employeeMayBeHarmed": "Bool",
+    "representativeWorkersOrganization": "Bool",
+    "otherWorkersOrganizationPerSection9": "Bool"
+  },
+  "when": "claimUnderThisLaw and (womensRightsOrganization or employeeMayBeHarmed or representativeWorkersOrganization or otherWorkersOrganizationPerSection9)",
+  "requires": "claimUnderThisLaw",
+  "examples": [
+    {
+      "input": {"claimUnderThisLaw": true, "womensRightsOrganization": true, "employeeMayBeHarmed": false, "representativeWorkersOrganization": false, "otherWorkersOrganizationPerSection9": false},
+      "supports": true
+    },
+    {
+      "input": {"claimUnderThisLaw": true, "womensRightsOrganization": false, "employeeMayBeHarmed": true, "representativeWorkersOrganization": false, "otherWorkersOrganizationPerSection9": false},
+      "supports": true
+    },
+    {
+      "input": {"claimUnderThisLaw": true, "womensRightsOrganization": false, "employeeMayBeHarmed": false, "representativeWorkersOrganization": true, "otherWorkersOrganizationPerSection9": false},
+      "supports": true
+    },
+    {
+      "input": {"claimUnderThisLaw": true, "womensRightsOrganization": false, "employeeMayBeHarmed": false, "representativeWorkersOrganization": false, "otherWorkersOrganizationPerSection9": true},
+      "supports": true
+    },
+    {
+      "input": {"claimUnderThisLaw": true, "womensRightsOrganization": false, "employeeMayBeHarmed": false, "representativeWorkersOrganization": false, "otherWorkersOrganizationPerSection9": false},
+      "supports": false
+    },
+    {
+      "input": {"claimUnderThisLaw": false, "womensRightsOrganization": true, "employeeMayBeHarmed": false, "representativeWorkersOrganization": false, "otherWorkersOrganizationPerSection9": false},
+      "supports": false
+    },
+    {
+      "input": {"claimUnderThisLaw": false, "womensRightsOrganization": false, "employeeMayBeHarmed": true, "representativeWorkersOrganization": true, "otherWorkersOrganizationPerSection9": false},
+      "supports": false
+    }
+  ]
+}
