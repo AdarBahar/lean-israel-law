@@ -1,0 +1,97 @@
+{
+  "source": "R2963882L9:711734ff0a2be599d5b3e499aa071784f59ec50af02d3e8ca4dc61b952a41e63",
+  "quote": "מעסיק ימסור לעובד, לא יאוחר משלושים ימים מהיום שהעובד התחיל לעבוד אצלו ואם העובד נער כהגדרתו [[בחוק עבודת הנוער, התשי\"ג-1953]] (להלן - נער) - לא יאוחר משבעה ימים, הודעה בכתב שבה יפרט את תנאי העבודה של העובד לפי הוראות חוק זה (בחוק זה - ההודעה על תנאי עבודה).",
+  "effect": "Delivering a written notice detailing the statutory employment terms within 30 days of the start of work, or within 7 days if the employee is a youth, satisfies the employer's initial delivery duty under §1 for an employee who began working on or after commencement.",
+  "limits": "Employee/employer status (including the State under §7) and youth status under the Youth Labor Law, 5713-1953 are external inputs. writtenWithStatutoryTerms assumes a written notice meeting §2(a)-(c) and any §11 regulations on form and delivery, or an equivalent written employment contract under §2(d); whether electronic delivery qualifies as written notice under §1 (contrast §3a(e) for job candidates) is unresolved. daysFromStart counts non-negative days elapsed from the start of work to delivery; day-counting rules (such as Interpretation Law §10(c) and rest days) and delivery before the start of work are outside the model. Excludes pre-commencement employees governed by §10(1) (where the deadline runs from written employee demand, relative to the §12(a) commencement date three months after publication of the 2002 Law). Does not model exemptions from the Law or duty under §9 (employment period not exceeding 30 days, or 7 days for a youth) or §2(c)(2) ministerial regulations. Covers §1 initial notice only, not §3 change notices, §3a candidate notices, §4 criminal liability, §5 remedies, §5a burden-shifting or §6 saved rights. A failed test leaves other grounds open.",
+  "facts": {
+    "startedOnOrAfterCommencement": "Bool",
+    "isYouth": "Bool",
+    "writtenWithStatutoryTerms": "Bool",
+    "daysFromStart": "Nat"
+  },
+  "when": "startedOnOrAfterCommencement and writtenWithStatutoryTerms and ((not isYouth and daysFromStart <= 30) or (isYouth and daysFromStart <= 7))",
+  "requires": "daysFromStart <= 30",
+  "examples": [
+    {
+      "input": {
+        "startedOnOrAfterCommencement": true,
+        "isYouth": false,
+        "writtenWithStatutoryTerms": true,
+        "daysFromStart": 30
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "startedOnOrAfterCommencement": true,
+        "isYouth": false,
+        "writtenWithStatutoryTerms": true,
+        "daysFromStart": 31
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "startedOnOrAfterCommencement": true,
+        "isYouth": false,
+        "writtenWithStatutoryTerms": true,
+        "daysFromStart": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "startedOnOrAfterCommencement": true,
+        "isYouth": true,
+        "writtenWithStatutoryTerms": true,
+        "daysFromStart": 7
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "startedOnOrAfterCommencement": true,
+        "isYouth": true,
+        "writtenWithStatutoryTerms": true,
+        "daysFromStart": 8
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "startedOnOrAfterCommencement": true,
+        "isYouth": true,
+        "writtenWithStatutoryTerms": true,
+        "daysFromStart": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "startedOnOrAfterCommencement": true,
+        "isYouth": true,
+        "writtenWithStatutoryTerms": true,
+        "daysFromStart": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "startedOnOrAfterCommencement": true,
+        "isYouth": false,
+        "writtenWithStatutoryTerms": false,
+        "daysFromStart": 10
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "startedOnOrAfterCommencement": false,
+        "isYouth": false,
+        "writtenWithStatutoryTerms": true,
+        "daysFromStart": 10
+      },
+      "supports": false
+    }
+  ]
+}
