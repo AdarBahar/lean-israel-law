@@ -1,0 +1,79 @@
+{
+  "source": "R3104344L64:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "מנוחה שבועית שתחומה פחות משלושים ושש שעות, אך לא פחות מעשרים וחמש שעות רצופות",
+  "effect": "The shortened weekly rest set for this work is within the §8 power.",
+  "limits": "Models only the bounds of the §8 power. byRegulation means regulations made by the Minister of Labour; specificWork means they apply to particular kinds of work, not to all work. restMinutes is the length of the rest in minutes: at least 1,500 (25 hours) and less than 2,160 (36 hours). A rest of 36 hours or more needs no §8 regulation and falls under §7. Whether the shorter rest must still include the day named in §7(ב) is not decided. The regulations published under §8 are not checked. A false result does not decide the employee's rest under §7.",
+  "facts": {
+    "byRegulation": "Bool",
+    "specificWork": "Bool",
+    "consecutive": "Bool",
+    "restMinutes": "Nat"
+  },
+  "when": "byRegulation and specificWork and consecutive and restMinutes >= 1500 and restMinutes < 2160",
+  "requires": "restMinutes >= 1500",
+  "examples": [
+    {
+      "input": {
+        "byRegulation": true,
+        "specificWork": true,
+        "consecutive": true,
+        "restMinutes": 1500
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "byRegulation": true,
+        "specificWork": true,
+        "consecutive": true,
+        "restMinutes": 1499
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "byRegulation": true,
+        "specificWork": true,
+        "consecutive": true,
+        "restMinutes": 2159
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "byRegulation": true,
+        "specificWork": true,
+        "consecutive": true,
+        "restMinutes": 2160
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "byRegulation": true,
+        "specificWork": true,
+        "consecutive": false,
+        "restMinutes": 1800
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "byRegulation": false,
+        "specificWork": true,
+        "consecutive": true,
+        "restMinutes": 1800
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "byRegulation": true,
+        "specificWork": false,
+        "consecutive": true,
+        "restMinutes": 1800
+      },
+      "supports": false
+    }
+  ]
+}
