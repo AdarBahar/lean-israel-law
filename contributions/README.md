@@ -34,6 +34,28 @@ replays the examples. It cannot establish correspondence with the Hebrew, the
 completeness of a section or whether a law applies today. Every draft is provisional.
 The separate [human review process](../CONTRIBUTING.md) remains unchanged.
 
+## Testing how sections interact
+
+The same check command also runs [the interaction tests](../tools/RuleInteractions.lean)
+when checking a linked draft or the whole queue. CI runs them through the existing
+test suite. Read the combined Lean input in `build/RuleInteractions.lean`.
+
+- Sick Pay §§2, 3 and 10 can support the day-four condition and an exclusion
+  at the same time. The test gives the modeled exclusions priority. It checks
+  paid work during the same illness and a qualifying alternative-work offer,
+  with controls for an unrelated illness and missing consultation.
+- Hours of Work and Rest §§9ג and 9ו test how the hotel-hospitality exception
+  changes a refusal-to-hire case. Other exemptions and a void notice are separate.
+- Annual Leave §§13 and 17 keep the redemption obligation separate from
+  whether payment has actually been made and how it is classified.
+
+These are explicit test scenarios using the submitted predicates. They do not
+resolve every interaction, determine legal entitlement or change the calculators.
+For another interaction, register the draft keys and fact names in
+[rule_interactions.py](../tools/rule_interactions.py), then add the shared facts,
+a positive example, an exception and a control to the Lean tests. The binder
+looks up arguments by name. A changed interface must be reconciled explicitly.
+
 ## Coordinating contributions
 
 Python 3.9+ handles the queue. GitHub CLI reads open reservations by default.
