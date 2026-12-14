@@ -12,6 +12,7 @@ import sys
 
 from parse import parse_page
 from rule_drafts import compile_rule, read_draft, template
+from rule_interactions import RULES, interaction_code
 from validation import require
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -177,6 +178,15 @@ def start(queue, existing, offline, claim):
     print(f"Check: python3 tools/contribute.py check {key}")
 
 
+def replay(name, code):
+    path = ROOT / "build" / name
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(code, encoding="utf-8")
+    print(f"Checking {path.relative_to(ROOT)}", flush=True)
+    subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", str(path)],
+                   cwd=ROOT, check=True, timeout=120)
+
+
 def check(queue, keys):
     require(keys, "No drafts found")
     for start_at in range(0, len(keys), 50):
@@ -189,12 +199,9 @@ def check(queue, keys):
             except ValueError as exc:
                 raise ValueError(f"{key}: {exc}") from exc
         code = "\n".join(chunks)
-        path = ROOT / "build" / f"drafts-{keys[start_at]}.lean"
-        path.parent.mkdir(exist_ok=True)
-        path.write_text(code, encoding="utf-8")
-        print(f"Checking {path.relative_to(ROOT)}", flush=True)
-        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", str(path)],
-                       cwd=ROOT, check=True, timeout=120)
+        replay(f"drafts-{keys[start_at]}.lean", code)
+    if set(keys).intersection(key for key, _ in RULES.values()):
+        replay("RuleInteractions.lean", interaction_code(queue, DRAFTS))
     print(f"Lean checked {len(keys)} draft(s). Human interpretation review is still open.")
 
 
