@@ -1,0 +1,47 @@
+{
+  "source": "R2963882L74:711734ff0a2be599d5b3e499aa071784f59ec50af02d3e8ca4dc61b952a41e63",
+  "quote": "הוראות חוק זה באות להוסיף על זכותו של עובד או מועמד לעבודה לקבלת מידע מכוח דין, צו הרחבה, הסכם קיבוצי או חוזה עבודה",
+  "effect": "This law adds to, and does not reduce, an employee's or job candidate's right to receive information that arises from another law, an extension order, a collective agreement or an employment contract (§6).",
+  "limits": "Models only the saving of the information right. Whether the other source actually gives the right, what it requires, which source prevails if they conflict, and whether a right based on custom (not listed in the text) is covered are not decided; custom is treated as outside this passage. Does not model the duties, remedies or scope of this law (including the §9 exception for short employment). A false result only means this passage alone does not preserve the right.",
+  "facts": {
+    "holderIsEmployeeOrCandidate": "Bool",
+    "rightIsToInformation": "Bool",
+    "sourceIsListed": "Bool"
+  },
+  "when": "holderIsEmployeeOrCandidate and rightIsToInformation and sourceIsListed",
+  "requires": "holderIsEmployeeOrCandidate and sourceIsListed",
+  "examples": [
+    {
+      "input": {
+        "holderIsEmployeeOrCandidate": true,
+        "rightIsToInformation": true,
+        "sourceIsListed": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "holderIsEmployeeOrCandidate": false,
+        "rightIsToInformation": true,
+        "sourceIsListed": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "holderIsEmployeeOrCandidate": true,
+        "rightIsToInformation": false,
+        "sourceIsListed": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "holderIsEmployeeOrCandidate": true,
+        "rightIsToInformation": true,
+        "sourceIsListed": false
+      },
+      "supports": false
+    }
+  ]
+}
