@@ -1,0 +1,117 @@
+{
+  "source": "R3104344L197:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "רשאי העובד לצאת מהמקום שבו הוא עובד",
+  "effect": "During a subsection (a) break of at least half an hour, the employee may leave the workplace unless presence is essential and the employer requires the employee to stay.",
+  "limits": "Models only the permission to leave in §20(c). Half an hour is 30 minutes. A break under subsection (a) is an input. This draft does not apply the six-hour duty, the 45-minute rule, the eve rule, or the three-hour cap in §20(a) and (b). Essential presence and the employer demand are inputs. The draft does not decide what הכרח means. The exception is (the work process or the equipment) and a demand to stay. Either fact alone does not remove the permission. Does not model the sentence that counts the break as working hours when the employee must stay, the §1 exclusion of §20 breaks from working hours, prayer in §20(d), §20א, or a §23 permit. A false result leaves other grounds open.",
+  "facts": {
+    "subsectionABreak": "Bool",
+    "breakMinutes": "Nat",
+    "essentialToProcess": "Bool",
+    "essentialToEquipment": "Bool",
+    "employerRequiresStay": "Bool"
+  },
+  "when": "subsectionABreak and breakMinutes >= 30 and not ((essentialToProcess or essentialToEquipment) and employerRequiresStay)",
+  "requires": "breakMinutes >= 30",
+  "examples": [
+    {
+      "input": {
+        "subsectionABreak": true,
+        "breakMinutes": 30,
+        "essentialToProcess": false,
+        "essentialToEquipment": false,
+        "employerRequiresStay": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "subsectionABreak": true,
+        "breakMinutes": 31,
+        "essentialToProcess": false,
+        "essentialToEquipment": false,
+        "employerRequiresStay": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "subsectionABreak": true,
+        "breakMinutes": 29,
+        "essentialToProcess": false,
+        "essentialToEquipment": false,
+        "employerRequiresStay": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "subsectionABreak": true,
+        "breakMinutes": 30,
+        "essentialToProcess": true,
+        "essentialToEquipment": false,
+        "employerRequiresStay": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "subsectionABreak": true,
+        "breakMinutes": 45,
+        "essentialToProcess": false,
+        "essentialToEquipment": true,
+        "employerRequiresStay": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "subsectionABreak": true,
+        "breakMinutes": 30,
+        "essentialToProcess": true,
+        "essentialToEquipment": true,
+        "employerRequiresStay": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "subsectionABreak": true,
+        "breakMinutes": 60,
+        "essentialToProcess": false,
+        "essentialToEquipment": false,
+        "employerRequiresStay": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "subsectionABreak": false,
+        "breakMinutes": 90,
+        "essentialToProcess": false,
+        "essentialToEquipment": false,
+        "employerRequiresStay": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "subsectionABreak": true,
+        "breakMinutes": 180,
+        "essentialToProcess": false,
+        "essentialToEquipment": false,
+        "employerRequiresStay": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "subsectionABreak": true,
+        "breakMinutes": 0,
+        "essentialToProcess": false,
+        "essentialToEquipment": false,
+        "employerRequiresStay": false
+      },
+      "supports": false
+    }
+  ]
+}
