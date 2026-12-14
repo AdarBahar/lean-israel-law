@@ -1,0 +1,95 @@
+{
+  "source": "R2935343L81:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "לא יהיה זכאי לדמי מחלה על פי חוק זה לגבי התקופה שבעדה הוא זכאי לתשלום כאמור",
+  "effect": "No sick pay under this Law for a period for which the employee is entitled under an enactment to a non-excluded payment for incapacity for work for health reasons.",
+  "limits": "Models only the first clause. The second clause (periods the same enactment expressly leaves unpaid because of the illness) is not modelled: Kolzchut ('דמי פגיעה לנפגע עבודה') treats the two unpaid days after a short work injury as sick-pay days, in tension with a literal reading, so this needs human review. Tests one payment and one period at a time. Assumes an 'employee' under §1 (no collective agreement). Contract and collective-agreement payments are not enactments; §12 is outside. Reads 'למעט' as three exceptions. Maps chapter ג'2 of the 1968 National Insurance Law to the current accident-victims chapter (the source links chapter ו); this is an assumption. Health incapacity and disability are inputs. A false result does not mean sick pay is due.",
+  "facts": {
+    "statutoryPayment": "Bool",
+    "healthIncapacity": "Bool",
+    "disabilityPayment": "Bool",
+    "accidentBenefit": "Bool",
+    "tortsCompensation": "Bool",
+    "coversPeriod": "Bool"
+  },
+  "when": "statutoryPayment and healthIncapacity and not disabilityPayment and not accidentBenefit and not tortsCompensation and coversPeriod",
+  "requires": "coversPeriod",
+  "examples": [
+    {
+      "input": {
+        "statutoryPayment": true,
+        "healthIncapacity": true,
+        "disabilityPayment": false,
+        "accidentBenefit": false,
+        "tortsCompensation": false,
+        "coversPeriod": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "statutoryPayment": true,
+        "healthIncapacity": true,
+        "disabilityPayment": true,
+        "accidentBenefit": false,
+        "tortsCompensation": false,
+        "coversPeriod": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryPayment": true,
+        "healthIncapacity": true,
+        "disabilityPayment": false,
+        "accidentBenefit": true,
+        "tortsCompensation": false,
+        "coversPeriod": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryPayment": true,
+        "healthIncapacity": true,
+        "disabilityPayment": false,
+        "accidentBenefit": false,
+        "tortsCompensation": true,
+        "coversPeriod": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryPayment": true,
+        "healthIncapacity": true,
+        "disabilityPayment": false,
+        "accidentBenefit": false,
+        "tortsCompensation": false,
+        "coversPeriod": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryPayment": false,
+        "healthIncapacity": true,
+        "disabilityPayment": false,
+        "accidentBenefit": false,
+        "tortsCompensation": false,
+        "coversPeriod": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryPayment": true,
+        "healthIncapacity": false,
+        "disabilityPayment": false,
+        "accidentBenefit": false,
+        "tortsCompensation": false,
+        "coversPeriod": true
+      },
+      "supports": false
+    }
+  ]
+}
