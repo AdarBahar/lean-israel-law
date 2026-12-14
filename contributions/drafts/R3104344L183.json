@@ -1,0 +1,117 @@
+{
+  "source": "R3104344L183:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "ישלם לו המעסיק בעד שעות אלה שכר עבודה לא פחות מ-1¹⁄₂ משכרו הרגיל.",
+  "effect": "Paying at least 150% of the employee's regular wage for non-piecework hours worked during weekly rest meets the minimum wage requirement in §17(א)(1).",
+  "limits": "Models only the first sentence of §17(א)(1) (non-piecework wage rate). lawApplies takes as input that employment is on or after §37 (28 Sep 1951) and not excluded under §30(א) (disputes under §30(ב); state employees covered under §31; worker groups under §28). workedWeeklyRest assumes weekly rest hours are settled under §7 or §8 regulations. regularPay and paidAmount use the same whole currency unit (e.g. agorot) for those hours, with regularPay already including all §18 supplements and any §19 calculation regulations; what counts as a supplement is external. Does not cover piece-rate pay (second sentence of §17(א)(1)), §17(א)(2) permit-based compensatory rest, §17(ב) rest-in-lieu for monthly or longer-period employees, §9/§12 permit legality, stacking with §16 overtime pay, or higher rights preserved by §35. A false result leaves other grounds open.",
+  "facts": {
+    "lawApplies": "Bool",
+    "workedWeeklyRest": "Bool",
+    "pieceRate": "Bool",
+    "regularPay": "Nat",
+    "paidAmount": "Nat"
+  },
+  "when": "lawApplies and workedWeeklyRest and not pieceRate and regularPay > 0 and paidAmount * 2 >= regularPay * 3",
+  "requires": "paidAmount > regularPay",
+  "examples": [
+    {
+      "input": {
+        "lawApplies": true,
+        "workedWeeklyRest": true,
+        "pieceRate": false,
+        "regularPay": 20000,
+        "paidAmount": 30000
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "workedWeeklyRest": true,
+        "pieceRate": false,
+        "regularPay": 20000,
+        "paidAmount": 29999
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "workedWeeklyRest": true,
+        "pieceRate": false,
+        "regularPay": 10000,
+        "paidAmount": 20000
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "workedWeeklyRest": true,
+        "pieceRate": false,
+        "regularPay": 101,
+        "paidAmount": 151
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "workedWeeklyRest": true,
+        "pieceRate": false,
+        "regularPay": 101,
+        "paidAmount": 152
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "lawApplies": false,
+        "workedWeeklyRest": true,
+        "pieceRate": false,
+        "regularPay": 10000,
+        "paidAmount": 15000
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "workedWeeklyRest": false,
+        "pieceRate": false,
+        "regularPay": 10000,
+        "paidAmount": 15000
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "workedWeeklyRest": true,
+        "pieceRate": true,
+        "regularPay": 10000,
+        "paidAmount": 15000
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "workedWeeklyRest": true,
+        "pieceRate": false,
+        "regularPay": 0,
+        "paidAmount": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "workedWeeklyRest": true,
+        "pieceRate": false,
+        "regularPay": 4000,
+        "paidAmount": 4000
+      },
+      "supports": false
+    }
+  ]
+}
