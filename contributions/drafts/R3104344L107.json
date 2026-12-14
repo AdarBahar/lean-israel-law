@@ -1,0 +1,42 @@
+{
+  "source": "R3104344L107:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "בעבודה הקשורה באירוח בבתי מלון",
+  "effect": "Sections 9ג and 9ד (an employee's notice that religious commandments forbid working on the weekly rest day) do not apply to work connected with hospitality in hotels.",
+  "limits": "Models only paragraph (ב)(3) of section 9ו, and only its effect on sections 9ג and 9ד. Does not decide whether a given task is 'connected with hospitality in hotels' (for example work in a hotel that is unrelated to hosting guests); that is left as an input. Ignores the other exclusions in (ב)(1),(2),(4),(5), the voiding of a false notice in (א), and section 9ד1, which refers to 9ו(ב) separately. Does not decide the status of the hotel employer's other duties, reasonable changes in conditions under 9ה, or any other law on weekly rest. A false result only means this paragraph alone does not exclude the provisions; another ground may still apply. Source is the Hebrew Wikisource text, not an official publication, and its currency was not checked.",
+  "facts": {
+    "hotelHospitalityWork": "Bool",
+    "provisionIs9gOr9d": "Bool"
+  },
+  "when": "hotelHospitalityWork and provisionIs9gOr9d",
+  "requires": "hotelHospitalityWork",
+  "examples": [
+    {
+      "input": {
+        "hotelHospitalityWork": true,
+        "provisionIs9gOr9d": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "hotelHospitalityWork": false,
+        "provisionIs9gOr9d": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "hotelHospitalityWork": true,
+        "provisionIs9gOr9d": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "hotelHospitalityWork": false,
+        "provisionIs9gOr9d": false
+      },
+      "supports": false
+    }
+  ]
+}
