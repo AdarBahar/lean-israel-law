@@ -1,0 +1,79 @@
+{
+  "source": "R2963236L125:c10f1b4f6933662dbe4c0336b3010991c66cbb1b2a7ac4dd5c8a498fd8336159",
+  "quote": "מעסיק לא יעסיק נער אלא אם כן הציג הנער לפניו אישור רפואי שניתן לפי [[סעיף 11(א)]], ואם העבודה מחייבת בדיקות התאמה, גם אישור רפואי שניתן לפי [[סעיף 11(ב)(2)]].",
+  "effect": "The employment of the youth meets the presentation requirement of §16A(a): the youth showed the employer the required medical certificates.",
+  "limits": "Models §16A(a) only; it does not establish that the employment is lawful. Other rules (for example §§2, 11, 12, 14 and the hours rules) can still forbid it. 'Youth' (נער) is a person under 18 (§1); §16 may treat a person under 21 in work with a special health risk as a youth, which is an external judgment. Whether a certificate is valid under §11(a) or §11(b)(2), whether it covers this work or type of work (§11(b)(3)), and whether the work needs suitability tests are external judgments. The retention duty in §16A(b) is not modeled.",
+  "facts": {
+    "isYouth": "Bool",
+    "showedFamilyDoctorCertificate": "Bool",
+    "workNeedsSuitabilityTests": "Bool",
+    "showedSuitabilityCertificate": "Bool"
+  },
+  "when": "isYouth and showedFamilyDoctorCertificate and (not workNeedsSuitabilityTests or showedSuitabilityCertificate)",
+  "requires": "showedFamilyDoctorCertificate",
+  "examples": [
+    {
+      "input": {
+        "isYouth": true,
+        "showedFamilyDoctorCertificate": true,
+        "workNeedsSuitabilityTests": false,
+        "showedSuitabilityCertificate": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isYouth": true,
+        "showedFamilyDoctorCertificate": true,
+        "workNeedsSuitabilityTests": true,
+        "showedSuitabilityCertificate": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isYouth": true,
+        "showedFamilyDoctorCertificate": true,
+        "workNeedsSuitabilityTests": true,
+        "showedSuitabilityCertificate": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isYouth": true,
+        "showedFamilyDoctorCertificate": false,
+        "workNeedsSuitabilityTests": false,
+        "showedSuitabilityCertificate": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isYouth": true,
+        "showedFamilyDoctorCertificate": false,
+        "workNeedsSuitabilityTests": true,
+        "showedSuitabilityCertificate": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isYouth": true,
+        "showedFamilyDoctorCertificate": true,
+        "workNeedsSuitabilityTests": false,
+        "showedSuitabilityCertificate": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isYouth": false,
+        "showedFamilyDoctorCertificate": true,
+        "workNeedsSuitabilityTests": false,
+        "showedSuitabilityCertificate": false
+      },
+      "supports": false
+    }
+  ]
+}
