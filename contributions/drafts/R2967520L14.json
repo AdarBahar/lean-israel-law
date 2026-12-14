@@ -1,0 +1,70 @@
+{
+  "source": "R2967520L14:ed605c6d6c5297fdd9bf88c73430ae208d3a4af7f2739075aefabd13333d3d7f",
+  "quote": "הודעה כאמור בסעיף זה תינתן בכתב ותציין את יום הוצאת ההודעה ואת יום הכניסה לתוקף של הפיטורים או ההתפטרות, לפי הענין, והכל בהתאם להוראות חוק זה.",
+  "effect": "ההודעה עומדת בדרישות הצורה והתוכן המנויות בסעיף 2(ג) אם היא בכתב ומציינת את יום הוצאתה ואת יום כניסת הפיטורים או ההתפטרות לתוקף, לפי העניין.",
+  "limits": "טיוטה לעיון על בסיס גרסת המקור המקובעת. תחולת סעיף 2 במקרה הנתון היא נתון חיצוני, לרבות שאלת תחולת החריגים בסעיף 10. המודל בודק רק את הכתב ואת ציון שני התאריכים. הוא אינו בודק אם התאריכים נכונים, אם ההודעה נמסרה כדין, אם תקופת ההודעה מספיקה לפי סעיפים 3 עד 5 או אם קיימות זכויות נוספות לפי סעיף 12. תוצאה שלילית אינה קובעת שהפיטורים או ההתפטרות בטלים.",
+  "facts": {
+    "coveredNotice": "Bool",
+    "inWriting": "Bool",
+    "issueDateStated": "Bool",
+    "effectiveDateStated": "Bool"
+  },
+  "when": "coveredNotice and inWriting and issueDateStated and effectiveDateStated",
+  "requires": "inWriting",
+  "examples": [
+    {
+      "input": {
+        "coveredNotice": true,
+        "inWriting": true,
+        "issueDateStated": true,
+        "effectiveDateStated": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredNotice": true,
+        "inWriting": false,
+        "issueDateStated": true,
+        "effectiveDateStated": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredNotice": true,
+        "inWriting": true,
+        "issueDateStated": false,
+        "effectiveDateStated": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredNotice": true,
+        "inWriting": true,
+        "issueDateStated": true,
+        "effectiveDateStated": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredNotice": false,
+        "inWriting": true,
+        "issueDateStated": true,
+        "effectiveDateStated": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredNotice": true,
+        "inWriting": false,
+        "issueDateStated": false,
+        "effectiveDateStated": false
+      },
+      "supports": false
+    }
+  ]
+}
