@@ -1,0 +1,161 @@
+{
+  "source": "R2963882L71:711734ff0a2be599d5b3e499aa071784f59ec50af02d3e8ca4dc61b952a41e63",
+  "quote": "תהיה חובת ההוכחה על המעסיק בדבר העניין השנוי במחלוקת, ובלבד שהעובד העיד על טענותו באותו עניין",
+  "effect": "Under §5A, the burden of proof on the disputed §2 employment term shifts to the employer in an employee's action against the employer.",
+  "limits": "Employee, employer (including the State per §7), and youth status (Youth Labor Law, 1953) are external inputs, as is whether the disputed issue falls within §2(a) or §2(c)(1) regulations. Counts whole days for §9 (>30 days, or >7 for youth); partial days, intermittent work, and youth-to-adult transitions are unresolved. dutyUnderSec1Or3 assumes external checks of §1/§3 deadlines, §2(c)(2) exemptions, §3(1)-(3) change exclusions (law changes, legal/agreed §2(a)(5) updates, pay-slip disclosures), and §10/§12 pre-2002 transitional rules. Unresolved readings include late pre-suit notice, a §2(d) written contract covering only the disputed term, employer-initiated claims or counterclaims, and testimony credibility or cross-examination requirements for an Evidence Ordinance affidavit. Excludes §3A job candidates, §4 penalties, and §5 remedies. A failed test leaves other evidentiary grounds open.",
+  "facts": {
+    "employeeAction": "Bool",
+    "isYouth": "Bool",
+    "employmentDays": "Nat",
+    "sec2MatterDisputed": "Bool",
+    "dutyUnderSec1Or3": "Bool",
+    "deliveredAnyNotice": "Bool",
+    "noticeCoveredMatter": "Bool",
+    "employeeTestifiedOrally": "Bool",
+    "employeeSubmittedAffidavit": "Bool"
+  },
+  "when": "employeeAction and ((not isYouth and employmentDays > 30) or (isYouth and employmentDays > 7)) and sec2MatterDisputed and dutyUnderSec1Or3 and (not deliveredAnyNotice or not noticeCoveredMatter) and (employeeTestifiedOrally or employeeSubmittedAffidavit)",
+  "requires": "employmentDays > 7 and not (deliveredAnyNotice and noticeCoveredMatter)",
+  "examples": [
+    {
+      "input": {
+        "employeeAction": true,
+        "isYouth": false,
+        "employmentDays": 60,
+        "sec2MatterDisputed": true,
+        "dutyUnderSec1Or3": true,
+        "deliveredAnyNotice": false,
+        "noticeCoveredMatter": false,
+        "employeeTestifiedOrally": true,
+        "employeeSubmittedAffidavit": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employeeAction": true,
+        "isYouth": false,
+        "employmentDays": 31,
+        "sec2MatterDisputed": true,
+        "dutyUnderSec1Or3": true,
+        "deliveredAnyNotice": false,
+        "noticeCoveredMatter": false,
+        "employeeTestifiedOrally": false,
+        "employeeSubmittedAffidavit": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employeeAction": true,
+        "isYouth": true,
+        "employmentDays": 8,
+        "sec2MatterDisputed": true,
+        "dutyUnderSec1Or3": true,
+        "deliveredAnyNotice": true,
+        "noticeCoveredMatter": false,
+        "employeeTestifiedOrally": true,
+        "employeeSubmittedAffidavit": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employeeAction": true,
+        "isYouth": false,
+        "employmentDays": 30,
+        "sec2MatterDisputed": true,
+        "dutyUnderSec1Or3": true,
+        "deliveredAnyNotice": false,
+        "noticeCoveredMatter": false,
+        "employeeTestifiedOrally": true,
+        "employeeSubmittedAffidavit": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeAction": true,
+        "isYouth": true,
+        "employmentDays": 7,
+        "sec2MatterDisputed": true,
+        "dutyUnderSec1Or3": true,
+        "deliveredAnyNotice": false,
+        "noticeCoveredMatter": false,
+        "employeeTestifiedOrally": true,
+        "employeeSubmittedAffidavit": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeAction": true,
+        "isYouth": false,
+        "employmentDays": 120,
+        "sec2MatterDisputed": true,
+        "dutyUnderSec1Or3": true,
+        "deliveredAnyNotice": false,
+        "noticeCoveredMatter": false,
+        "employeeTestifiedOrally": false,
+        "employeeSubmittedAffidavit": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeAction": true,
+        "isYouth": false,
+        "employmentDays": 90,
+        "sec2MatterDisputed": true,
+        "dutyUnderSec1Or3": true,
+        "deliveredAnyNotice": true,
+        "noticeCoveredMatter": true,
+        "employeeTestifiedOrally": true,
+        "employeeSubmittedAffidavit": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeAction": true,
+        "isYouth": false,
+        "employmentDays": 180,
+        "sec2MatterDisputed": true,
+        "dutyUnderSec1Or3": false,
+        "deliveredAnyNotice": false,
+        "noticeCoveredMatter": false,
+        "employeeTestifiedOrally": false,
+        "employeeSubmittedAffidavit": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeAction": true,
+        "isYouth": false,
+        "employmentDays": 45,
+        "sec2MatterDisputed": false,
+        "dutyUnderSec1Or3": true,
+        "deliveredAnyNotice": false,
+        "noticeCoveredMatter": false,
+        "employeeTestifiedOrally": true,
+        "employeeSubmittedAffidavit": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeAction": false,
+        "isYouth": false,
+        "employmentDays": 40,
+        "sec2MatterDisputed": true,
+        "dutyUnderSec1Or3": true,
+        "deliveredAnyNotice": false,
+        "noticeCoveredMatter": false,
+        "employeeTestifiedOrally": true,
+        "employeeSubmittedAffidavit": false
+      },
+      "supports": false
+    }
+  ]
+}
