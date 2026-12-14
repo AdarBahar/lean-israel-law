@@ -1,0 +1,63 @@
+{
+  "source": "R3037789L52:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "ימי הודעה מוקדמת לפיטורים, אלא אם עלו על ארבעה עשר ובמידה שעלו.",
+  "effect": "Advance-notice days for dismissal are left out of the vacation count when they do not exceed fourteen.",
+  "limits": "Item (7) only. Fourteen days are still left out, because the text omits them unless they exceeded fourteen. A longer period is outside this full omission, and only the excess is excepted; this draft does not count that excess or say who may apply it. Resignation notice is not dismissal. Other items in §5(a), and the interruption and completion duty in §5(b), are separate. Assumes the person is an employee under this law. Does not decide whether the law applies today. A failed test leaves other grounds open.",
+  "facts": {
+    "dismissalNotice": "Bool",
+    "noticeDays": "Nat"
+  },
+  "when": "dismissalNotice and noticeDays > 0 and noticeDays <= 14",
+  "requires": "noticeDays <= 14",
+  "examples": [
+    {
+      "input": {
+        "dismissalNotice": true,
+        "noticeDays": 14
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "dismissalNotice": true,
+        "noticeDays": 15
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "dismissalNotice": true,
+        "noticeDays": 13
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "dismissalNotice": true,
+        "noticeDays": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "dismissalNotice": true,
+        "noticeDays": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "dismissalNotice": false,
+        "noticeDays": 14
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "dismissalNotice": true,
+        "noticeDays": 28
+      },
+      "supports": false
+    }
+  ]
+}
