@@ -1,0 +1,117 @@
+{
+  "source": "R2967520L39:ed605c6d6c5297fdd9bf88c73430ae208d3a4af7f2739075aefabd13333d3d7f",
+  "quote": "מעסיק שפיטר עובד ולא נתן לו הודעה מוקדמת לפיטורים כאמור בחוק זה, ישלם לעובדו פיצוי בסכום השווה לשכרו הרגיל בעד התקופה שלגביה לא ניתנה ההודעה המוקדמת.",
+  "effect": "Under §7(a), an employer who dismissed an employee without a §10(2) exemption owes compensation equal to the employee's regular wage for the exact ungiven notice period of shortfallDays days.",
+  "limits": "Models only §7(a) (employer dismissal), excluding §7(b) (resignation without notice), §10(1) (employee special-circumstances exemption) and §6(a) (waiver of actual work during a given notice period). Whether termination counts as employer dismissal, whether a §10(2) exemption applies (§§16-17 of the Severance Pay Law or a statutory disciplinary tribunal decision), the required statutory notice in days (§§3-4 or §13(b) regulations, including how a month converts to days), and whether notice defective in form under §2(c) counts toward givenNoticeDays are external inputs or unresolved readings. Does not compute regular wage (§1 and §13 of the Severance Pay Law), longer contractual or collective notice preserved by §12, §9 regional labor court jurisdiction, or the §15 commencement date (1st of the month following publication). A failed test leaves other grounds or amounts open.",
+  "facts": {
+    "employerDismissed": "Bool",
+    "section10Exempt": "Bool",
+    "requiredNoticeDays": "Nat",
+    "givenNoticeDays": "Nat",
+    "shortfallDays": "Nat"
+  },
+  "when": "employerDismissed and not section10Exempt and shortfallDays > 0 and givenNoticeDays + shortfallDays == requiredNoticeDays",
+  "requires": "givenNoticeDays < requiredNoticeDays and shortfallDays <= requiredNoticeDays",
+  "examples": [
+    {
+      "input": {
+        "employerDismissed": true,
+        "section10Exempt": false,
+        "requiredNoticeDays": 30,
+        "givenNoticeDays": 0,
+        "shortfallDays": 30
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerDismissed": true,
+        "section10Exempt": false,
+        "requiredNoticeDays": 1,
+        "givenNoticeDays": 0,
+        "shortfallDays": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerDismissed": true,
+        "section10Exempt": false,
+        "requiredNoticeDays": 14,
+        "givenNoticeDays": 10,
+        "shortfallDays": 4
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerDismissed": true,
+        "section10Exempt": false,
+        "requiredNoticeDays": 14,
+        "givenNoticeDays": 13,
+        "shortfallDays": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerDismissed": true,
+        "section10Exempt": false,
+        "requiredNoticeDays": 14,
+        "givenNoticeDays": 10,
+        "shortfallDays": 14
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerDismissed": true,
+        "section10Exempt": false,
+        "requiredNoticeDays": 14,
+        "givenNoticeDays": 14,
+        "shortfallDays": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerDismissed": true,
+        "section10Exempt": false,
+        "requiredNoticeDays": 14,
+        "givenNoticeDays": 21,
+        "shortfallDays": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerDismissed": true,
+        "section10Exempt": true,
+        "requiredNoticeDays": 30,
+        "givenNoticeDays": 0,
+        "shortfallDays": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerDismissed": false,
+        "section10Exempt": false,
+        "requiredNoticeDays": 30,
+        "givenNoticeDays": 0,
+        "shortfallDays": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerDismissed": true,
+        "section10Exempt": false,
+        "requiredNoticeDays": 0,
+        "givenNoticeDays": 0,
+        "shortfallDays": 0
+      },
+      "supports": false
+    }
+  ]
+}
