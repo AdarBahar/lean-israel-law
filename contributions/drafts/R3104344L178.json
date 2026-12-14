@@ -1,0 +1,128 @@
+{
+  "source": "R3104344L178:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "הועסק עובד שעות נוספות, ישלם לו המעסיק בעד שתי השעות הנוספות הראשונות שבאותו יום שכר עבודה לא פחות מ-1¹⁄₄ מהשכר הרגיל",
+  "effect": "Paying at least 1¼ times the regular hourly wage meets the minimum monetary rate §16(א) sets for an overtime hour within the first two daily overtime hours of a covered, non-piecework employee outside weekly rest.",
+  "limits": "Applies to employment covered by the Act (in force from 28 September 1951 per §37, including state employees per §31, excluding §30(א) categories, with disputes decided by the Labor Court under §30(ב)); coverage is taken as an input. Assumes regularHourlyWage and overtimeHourlyPay are expressed in the same whole currency units (e.g., agorot), with regularHourlyWage > 0 and including all §18 supplements (which supplements qualify under §18 and any §19 calculation regulations are external). Takes dailyOvertimeHour as an input without computing daily or weekly overtime thresholds under §§1–5, night/eve-of-rest 7-hour rules, §4 regulations, §5 collective agreements, shorter extension-order workweeks, or how weekly-only overtime hours map to the first two hours of a day. Does not model the 1½ rate for overtime hours beyond the first two, §16(א) piecework per-unit rates, §16(ב) compensatory rest in lieu of pay for monthly employees in §4(א)(2) and §4(ב) jobs, §17 weekly-rest pay and substitute rest, whether unauthorized overtime under §§6 and 10–11 triggers §16, fractional overtime hours, or higher rights under §35 and other statutes. A failed test leaves other grounds open.",
+  "facts": {
+    "actApplies": "Bool",
+    "piecework": "Bool",
+    "duringWeeklyRest": "Bool",
+    "dailyOvertimeHour": "Nat",
+    "regularHourlyWage": "Nat",
+    "overtimeHourlyPay": "Nat"
+  },
+  "when": "actApplies and not piecework and not duringWeeklyRest and dailyOvertimeHour >= 1 and dailyOvertimeHour <= 2 and regularHourlyWage > 0 and overtimeHourlyPay * 4 >= regularHourlyWage * 5",
+  "requires": "overtimeHourlyPay > regularHourlyWage",
+  "examples": [
+    {
+      "input": {
+        "actApplies": true,
+        "piecework": false,
+        "duringWeeklyRest": false,
+        "dailyOvertimeHour": 1,
+        "regularHourlyWage": 40,
+        "overtimeHourlyPay": 50
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "piecework": false,
+        "duringWeeklyRest": false,
+        "dailyOvertimeHour": 2,
+        "regularHourlyWage": 40,
+        "overtimeHourlyPay": 50
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "piecework": false,
+        "duringWeeklyRest": false,
+        "dailyOvertimeHour": 1,
+        "regularHourlyWage": 33,
+        "overtimeHourlyPay": 42
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "piecework": false,
+        "duringWeeklyRest": false,
+        "dailyOvertimeHour": 1,
+        "regularHourlyWage": 33,
+        "overtimeHourlyPay": 41
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "piecework": false,
+        "duringWeeklyRest": false,
+        "dailyOvertimeHour": 3,
+        "regularHourlyWage": 40,
+        "overtimeHourlyPay": 50
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "piecework": false,
+        "duringWeeklyRest": false,
+        "dailyOvertimeHour": 0,
+        "regularHourlyWage": 40,
+        "overtimeHourlyPay": 50
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "piecework": false,
+        "duringWeeklyRest": false,
+        "dailyOvertimeHour": 1,
+        "regularHourlyWage": 0,
+        "overtimeHourlyPay": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": false,
+        "piecework": false,
+        "duringWeeklyRest": false,
+        "dailyOvertimeHour": 1,
+        "regularHourlyWage": 40,
+        "overtimeHourlyPay": 50
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "piecework": true,
+        "duringWeeklyRest": false,
+        "dailyOvertimeHour": 1,
+        "regularHourlyWage": 40,
+        "overtimeHourlyPay": 50
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "piecework": false,
+        "duringWeeklyRest": true,
+        "dailyOvertimeHour": 1,
+        "regularHourlyWage": 40,
+        "overtimeHourlyPay": 50
+      },
+      "supports": false
+    }
+  ]
+}
