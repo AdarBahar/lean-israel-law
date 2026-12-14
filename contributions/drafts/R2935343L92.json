@@ -1,0 +1,115 @@
+{
+  "source": "R2935343L92:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "תחילתו של חוק זה ביום ב' בתשרי תשל\"ז (1 באוקטובר 1976).",
+  "effect": "The Sick Pay Law has commenced.",
+  "limits": "Uses the parenthetical Gregorian date, 1 October 1976. Does not convert ב' בתשרי תשל\"ז on its own. A month is a number from 1 to 12 and a day is a number from 1 to 31. Does not check the length of each month. The Knesset acceptance date, 14 June 1976, is not the commencement date. The stated day is included. Does not decide who is an employee, sick pay, accrual, insurance, or the start date of a later amendment. A date before commencement leaves other laws open.",
+  "facts": {
+    "testsCommencement": "Bool",
+    "year": "Nat",
+    "month": "Nat",
+    "day": "Nat"
+  },
+  "when": "testsCommencement and month >= 1 and month <= 12 and day >= 1 and day <= 31 and (year > 1976 or (year == 1976 and month > 10) or (year == 1976 and month == 10 and day >= 1))",
+  "requires": "year >= 1976",
+  "examples": [
+    {
+      "input": {
+        "testsCommencement": true,
+        "year": 1976,
+        "month": 10,
+        "day": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "testsCommencement": true,
+        "year": 1976,
+        "month": 10,
+        "day": 2
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "testsCommencement": true,
+        "year": 1976,
+        "month": 9,
+        "day": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "testsCommencement": true,
+        "year": 1976,
+        "month": 6,
+        "day": 14
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "testsCommencement": true,
+        "year": 1976,
+        "month": 1,
+        "day": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "testsCommencement": true,
+        "year": 1976,
+        "month": 11,
+        "day": 15
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "testsCommencement": true,
+        "year": 1977,
+        "month": 1,
+        "day": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "testsCommencement": true,
+        "year": 1975,
+        "month": 10,
+        "day": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "testsCommencement": false,
+        "year": 1976,
+        "month": 10,
+        "day": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "testsCommencement": true,
+        "year": 1976,
+        "month": 10,
+        "day": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "testsCommencement": true,
+        "year": 1977,
+        "month": 13,
+        "day": 1
+      },
+      "supports": false
+    }
+  ]
+}
