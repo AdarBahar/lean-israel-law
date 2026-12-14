@@ -1,0 +1,95 @@
+{
+  "source": "R3104344L83:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "לא יסרב הזקוק לעובד לקבל אדם לעבודה בשל כך בלבד שהוא הודיע עם קבלתו לעבודה שאינו מסכים לעבוד בימי המנוחה השבועית על פי איסור שבמצוות דתו",
+  "effect": "A person who needs a worker may not refuse to hire someone solely because, on being hired, the person notified that a religious prohibition bars working on the weekly rest day (§9ג(א) first clause).",
+  "limits": "Models only the first clause of §9ג(א), not the ban on demanding a commitment to work on rest days. Whether the refusal was solely because of the notice, whether the prohibition is a real religious one, and whether the notice is void under §9ו(א) are inputs. The affidavit option of §9ג(ב), reasonable changes of conditions under §9ה, labour-court jurisdiction and the 12-month limit of §9ז, §9ד1 and the remedies are not modelled. A false result only means this passage alone does not show a violation.",
+  "facts": {
+    "refusedToHire": "Bool",
+    "noticeAtHiring": "Bool",
+    "religiousProhibition": "Bool",
+    "refusedSolelyForNotice": "Bool",
+    "exemptUnder9vB": "Bool",
+    "noticeVoidUnder9vA": "Bool"
+  },
+  "when": "refusedToHire and noticeAtHiring and religiousProhibition and refusedSolelyForNotice and not exemptUnder9vB and not noticeVoidUnder9vA",
+  "requires": "noticeAtHiring and refusedSolelyForNotice",
+  "examples": [
+    {
+      "input": {
+        "refusedToHire": true,
+        "noticeAtHiring": true,
+        "religiousProhibition": true,
+        "refusedSolelyForNotice": true,
+        "exemptUnder9vB": false,
+        "noticeVoidUnder9vA": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "refusedToHire": false,
+        "noticeAtHiring": true,
+        "religiousProhibition": true,
+        "refusedSolelyForNotice": true,
+        "exemptUnder9vB": false,
+        "noticeVoidUnder9vA": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "refusedToHire": true,
+        "noticeAtHiring": false,
+        "religiousProhibition": true,
+        "refusedSolelyForNotice": true,
+        "exemptUnder9vB": false,
+        "noticeVoidUnder9vA": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "refusedToHire": true,
+        "noticeAtHiring": true,
+        "religiousProhibition": false,
+        "refusedSolelyForNotice": true,
+        "exemptUnder9vB": false,
+        "noticeVoidUnder9vA": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "refusedToHire": true,
+        "noticeAtHiring": true,
+        "religiousProhibition": true,
+        "refusedSolelyForNotice": false,
+        "exemptUnder9vB": false,
+        "noticeVoidUnder9vA": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "refusedToHire": true,
+        "noticeAtHiring": true,
+        "religiousProhibition": true,
+        "refusedSolelyForNotice": true,
+        "exemptUnder9vB": true,
+        "noticeVoidUnder9vA": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "refusedToHire": true,
+        "noticeAtHiring": true,
+        "religiousProhibition": true,
+        "refusedSolelyForNotice": true,
+        "exemptUnder9vB": false,
+        "noticeVoidUnder9vA": true
+      },
+      "supports": false
+    }
+  ]
+}
