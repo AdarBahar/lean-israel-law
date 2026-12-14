@@ -1,0 +1,117 @@
+{
+  "source": "R3037789L232:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "ערב ראש השנה ההג'רית; ערב יום הולדת הנביא; עליית הנביא השמיימה (לילת אלאסרא ואלמעראג'); ערב חג הפסקת הצום (ערב עיד אלפיטר); ערב חג הקורבן (ערב עיד אלאדחא).",
+  "effect": "A day named in schedule item 3 may be the one additional annual-leave day under §6(b) when notice is at least 30 days, a vacation day remains, and no schedule day was already taken.",
+  "limits": "This line only lists the days. The permission and the 30-day notice are in §6(b). Occasion codes, in listed order: 1 eve of the Hijri new year; 2 eve of the Prophet's birthday; 3 Laylat al-Isra wal-Mi'raj, which the text names as that night and not as an eve; 4 eve of Eid al-Fitr; 5 eve of Eid al-Adha. Code 6 is the festival day itself, which this item does not name. Code 0 is any other day. The text does not say which employees may use item 3, so mayUseListedDay stays open. The same eve of Eid al-Adha is also named in item 4; this draft does not decide community or double counting. It does not decide calendar dates, whether §5 excludes the day, the separate free-choice day, or days added under §6(c). Notice means at least 30 days before the day. A false result means this rule alone does not establish the effect.",
+  "facts": {
+    "occasion": "Nat",
+    "mayUseListedDay": "Bool",
+    "noticeDays": "Nat",
+    "unusedLeaveDays": "Nat",
+    "scheduleDaysAlreadyTaken": "Nat"
+  },
+  "when": "occasion >= 1 and occasion <= 5 and mayUseListedDay and noticeDays >= 30 and unusedLeaveDays >= 1 and scheduleDaysAlreadyTaken == 0",
+  "requires": "noticeDays >= 30",
+  "examples": [
+    {
+      "input": {
+        "occasion": 4,
+        "mayUseListedDay": true,
+        "noticeDays": 30,
+        "unusedLeaveDays": 1,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "occasion": 4,
+        "mayUseListedDay": true,
+        "noticeDays": 29,
+        "unusedLeaveDays": 1,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "occasion": 5,
+        "mayUseListedDay": true,
+        "noticeDays": 30,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "occasion": 6,
+        "mayUseListedDay": true,
+        "noticeDays": 30,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "occasion": 3,
+        "mayUseListedDay": true,
+        "noticeDays": 31,
+        "unusedLeaveDays": 2,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "occasion": 4,
+        "mayUseListedDay": true,
+        "noticeDays": 40,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "occasion": 1,
+        "mayUseListedDay": true,
+        "noticeDays": 30,
+        "unusedLeaveDays": 0,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "occasion": 0,
+        "mayUseListedDay": true,
+        "noticeDays": 30,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "occasion": 2,
+        "mayUseListedDay": false,
+        "noticeDays": 45,
+        "unusedLeaveDays": 5,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "occasion": 4,
+        "mayUseListedDay": true,
+        "noticeDays": 60,
+        "unusedLeaveDays": 3,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    }
+  ]
+}
