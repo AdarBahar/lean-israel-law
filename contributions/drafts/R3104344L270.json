@@ -1,0 +1,70 @@
+{
+  "source": "R3104344L270:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "שר העבודה ממונה על ביצוע חוק זה והוא רשאי להתקין תקנות בכל ענין הנוגע לביצועו, לרבות תקנות בדבר הדרכים שבהן יביא מעסיק לידיעת עובדיו את הוראות חוק זה",
+  "effect": "The Labor Minister is authorized to make regulations on a matter relating to the implementation of this law, including how an employer informs employees of its provisions.",
+  "limits": "Authority only: does not show any given regulation exists, is valid or is within the law's other limits. Assumes 'Labor Minister' is the current office holder of that role. Does not model the consultation duties in section 33 (e.g. regulations under sections 4, 8, 19) or what else counts as 'relating to implementation'. A false result leaves other grounds open.",
+  "facts": {
+    "actorIsLaborMinister": "Bool",
+    "formIsRegulation": "Bool",
+    "relatesToImplementation": "Bool",
+    "aboutEmployerNotice": "Bool"
+  },
+  "when": "actorIsLaborMinister and formIsRegulation and (relatesToImplementation or aboutEmployerNotice)",
+  "requires": "formIsRegulation",
+  "examples": [
+    {
+      "input": {
+        "actorIsLaborMinister": true,
+        "formIsRegulation": true,
+        "relatesToImplementation": true,
+        "aboutEmployerNotice": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actorIsLaborMinister": true,
+        "formIsRegulation": true,
+        "relatesToImplementation": false,
+        "aboutEmployerNotice": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actorIsLaborMinister": true,
+        "formIsRegulation": true,
+        "relatesToImplementation": true,
+        "aboutEmployerNotice": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actorIsLaborMinister": false,
+        "formIsRegulation": true,
+        "relatesToImplementation": true,
+        "aboutEmployerNotice": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actorIsLaborMinister": true,
+        "formIsRegulation": false,
+        "relatesToImplementation": true,
+        "aboutEmployerNotice": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actorIsLaborMinister": true,
+        "formIsRegulation": true,
+        "relatesToImplementation": false,
+        "aboutEmployerNotice": false
+      },
+      "supports": false
+    }
+  ]
+}
