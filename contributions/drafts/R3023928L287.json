@@ -1,0 +1,42 @@
+{
+  "source": "R3023928L287:bcad1da8c003db951db111f3355f04fcde931d343dc3dcb45f4fdee77ae99e23",
+  "quote": "לענין תלונה לפי [[החוק האמור]] שענינה הפרת הוראה לפי חקיקת השוויון בעבודה",
+  "effect": "The Whistleblower Protection Law 1997 is part of 'equal employment legislation' (§1 and the Schedule) for this matter.",
+  "limits": "Schedule item 9 only. It covers a complaint under the Whistleblower Protection Law; it does not make that Law equality legislation for other matters. Whether a complaint is under that Law and whether its subject is a breach of a provision under equality legislation are external judgments. The definition is partly circular: 'equality legislation' includes this Law and the other Schedule items, which are not modeled. The effect of the inclusion (§§18ז(ב), 18ח, 18יא, 18יב, 18טו) is not modeled. The Minister may change the Schedule by order (§26(ג)); the text is the pinned revision.",
+  "facts": {
+    "complaintUnderWhistleblowerLaw": "Bool",
+    "subjectIsBreachOfEqualityLegislation": "Bool"
+  },
+  "when": "complaintUnderWhistleblowerLaw and subjectIsBreachOfEqualityLegislation",
+  "requires": "subjectIsBreachOfEqualityLegislation",
+  "examples": [
+    {
+      "input": {
+        "complaintUnderWhistleblowerLaw": true,
+        "subjectIsBreachOfEqualityLegislation": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "complaintUnderWhistleblowerLaw": true,
+        "subjectIsBreachOfEqualityLegislation": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "complaintUnderWhistleblowerLaw": false,
+        "subjectIsBreachOfEqualityLegislation": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "complaintUnderWhistleblowerLaw": false,
+        "subjectIsBreachOfEqualityLegislation": false
+      },
+      "supports": false
+    }
+  ]
+}
