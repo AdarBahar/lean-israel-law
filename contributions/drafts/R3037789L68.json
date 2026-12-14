@@ -1,0 +1,107 @@
+{
+  "source": "R3037789L68:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "אין החופשה ניתנת לצבירה; ואולם רשאי העובד בהסכמת המעסיק, לקחת רק שבעה ימי חופשה לפחות ולצרף את היתרה לחופשה שתינתן בשתי שנות העבודה הבאות.",
+  "effect": "With the employer's consent and absent a §7(b) regulatory prohibition, an employee who takes at least 7 days of annual leave may carry over the positive remainder into the next two work years under §7(a).",
+  "limits": "Assumes the Annual Leave Law (effective 1 October 1951 under §39) applies and the employee is entitled to leave days under §§2–3, excluding §35(a) non-covered agricultural and casual workers and §4(a)/§34 temporary wage employees with fewer than 75 consecutive days (who receive leave pay under §15). Counts statutory leave days after §3(a) weekly-rest rules and §5 exclusions. Whether tacit employer acquiescence counts as consent and whether a §7(b) ministerial regulation prohibits accumulation for the work are external inputs. Uses the §1 work year (12 months starting 1 January), leaving unresolved how §7(a)'s next two work years interact with §6(a)'s timing rule or successive carryovers. Omits §8 continuity and splitting rules, §9 notice, §13 redemption on termination, §31 three-year limitation, §32 emergency orders, and §38 better rights under another law, collective agreement, contract, or custom. Requires a positive remainder; a failed test leaves other grounds open.",
+  "facts": {
+    "employerConsents": "Bool",
+    "prohibitedByRegulation": "Bool",
+    "entitledDays": "Nat",
+    "daysTaken": "Nat",
+    "carryoverYearsAhead": "Nat"
+  },
+  "when": "employerConsents and not prohibitedByRegulation and daysTaken >= 7 and daysTaken < entitledDays and carryoverYearsAhead >= 1 and carryoverYearsAhead <= 2",
+  "requires": "entitledDays >= 8 and carryoverYearsAhead <= 2",
+  "examples": [
+    {
+      "input": {
+        "employerConsents": true,
+        "prohibitedByRegulation": false,
+        "entitledDays": 16,
+        "daysTaken": 7,
+        "carryoverYearsAhead": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerConsents": true,
+        "prohibitedByRegulation": false,
+        "entitledDays": 8,
+        "daysTaken": 7,
+        "carryoverYearsAhead": 2
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerConsents": true,
+        "prohibitedByRegulation": false,
+        "entitledDays": 18,
+        "daysTaken": 10,
+        "carryoverYearsAhead": 2
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerConsents": true,
+        "prohibitedByRegulation": false,
+        "entitledDays": 16,
+        "daysTaken": 6,
+        "carryoverYearsAhead": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerConsents": true,
+        "prohibitedByRegulation": false,
+        "entitledDays": 16,
+        "daysTaken": 7,
+        "carryoverYearsAhead": 3
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerConsents": true,
+        "prohibitedByRegulation": false,
+        "entitledDays": 16,
+        "daysTaken": 7,
+        "carryoverYearsAhead": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerConsents": false,
+        "prohibitedByRegulation": false,
+        "entitledDays": 16,
+        "daysTaken": 7,
+        "carryoverYearsAhead": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerConsents": true,
+        "prohibitedByRegulation": true,
+        "entitledDays": 21,
+        "daysTaken": 7,
+        "carryoverYearsAhead": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerConsents": true,
+        "prohibitedByRegulation": false,
+        "entitledDays": 7,
+        "daysTaken": 7,
+        "carryoverYearsAhead": 1
+      },
+      "supports": false
+    }
+  ]
+}
