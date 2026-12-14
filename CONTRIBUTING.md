@@ -5,6 +5,9 @@
 [Copy a task](https://matanpaul.github.io/lean-israel-law/#contribute) and
 paste it into your assistant. It will show you one draft and the checks it ran.
 GitHub posts are public. Only share a draft you are comfortable publishing.
+Once you approve sharing, your assistant opens completed submissions that pass
+the Lean check as **ready for review**. If checks are pending or you ask to keep
+the work in draft, the pull request stays a draft. Human legal review is separate.
 See the [volunteer workflow](AGENTS.md) for the instructions your assistant uses.
 
 ## Homepage credit
