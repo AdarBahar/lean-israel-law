@@ -1,0 +1,70 @@
+{
+  "source": "R3037789L171:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "לא שילם, בלי צידוק מספיק ותוך זמן המתקבל על הדעת, דמי חופשה, פדיון חופשה או תמורת חופשה לפי חוק זה",
+  "effect": "An employer who did not pay vacation pay, vacation redemption or vacation compensation owed under this Law, without sufficient justification and within a reasonable time, commits an offence under section 28(a)(2).",
+  "limits": "Models only 28(a)(2), not 28(a)(1) (not giving vacation), 28(b), the fine (fifty lira per employee), section 29 officer liability or section 30 court-ordered payment. Reads 'without sufficient justification and within a reasonable time' as: no sufficient justification and no payment within a reasonable time. Whether a payment made after that time still counts as 'did not pay', what is 'sufficient justification' or a 'reasonable time', whether the amount is owed (sections 10, 13, 15), limitation (section 31) and the current fine amount are inputs or outside this draft. A false result only means this paragraph alone does not establish the offence. Needs human legal review.",
+  "facts": {
+    "isEmployer": "Bool",
+    "owedUnderAct": "Bool",
+    "paidInReasonableTime": "Bool",
+    "hasSufficientJustification": "Bool"
+  },
+  "when": "isEmployer and owedUnderAct and not paidInReasonableTime and not hasSufficientJustification",
+  "requires": "owedUnderAct and not hasSufficientJustification",
+  "examples": [
+    {
+      "input": {
+        "isEmployer": true,
+        "owedUnderAct": true,
+        "paidInReasonableTime": false,
+        "hasSufficientJustification": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployer": true,
+        "owedUnderAct": true,
+        "paidInReasonableTime": false,
+        "hasSufficientJustification": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployer": true,
+        "owedUnderAct": true,
+        "paidInReasonableTime": true,
+        "hasSufficientJustification": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployer": true,
+        "owedUnderAct": false,
+        "paidInReasonableTime": false,
+        "hasSufficientJustification": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployer": false,
+        "owedUnderAct": true,
+        "paidInReasonableTime": false,
+        "hasSufficientJustification": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployer": true,
+        "owedUnderAct": true,
+        "paidInReasonableTime": true,
+        "hasSufficientJustification": true
+      },
+      "supports": false
+    }
+  ]
+}
