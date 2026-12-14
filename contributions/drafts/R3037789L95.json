@@ -1,0 +1,63 @@
+{
+  "source": "R3037789L95:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "חדל עובד לעבוד לפני שניתנה לו החופשה המגיעה לו עד ליום שבו חדל לעבוד, ישלם המעסיק פדיון חופשה בסכום השווה לדמי החופשה שהיו משתלמים לעובד אילו יצא לחופשה ביום שבו חדל לעבוד",
+  "effect": "An employer must pay leave redemption (equal to the vacation pay the employee would have received had he gone on leave on his last working day) when the employee stopped working before the leave due to him up to that day was given.",
+  "limits": "The text does not say whether the reason for stopping matters; none is modelled. Counting the leave due (sections 3-4), whether partly given leave triggers payment, and the amount (section 10) are not decided; the input says only whether the due leave was given in full. Does not model section 12 (loss of vacation pay), section 14(b) disputes or section 15 vacation-fund payments. A false result leaves other grounds open.",
+  "facts": {
+    "employeeStoppedWorking": "Bool",
+    "leaveDaysDue": "Nat",
+    "dueLeaveGivenInFull": "Bool"
+  },
+  "when": "employeeStoppedWorking and leaveDaysDue > 0 and not dueLeaveGivenInFull",
+  "requires": "leaveDaysDue > 0",
+  "examples": [
+    {
+      "input": {
+        "employeeStoppedWorking": true,
+        "leaveDaysDue": 5,
+        "dueLeaveGivenInFull": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employeeStoppedWorking": true,
+        "leaveDaysDue": 1,
+        "dueLeaveGivenInFull": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employeeStoppedWorking": true,
+        "leaveDaysDue": 0,
+        "dueLeaveGivenInFull": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeStoppedWorking": true,
+        "leaveDaysDue": 5,
+        "dueLeaveGivenInFull": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeStoppedWorking": false,
+        "leaveDaysDue": 5,
+        "dueLeaveGivenInFull": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employeeStoppedWorking": true,
+        "leaveDaysDue": 0,
+        "dueLeaveGivenInFull": true
+      },
+      "supports": false
+    }
+  ]
+}
