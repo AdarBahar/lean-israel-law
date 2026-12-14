@@ -1,0 +1,79 @@
+{
+  "source": "R2967520L61:ed605c6d6c5297fdd9bf88c73430ae208d3a4af7f2739075aefabd13333d3d7f",
+  "quote": "אינו בא למעט מכל זכות הנתונה לעובד לפי חוק, הסכם קיבוצי או חוזה עבודה",
+  "effect": "The Advance Notice Law does not reduce a right an employee already holds under another law, a collective agreement or an employment contract.",
+  "limits": "Only the savings clause in section 12. Does not decide whether a right exists, which source prevails in a conflict, or how the notice periods in sections 3-5 are calculated. Protects employee rights only, not an employer's. Rights from custom or practice are not named in the text and are left out. The ministerial power to set different notice rules in section 13(b) is not modelled. A false result only means this clause alone does not establish the effect.",
+  "facts": {
+    "rightHeldByEmployee": "Bool",
+    "rightFromOtherLaw": "Bool",
+    "rightFromCollectiveAgreement": "Bool",
+    "rightFromEmploymentContract": "Bool"
+  },
+  "when": "rightHeldByEmployee and (rightFromOtherLaw or rightFromCollectiveAgreement or rightFromEmploymentContract)",
+  "requires": "rightHeldByEmployee",
+  "examples": [
+    {
+      "input": {
+        "rightHeldByEmployee": true,
+        "rightFromOtherLaw": false,
+        "rightFromCollectiveAgreement": false,
+        "rightFromEmploymentContract": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "rightHeldByEmployee": true,
+        "rightFromOtherLaw": true,
+        "rightFromCollectiveAgreement": false,
+        "rightFromEmploymentContract": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "rightHeldByEmployee": true,
+        "rightFromOtherLaw": false,
+        "rightFromCollectiveAgreement": true,
+        "rightFromEmploymentContract": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "rightHeldByEmployee": true,
+        "rightFromOtherLaw": true,
+        "rightFromCollectiveAgreement": true,
+        "rightFromEmploymentContract": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "rightHeldByEmployee": false,
+        "rightFromOtherLaw": false,
+        "rightFromCollectiveAgreement": false,
+        "rightFromEmploymentContract": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "rightHeldByEmployee": true,
+        "rightFromOtherLaw": false,
+        "rightFromCollectiveAgreement": false,
+        "rightFromEmploymentContract": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "rightHeldByEmployee": false,
+        "rightFromOtherLaw": false,
+        "rightFromCollectiveAgreement": false,
+        "rightFromEmploymentContract": false
+      },
+      "supports": false
+    }
+  ]
+}
