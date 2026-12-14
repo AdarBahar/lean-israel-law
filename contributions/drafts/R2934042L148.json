@@ -1,0 +1,106 @@
+{
+  "source": "R2934042L148:ec3a5a09300bb2d4e2aafc6f3ec21d4360dc8612cffea03a5f770bd72475e368",
+  "quote": "חוק זה יפורסם תוך שלושים ימים מיום קבלתו בכנסת.",
+  "effect": "Publication of this Law on the acceptance day, or on one of the next thirty days, meets the publication time in §33.",
+  "limits": "Day 0 is the day the Knesset accepted this Law. Day 1 is the next day. §10(א) keeps the acceptance day out of the count of thirty, so day 30 is the last day. Same-day publication is in time because §33 sets a maximum time. A count that treats the acceptance day as day one is not used. This draft does not extend the time under §10(ג) when the last days are a rest day, a vacation day, or a shutdown day. It does not define publication or Knesset acceptance. It does not decide validity if publication is late. It applies only to this Law. §1 does not extend §33 to other enactments. It does not set the commencement date in §32. The source note gives 20 May 1981 as the acceptance date and that date is not an input. A failed test leaves other grounds open.",
+  "facts": {
+    "thisLaw": "Bool",
+    "acceptedByKnesset": "Bool",
+    "published": "Bool",
+    "daysAfterAcceptance": "Nat"
+  },
+  "when": "thisLaw and acceptedByKnesset and published and daysAfterAcceptance <= 30",
+  "requires": "published and daysAfterAcceptance <= 30",
+  "examples": [
+    {
+      "input": {
+        "thisLaw": true,
+        "acceptedByKnesset": true,
+        "published": true,
+        "daysAfterAcceptance": 30
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "thisLaw": true,
+        "acceptedByKnesset": true,
+        "published": true,
+        "daysAfterAcceptance": 31
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "thisLaw": true,
+        "acceptedByKnesset": true,
+        "published": true,
+        "daysAfterAcceptance": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "thisLaw": true,
+        "acceptedByKnesset": true,
+        "published": true,
+        "daysAfterAcceptance": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "thisLaw": true,
+        "acceptedByKnesset": true,
+        "published": true,
+        "daysAfterAcceptance": 29
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "thisLaw": false,
+        "acceptedByKnesset": true,
+        "published": true,
+        "daysAfterAcceptance": 10
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "thisLaw": true,
+        "acceptedByKnesset": false,
+        "published": true,
+        "daysAfterAcceptance": 10
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "thisLaw": true,
+        "acceptedByKnesset": true,
+        "published": false,
+        "daysAfterAcceptance": 10
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "thisLaw": false,
+        "acceptedByKnesset": true,
+        "published": true,
+        "daysAfterAcceptance": 30
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "thisLaw": true,
+        "acceptedByKnesset": true,
+        "published": true,
+        "daysAfterAcceptance": 60
+      },
+      "supports": false
+    }
+  ]
+}
