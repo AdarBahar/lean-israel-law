@@ -1,0 +1,97 @@
+{
+  "source": "R3104344L58:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "לפחות שלושים ושש שעות רצופות לשבוע הן המנוחה השבועית של העובד.",
+  "effect": "An uninterrupted rest period of at least 36 hours in a week meets the default minimum length and continuity that §7(a) sets for an employee's weekly rest.",
+  "limits": "Models only §7(a)'s default length and continuity, not §7(b)'s required rest day (Shabbat for a Jewish employee, or Friday, Saturday, or Sunday as customary for a non-Jewish employee). Assumes the period is on or after the §37 commencement date (28 September 1951). Employee status (including §28 worker groups and §31 state employees) and §30(a) exclusions (police, prison service, certain state employees, seafarers, aircrew, management/special trust, and unsupervisable hours, subject to §30(b) Labour Court ruling) are external inputs. Counts whole completed hours of one candidate weekly rest block (fractional minutes are rounded down). Leaves unresolved what defines a 'week', whether rest may straddle week boundaries, and whether on-call time breaks continuity under §1. Excludes §8 regulations permitting 25–35 consecutive hours for designated jobs, §9/§12/§17 work-permit and pay rules, §9א–9ז self-work and refusal rules, and §35 better rights. A false result leaves other grounds open.",
+  "facts": {
+    "isEmployee": "Bool",
+    "excludedUnderSec30": "Bool",
+    "isContinuous": "Bool",
+    "restHours": "Nat"
+  },
+  "when": "isEmployee and not excludedUnderSec30 and isContinuous and restHours >= 36",
+  "requires": "isContinuous and restHours >= 36",
+  "examples": [
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedUnderSec30": false,
+        "isContinuous": true,
+        "restHours": 36
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedUnderSec30": false,
+        "isContinuous": true,
+        "restHours": 35
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedUnderSec30": false,
+        "isContinuous": true,
+        "restHours": 37
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedUnderSec30": false,
+        "isContinuous": true,
+        "restHours": 48
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedUnderSec30": false,
+        "isContinuous": false,
+        "restHours": 40
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedUnderSec30": false,
+        "isContinuous": true,
+        "restHours": 25
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedUnderSec30": true,
+        "isContinuous": true,
+        "restHours": 36
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": false,
+        "excludedUnderSec30": false,
+        "isContinuous": true,
+        "restHours": 40
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isEmployee": true,
+        "excludedUnderSec30": false,
+        "isContinuous": true,
+        "restHours": 0
+      },
+      "supports": false
+    }
+  ]
+}
