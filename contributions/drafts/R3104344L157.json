@@ -1,0 +1,61 @@
+{
+  "source": "R3104344L157:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "שר העבודה רשאי, בצו שפורסם ברשומות או בהודעה מיוחדת, לאסור או להגביל העסקת עובד בשעות נוספות",
+  "effect": "The Minister of Labor is authorised, by an order published in Reshumot or a special notice, to prohibit or limit overtime employment that §10(א) (other than paragraph 1) or §11 permits, if the Minister saw a need to do so to increase employment (§13).",
+  "limits": "Models only the authority, not its use. What counts as a need to increase employment, the content of any particular order or notice, its publication, and its relation to other permits and conditions under §§14-15 are not decided. Which overtime is permitted under §10(א) or §11 is an input. A false result only means this passage alone does not authorise the restriction.",
+  "facts": {
+    "byOrderOrSpecialNotice": "Bool",
+    "targetsPermittedOvertime": "Bool",
+    "isSection10aParagraph1": "Bool",
+    "ministerSawNeedForEmployment": "Bool"
+  },
+  "when": "byOrderOrSpecialNotice and targetsPermittedOvertime and not isSection10aParagraph1 and ministerSawNeedForEmployment",
+  "requires": "byOrderOrSpecialNotice and targetsPermittedOvertime",
+  "examples": [
+    {
+      "input": {
+        "byOrderOrSpecialNotice": true,
+        "targetsPermittedOvertime": true,
+        "isSection10aParagraph1": false,
+        "ministerSawNeedForEmployment": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "byOrderOrSpecialNotice": false,
+        "targetsPermittedOvertime": true,
+        "isSection10aParagraph1": false,
+        "ministerSawNeedForEmployment": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "byOrderOrSpecialNotice": true,
+        "targetsPermittedOvertime": false,
+        "isSection10aParagraph1": false,
+        "ministerSawNeedForEmployment": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "byOrderOrSpecialNotice": true,
+        "targetsPermittedOvertime": true,
+        "isSection10aParagraph1": true,
+        "ministerSawNeedForEmployment": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "byOrderOrSpecialNotice": true,
+        "targetsPermittedOvertime": true,
+        "isSection10aParagraph1": false,
+        "ministerSawNeedForEmployment": false
+      },
+      "supports": false
+    }
+  ]
+}
