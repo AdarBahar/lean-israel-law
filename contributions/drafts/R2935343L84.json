@@ -1,0 +1,63 @@
+{
+  "source": "R2935343L84:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "היה העובד זכאי לדמי מחלה הן לפי חוק זה והן לפי תנאי העבודה המוסכמים בינו לבין מעסיקו או הנהוגים במקום עבודתו, יהיה זכאי לדמי מחלה לפי אחת מהעילות האמורות לפי בחירתו.",
+  "effect": "The employee may choose to receive sick pay under one of the two grounds: this Law, or the work terms agreed with the employer or customary at the workplace.",
+  "limits": "Models §12(a) only. Entitlement under the Law (§§2-4, 10, 11) and under the terms is an external judgment. 'Employee' excludes a person whose sick pay a collective agreement regulates (§1); §12(b) on collective agreements is not modeled. Open: whether the choice is per illness or per period, and whether components of the two grounds can be combined. No amounts or periods are computed.",
+  "facts": {
+    "entitledUnderLaw": "Bool",
+    "entitledUnderAgreedTerms": "Bool",
+    "entitledUnderWorkplaceCustom": "Bool"
+  },
+  "when": "entitledUnderLaw and (entitledUnderAgreedTerms or entitledUnderWorkplaceCustom)",
+  "requires": "entitledUnderLaw",
+  "examples": [
+    {
+      "input": {
+        "entitledUnderLaw": true,
+        "entitledUnderAgreedTerms": true,
+        "entitledUnderWorkplaceCustom": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "entitledUnderLaw": true,
+        "entitledUnderAgreedTerms": false,
+        "entitledUnderWorkplaceCustom": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "entitledUnderLaw": true,
+        "entitledUnderAgreedTerms": true,
+        "entitledUnderWorkplaceCustom": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "entitledUnderLaw": true,
+        "entitledUnderAgreedTerms": false,
+        "entitledUnderWorkplaceCustom": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "entitledUnderLaw": false,
+        "entitledUnderAgreedTerms": true,
+        "entitledUnderWorkplaceCustom": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "entitledUnderLaw": false,
+        "entitledUnderAgreedTerms": false,
+        "entitledUnderWorkplaceCustom": true
+      },
+      "supports": false
+    }
+  ]
+}
