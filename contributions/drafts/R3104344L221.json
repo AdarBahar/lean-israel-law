@@ -1,0 +1,55 @@
+{
+  "source": "R3104344L221:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "אם נראה לו שסדרי העבודה או שתפקידו או טובתו של העובד מחייבים או מצדיקים זאת",
+  "effect": "The Minister of Labor is authorised to permit a deviation from the break rules of §20 or the night-work rule of §22 when, in the Minister's view, work arrangements or the employee's role or welfare require or justify it.",
+  "limits": "Models only the first ground of §23 (work arrangements, role or welfare). The separate clause about people who refuse to work on the weekly rest day under §9ג or §9ד, the conditions and time limits that §§14(א) and 15 apply to such permits, and the legal validity or scope of any particular permit are not decided. What the Minister must find, and whether the view is reasonable, are inputs. A false result only means this passage alone does not authorise the permission.",
+  "facts": {
+    "grantedByLaborMinister": "Bool",
+    "deviatesFromSection20Or22": "Bool",
+    "ministerOpinesJustified": "Bool"
+  },
+  "when": "grantedByLaborMinister and deviatesFromSection20Or22 and ministerOpinesJustified",
+  "requires": "grantedByLaborMinister and deviatesFromSection20Or22",
+  "examples": [
+    {
+      "input": {
+        "grantedByLaborMinister": true,
+        "deviatesFromSection20Or22": true,
+        "ministerOpinesJustified": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "grantedByLaborMinister": false,
+        "deviatesFromSection20Or22": true,
+        "ministerOpinesJustified": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "grantedByLaborMinister": true,
+        "deviatesFromSection20Or22": false,
+        "ministerOpinesJustified": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "grantedByLaborMinister": true,
+        "deviatesFromSection20Or22": true,
+        "ministerOpinesJustified": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "grantedByLaborMinister": false,
+        "deviatesFromSection20Or22": false,
+        "ministerOpinesJustified": false
+      },
+      "supports": false
+    }
+  ]
+}
