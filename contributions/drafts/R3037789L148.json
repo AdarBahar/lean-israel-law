@@ -1,0 +1,63 @@
+{
+  "source": "R3037789L148:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "הודעה על הקמת קרן חופשה או הסמכתה, וכן הודעה על פירוק קרן חופשה או על ביטול הסמכה, תפורסם ברשומות.",
+  "effect": "A notice of the establishment or authorization of a vacation fund, or of its dissolution or the revocation of its authorization, is one that must be published in Reshumot.",
+  "limits": "Does not say who publishes, by when, or whether the establishment, authorization, dissolution or revocation is valid without publication. Covers only the four listed notices. A notice only about transferring the fund's money under §23(b), about regulations, or about the registrar under §25 is left to other grounds. The bracketed list of past publications is editorial and not relied on. Whether a given notice has been issued is an input.",
+  "facts": {
+    "noticeOnVacationFund": "Bool",
+    "establishmentOrAuthorization": "Bool",
+    "dissolutionOrRevocation": "Bool"
+  },
+  "when": "noticeOnVacationFund and (establishmentOrAuthorization or dissolutionOrRevocation)",
+  "requires": "establishmentOrAuthorization or dissolutionOrRevocation",
+  "examples": [
+    {
+      "input": {
+        "noticeOnVacationFund": true,
+        "establishmentOrAuthorization": true,
+        "dissolutionOrRevocation": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "noticeOnVacationFund": true,
+        "establishmentOrAuthorization": false,
+        "dissolutionOrRevocation": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "noticeOnVacationFund": true,
+        "establishmentOrAuthorization": false,
+        "dissolutionOrRevocation": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "noticeOnVacationFund": false,
+        "establishmentOrAuthorization": true,
+        "dissolutionOrRevocation": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "noticeOnVacationFund": false,
+        "establishmentOrAuthorization": false,
+        "dissolutionOrRevocation": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "noticeOnVacationFund": true,
+        "establishmentOrAuthorization": true,
+        "dissolutionOrRevocation": true
+      },
+      "supports": true
+    }
+  ]
+}
