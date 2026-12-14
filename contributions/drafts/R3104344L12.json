@@ -1,0 +1,49 @@
+{
+  "source": "R3104344L12:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "\"עבודת לילה\" פירושו - עבודה ששתי שעות ממנה, לפחות, הן בתחום השעות שבין 22 ובין 06.00",
+  "effect": "Work with at least two of its hours between 22:00 and 06:00 is night work under this law.",
+  "limits": "Counts whole hours of work that fall in the window between 22:00 and 06:00. The text does not say whether the two hours must be consecutive or how partial hours count, and whether a given period is work is an input. Does not model the rules that use night work, such as the shorter workday in section 2(b) or section 22. A failed test leaves other grounds open.",
+  "facts": {
+    "isWork": "Bool",
+    "workHoursBetween22And06": "Nat"
+  },
+  "when": "isWork and workHoursBetween22And06 >= 2",
+  "requires": "workHoursBetween22And06 >= 2",
+  "examples": [
+    {
+      "input": {
+        "isWork": true,
+        "workHoursBetween22And06": 2
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isWork": true,
+        "workHoursBetween22And06": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isWork": true,
+        "workHoursBetween22And06": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isWork": true,
+        "workHoursBetween22And06": 8
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isWork": false,
+        "workHoursBetween22And06": 3
+      },
+      "supports": false
+    }
+  ]
+}
