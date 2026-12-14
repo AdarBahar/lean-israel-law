@@ -1,0 +1,107 @@
+{
+  "source": "R3037789L40:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "[[סעיף 3]] אינו חל על עובד בשכר שעבד פחות מ-75 ימים רצופים, אצל מעסיק אחד או במקום עבודה אחד, בין בשנת עבודה אחת ובין בשתי שנות עבודה רצופות.",
+  "effect": "Under §4(a), §3 (statutory annual leave length) does not apply to a temporary wage employee who worked at least 1 and fewer than 75 consecutive days for one employer or at one workplace within one work year or two consecutive work years.",
+  "limits": "wageEmployee follows §1 (remuneration wholly or partly not on a monthly or longer basis) and is an input; overlap with §10(b)(1) for mixed pay is unresolved. consecutiveWorkDays is an input applying §4(b)(1)-(8) continuity exceptions; whether calendar days vs. actual work days count toward the 75-day threshold is left to the input. Requires >= 1 day to align 'worked' with §15(a) ('at least one day'), leaving 0 days unsupported. workYearsSpanned uses §1 work years (12 months from January 1); whether §4(b) interruptions bridging 3 work years still trigger §4(a) is unresolved. lawApplies is an input reflecting §39 (effective 1 October 1951) and excluding §35(a)(1) crop/in-kind agricultural workers and §35(a)(3) casual non-business workers. Omits §4(a)'s second sentence and §15 leave compensation (4%, written contract for >74 days), §34 work-crew deeming, and §38 better rights. A failed test leaves other grounds open.",
+  "facts": {
+    "lawApplies": "Bool",
+    "wageEmployee": "Bool",
+    "sameEmployerOrWorkplace": "Bool",
+    "workYearsSpanned": "Nat",
+    "consecutiveWorkDays": "Nat"
+  },
+  "when": "lawApplies and wageEmployee and sameEmployerOrWorkplace and workYearsSpanned >= 1 and workYearsSpanned <= 2 and consecutiveWorkDays >= 1 and consecutiveWorkDays < 75",
+  "requires": "wageEmployee and consecutiveWorkDays >= 1 and consecutiveWorkDays <= 74",
+  "examples": [
+    {
+      "input": {
+        "lawApplies": true,
+        "wageEmployee": true,
+        "sameEmployerOrWorkplace": true,
+        "workYearsSpanned": 1,
+        "consecutiveWorkDays": 30
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "wageEmployee": true,
+        "sameEmployerOrWorkplace": true,
+        "workYearsSpanned": 1,
+        "consecutiveWorkDays": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "wageEmployee": true,
+        "sameEmployerOrWorkplace": true,
+        "workYearsSpanned": 2,
+        "consecutiveWorkDays": 74
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "wageEmployee": true,
+        "sameEmployerOrWorkplace": true,
+        "workYearsSpanned": 1,
+        "consecutiveWorkDays": 75
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "wageEmployee": true,
+        "sameEmployerOrWorkplace": true,
+        "workYearsSpanned": 1,
+        "consecutiveWorkDays": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "wageEmployee": false,
+        "sameEmployerOrWorkplace": true,
+        "workYearsSpanned": 1,
+        "consecutiveWorkDays": 40
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "wageEmployee": true,
+        "sameEmployerOrWorkplace": false,
+        "workYearsSpanned": 1,
+        "consecutiveWorkDays": 50
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": false,
+        "wageEmployee": true,
+        "sameEmployerOrWorkplace": true,
+        "workYearsSpanned": 1,
+        "consecutiveWorkDays": 20
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "lawApplies": true,
+        "wageEmployee": true,
+        "sameEmployerOrWorkplace": true,
+        "workYearsSpanned": 3,
+        "consecutiveWorkDays": 10
+      },
+      "supports": false
+    }
+  ]
+}
