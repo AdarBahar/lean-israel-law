@@ -1,0 +1,128 @@
+{
+  "source": "R2963882L85:711734ff0a2be599d5b3e499aa071784f59ec50af02d3e8ca4dc61b952a41e63",
+  "quote": "במקום \"מהיום שהעובד התחיל לעבוד אצלו\" יבוא \"מהיום שהעובד דרש זאת ממנו בכתב\"",
+  "effect": "Delivering a compliant written notice of employment terms within 30 days of an employee's written demand satisfies the timing requirement of §1 as modified by §10(1) for a non-youth employee who started work before the Law's commencement.",
+  "limits": "Covers §10(1) timing only, assuming the Law applies (not excluded by §9 for employment not exceeding 30 days or by §2(c)(2) regulatory exemptions) and the delivered notice meets §2 content and §11 form rules. Excludes youth employees, for whom §1 sets a 7-day period (added in 2009; its interaction with pre-2002 employees under §10(1) is omitted). Day counts use a common integer scale; commencementDay is the §12(a) date (three months after publication; the source gives the 13 March 2002 passage date, not publication). Counts 30 days excluding the demand day (Interpretation Law §10(a)) without rest-day extensions (§10(c)) or dispatch-versus-receipt rules. Leaves unresolved whether a pre-commencement written demand triggers §10(1), whether pre-demand delivery or a §2(d) written contract discharges the duty, §10(2) change notices under §3, and §12(b) delayed commencement of §4 criminal liability. A failed test leaves other grounds open.",
+  "facts": {
+    "startDay": "Nat",
+    "commencementDay": "Nat",
+    "isYouth": "Bool",
+    "writtenDemand": "Bool",
+    "demandDay": "Nat",
+    "deliveryDay": "Nat"
+  },
+  "when": "startDay < commencementDay and not isYouth and writtenDemand and demandDay >= commencementDay and deliveryDay >= demandDay and deliveryDay <= demandDay + 30",
+  "requires": "writtenDemand and deliveryDay > startDay and deliveryDay <= demandDay + 30",
+  "examples": [
+    {
+      "input": {
+        "startDay": 10,
+        "commencementDay": 100,
+        "isYouth": false,
+        "writtenDemand": true,
+        "demandDay": 200,
+        "deliveryDay": 215
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "startDay": 99,
+        "commencementDay": 100,
+        "isYouth": false,
+        "writtenDemand": true,
+        "demandDay": 100,
+        "deliveryDay": 130
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "startDay": 50,
+        "commencementDay": 100,
+        "isYouth": false,
+        "writtenDemand": true,
+        "demandDay": 150,
+        "deliveryDay": 150
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "startDay": 10,
+        "commencementDay": 100,
+        "isYouth": false,
+        "writtenDemand": true,
+        "demandDay": 200,
+        "deliveryDay": 231
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "startDay": 10,
+        "commencementDay": 100,
+        "isYouth": false,
+        "writtenDemand": false,
+        "demandDay": 200,
+        "deliveryDay": 210
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "startDay": 100,
+        "commencementDay": 100,
+        "isYouth": false,
+        "writtenDemand": true,
+        "demandDay": 200,
+        "deliveryDay": 210
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "startDay": 120,
+        "commencementDay": 100,
+        "isYouth": false,
+        "writtenDemand": true,
+        "demandDay": 200,
+        "deliveryDay": 210
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "startDay": 10,
+        "commencementDay": 100,
+        "isYouth": true,
+        "writtenDemand": true,
+        "demandDay": 200,
+        "deliveryDay": 210
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "startDay": 10,
+        "commencementDay": 100,
+        "isYouth": false,
+        "writtenDemand": true,
+        "demandDay": 80,
+        "deliveryDay": 95
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "startDay": 10,
+        "commencementDay": 100,
+        "isYouth": false,
+        "writtenDemand": true,
+        "demandDay": 200,
+        "deliveryDay": 150
+      },
+      "supports": false
+    }
+  ]
+}
