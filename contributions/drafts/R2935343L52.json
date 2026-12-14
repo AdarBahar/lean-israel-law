@@ -1,0 +1,70 @@
+{
+  "source": "R2935343L52:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "לגבי עובד ששכרו משתלם לפי כמות התוצרת - דמי המחלה יהיו בגובה שכר העבודה שהיה העובד זכאי לקבל בתקופת זכאותו לדמי מחלה אילו המשיך לעבוד והפיק בכל אחד מהימים הכלולים בתקופה האמורה את כמות התוצרת הממוצעת ליום עבודה שהפיק בשלושת החדשים שקדמו למחלתו.",
+  "effect": "For an employee paid by quantity of output, sick pay is measured on the average daily output of the three months before the illness, assumed for each day of the entitlement period.",
+  "limits": "Assumes the employee is entitled to sick pay under §2 and §4; the entitlement itself is not decided here. Counts the three-month basis as a fact, and does not say how to average output, treat weeks with no work, or price the output. Does not model §5(a) for other employees, the wage components of §6 or regulations under §6(c), the partial pay for the first days under §2, or the replacement of sick pay by suitable work under §3. A failed test leaves other grounds open.",
+  "facts": {
+    "pieceRateWage": "Bool",
+    "inSickPayEntitlement": "Bool",
+    "basisBeforeIllness": "Bool",
+    "outputBasisMonths": "Nat"
+  },
+  "when": "pieceRateWage and inSickPayEntitlement and basisBeforeIllness and outputBasisMonths == 3",
+  "requires": "outputBasisMonths == 3",
+  "examples": [
+    {
+      "input": {
+        "pieceRateWage": true,
+        "inSickPayEntitlement": true,
+        "basisBeforeIllness": true,
+        "outputBasisMonths": 3
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "pieceRateWage": true,
+        "inSickPayEntitlement": true,
+        "basisBeforeIllness": true,
+        "outputBasisMonths": 2
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "pieceRateWage": true,
+        "inSickPayEntitlement": true,
+        "basisBeforeIllness": true,
+        "outputBasisMonths": 4
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "pieceRateWage": false,
+        "inSickPayEntitlement": true,
+        "basisBeforeIllness": true,
+        "outputBasisMonths": 3
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "pieceRateWage": true,
+        "inSickPayEntitlement": false,
+        "basisBeforeIllness": true,
+        "outputBasisMonths": 3
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "pieceRateWage": true,
+        "inSickPayEntitlement": true,
+        "basisBeforeIllness": false,
+        "outputBasisMonths": 3
+      },
+      "supports": false
+    }
+  ]
+}
