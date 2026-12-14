@@ -1,0 +1,47 @@
+{
+  "source": "R3037789L165:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "אך לא יידרש אדם ליתן תשובה או עדות העלולה לגלגל עליו אשמה פלילית",
+  "effect": "A person questioned by a labor inspector about a matter relating to this law is not required to give an answer or testimony that may expose them to criminal guilt.",
+  "limits": "Covers only the limit in §27(b) on the inspector's power to question. Whether the person was questioned at a place covered by §27(a), whether the answer may expose them to criminal guilt, and whether the matter relates to this law are inputs. Does not say what happens to answers given voluntarily, how the protocol is used under §27(c), or the offence of refusing to answer under §28(b)(2). A failed test leaves other grounds open.",
+  "facts": {
+    "questionedByLaborInspector": "Bool",
+    "aboutThisLaw": "Bool",
+    "answerMayIncriminate": "Bool"
+  },
+  "when": "questionedByLaborInspector and aboutThisLaw and answerMayIncriminate",
+  "requires": "answerMayIncriminate",
+  "examples": [
+    {
+      "input": {
+        "questionedByLaborInspector": true,
+        "aboutThisLaw": true,
+        "answerMayIncriminate": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "questionedByLaborInspector": true,
+        "aboutThisLaw": true,
+        "answerMayIncriminate": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "questionedByLaborInspector": true,
+        "aboutThisLaw": false,
+        "answerMayIncriminate": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "questionedByLaborInspector": false,
+        "aboutThisLaw": true,
+        "answerMayIncriminate": true
+      },
+      "supports": false
+    }
+  ]
+}
