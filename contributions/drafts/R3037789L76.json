@@ -1,0 +1,87 @@
+{
+  "source": "R3037789L76:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "תאריך תחילת החופשה ייקבע לפחות ארבעה עשר יום מראש",
+  "effect": "Fixing the leave start date at least 14 days in advance satisfies the advance-notice timing requirement of §9(א) for a statutory annual-leave period of at least seven days.",
+  "limits": "Models only the 14-day advance-notice timing rule in §9(א) as scoped by §9(ב), not the employer's separate duty in §9(א) to record the date in the §26 leave register (when required) or §28(ב) offenses. statutoryLeave is an input assuming statutory annual leave under §1 governed by this Law (effective 1 October 1951 under §39; including State employees under §33), excluding §35 non-covered workers and §4/§15/§34 leave-equivalent cases. Does not decide who fixes the start date, §6(א) timing windows, §6(ב) employee-chosen days (30 days' notice), §7 accumulation, §8 splitting approval, §32 emergency orders or better rights under §38. Unresolved: whether §9(ב) excludes only split segments under 7 days or also an entire pro-rated leave under 7 days (§3(ב)-(ג)), and how the 7-day leave count (§3(א), §5) and 14-day advance count are measured. A false result leaves other grounds open.",
+  "facts": {
+    "statutoryLeave": "Bool",
+    "leaveDays": "Nat",
+    "noticeDays": "Nat"
+  },
+  "when": "statutoryLeave and leaveDays >= 7 and noticeDays >= 14",
+  "requires": "noticeDays >= 14",
+  "examples": [
+    {
+      "input": {
+        "statutoryLeave": true,
+        "leaveDays": 7,
+        "noticeDays": 14
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "statutoryLeave": true,
+        "leaveDays": 14,
+        "noticeDays": 21
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "statutoryLeave": true,
+        "leaveDays": 16,
+        "noticeDays": 14
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "statutoryLeave": true,
+        "leaveDays": 7,
+        "noticeDays": 13
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryLeave": true,
+        "leaveDays": 10,
+        "noticeDays": 7
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryLeave": true,
+        "leaveDays": 14,
+        "noticeDays": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryLeave": true,
+        "leaveDays": 6,
+        "noticeDays": 14
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryLeave": true,
+        "leaveDays": 6,
+        "noticeDays": 3
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "statutoryLeave": false,
+        "leaveDays": 14,
+        "noticeDays": 20
+      },
+      "supports": false
+    }
+  ]
+}
