@@ -1,0 +1,55 @@
+{
+  "source": "R3104344L53:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "העסקת עובד בשעות נוספות אסורה, אם אינה מותרת לפי [[סעיף 10]], או אם לא הותרה לפי [[סעיף 11]].",
+  "effect": "Employing an employee in overtime is forbidden when it is neither permitted under section 10 nor allowed under section 11.",
+  "limits": "Models only the case where neither exception applies, which is forbidden under any reading of the sentence. The wording could also be read as forbidding overtime that fails either one, which is left open. Whether overtime is permitted under §10 (accident, shifts, annual balance) or allowed under a §11 permit, what counts as overtime (§1, §2 to §4), and the penalties are inputs, not decided here. A failed test leaves other grounds open.",
+  "facts": {
+    "employedOvertime": "Bool",
+    "permittedUnderSection10": "Bool",
+    "permittedBySection11": "Bool"
+  },
+  "when": "employedOvertime and not permittedUnderSection10 and not permittedBySection11",
+  "requires": "not permittedUnderSection10 and not permittedBySection11",
+  "examples": [
+    {
+      "input": {
+        "employedOvertime": true,
+        "permittedUnderSection10": false,
+        "permittedBySection11": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employedOvertime": true,
+        "permittedUnderSection10": true,
+        "permittedBySection11": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employedOvertime": true,
+        "permittedUnderSection10": false,
+        "permittedBySection11": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employedOvertime": true,
+        "permittedUnderSection10": true,
+        "permittedBySection11": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employedOvertime": false,
+        "permittedUnderSection10": false,
+        "permittedBySection11": false
+      },
+      "supports": false
+    }
+  ]
+}
