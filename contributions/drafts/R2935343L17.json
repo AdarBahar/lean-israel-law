@@ -1,0 +1,79 @@
+{
+  "source": "R2935343L17:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "החל מהיום הרביעי להעדרו כאמור - תשלום על פי חוק זה בעד תקופת מחלתו",
+  "effect": "A covered employee absent from work because of illness is entitled to sick pay from the fourth day of absence, while the maximum entitlement period has not run out.",
+  "limits": "Employee status (not covered by a collective agreement on sick pay, §1) and whether the absence is due to illness (medical findings, §1) are inputs, as is whether the §4 maximum period is unused. The amount (§§5-6) and counting of the absence days (§2(b)) are not decided, and absence day is taken as given. Does not cover days 2-3 at half pay under §2(a)(2), day 1 or the early entitlement of §2(a1), the regulations power in the proviso of §2(a), insurance under §8, or loss of entitlement under §§10-11. Procedural rules under §2(c) are not modelled. A failed test leaves other grounds open.",
+  "facts": {
+    "coveredEmployee": "Bool",
+    "absentDueToIllness": "Bool",
+    "absenceDay": "Nat",
+    "withinMaxEntitlement": "Bool"
+  },
+  "when": "coveredEmployee and absentDueToIllness and absenceDay >= 4 and withinMaxEntitlement",
+  "requires": "absenceDay >= 4",
+  "examples": [
+    {
+      "input": {
+        "coveredEmployee": true,
+        "absentDueToIllness": true,
+        "absenceDay": 4,
+        "withinMaxEntitlement": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "absentDueToIllness": true,
+        "absenceDay": 3,
+        "withinMaxEntitlement": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "absentDueToIllness": true,
+        "absenceDay": 1,
+        "withinMaxEntitlement": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "absentDueToIllness": true,
+        "absenceDay": 10,
+        "withinMaxEntitlement": true
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "absentDueToIllness": true,
+        "absenceDay": 10,
+        "withinMaxEntitlement": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": false,
+        "absentDueToIllness": true,
+        "absenceDay": 5,
+        "withinMaxEntitlement": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "absentDueToIllness": false,
+        "absenceDay": 5,
+        "withinMaxEntitlement": true
+      },
+      "supports": false
+    }
+  ]
+}
