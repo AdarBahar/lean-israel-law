@@ -1,0 +1,55 @@
+{
+  "source": "R2935343L88:7449713c8270d31669a9075c29f8c8f77189d2b3e56e0ef4c6f190b22dc534b9",
+  "quote": "שר העבודה ממונה על ביצוע חוק זה והוא רשאי להתקין תקנות בכל ענין הנוגע לביצועו.",
+  "effect": "The Minister of Labor has general power, not a duty, to issue regulations on a matter concerning implementation of the Sick Pay Law, where no other provision of the Law adds a condition.",
+  "limits": "Whether a matter concerns implementation is an input. Several provisions (for example §§2(c), 4(d), 6(c)) require approval of the Knesset Labor Committee for regulations on their subject, and a specific-condition input makes this passage alone insufficient there. Does not decide whether a given regulation is valid, whether it exceeds or contradicts the Law, or publication and procedure. Does not cover §13(b) on who regulations may address, or whether the minister must act. Another office-holder acting is not covered. A failed test leaves other grounds open.",
+  "facts": {
+    "actorIsLaborMinister": "Bool",
+    "concernsImplementation": "Bool",
+    "specificApprovalRequired": "Bool"
+  },
+  "when": "actorIsLaborMinister and concernsImplementation and not specificApprovalRequired",
+  "requires": "concernsImplementation",
+  "examples": [
+    {
+      "input": {
+        "actorIsLaborMinister": true,
+        "concernsImplementation": true,
+        "specificApprovalRequired": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actorIsLaborMinister": true,
+        "concernsImplementation": true,
+        "specificApprovalRequired": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actorIsLaborMinister": true,
+        "concernsImplementation": false,
+        "specificApprovalRequired": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actorIsLaborMinister": false,
+        "concernsImplementation": true,
+        "specificApprovalRequired": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actorIsLaborMinister": false,
+        "concernsImplementation": false,
+        "specificApprovalRequired": true
+      },
+      "supports": false
+    }
+  ]
+}
