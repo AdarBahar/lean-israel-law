@@ -1,0 +1,77 @@
+{
+  "source": "R3037789L235:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "חג הסיגד",
+  "effect": "The Sigd may be the one additional day an employee takes from annual leave under §6(ב), given at least 30 days' notice to the employer.",
+  "limits": "This line only lists the day in the schedule to §6; the permission comes from §6(ב). Assumes the employee is covered by the Law. The text does not say which employees may use which item (items appear grouped by community); that stays open as mayUseListedDay. The calendar date is an input. Does not decide whether §5 makes the day non-countable. Notice is read as at least 30 days before the day. The free-choice day, additions under §6(ג) and later amendments are outside. Modelled like items 2 and 5 (#95, #23).",
+  "facts": {
+    "isSigd": "Bool",
+    "mayUseListedDay": "Bool",
+    "noticeDays": "Nat",
+    "unusedLeaveDays": "Nat",
+    "scheduleDaysAlreadyTaken": "Nat"
+  },
+  "when": "isSigd and mayUseListedDay and noticeDays >= 30 and unusedLeaveDays >= 1 and scheduleDaysAlreadyTaken == 0",
+  "requires": "noticeDays >= 30",
+  "examples": [
+    {
+      "input": {
+        "isSigd": true,
+        "mayUseListedDay": true,
+        "noticeDays": 30,
+        "unusedLeaveDays": 4,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "isSigd": true,
+        "mayUseListedDay": true,
+        "noticeDays": 29,
+        "unusedLeaveDays": 4,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isSigd": true,
+        "mayUseListedDay": true,
+        "noticeDays": 40,
+        "unusedLeaveDays": 4,
+        "scheduleDaysAlreadyTaken": 1
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isSigd": true,
+        "mayUseListedDay": true,
+        "noticeDays": 40,
+        "unusedLeaveDays": 0,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isSigd": false,
+        "mayUseListedDay": true,
+        "noticeDays": 40,
+        "unusedLeaveDays": 4,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "isSigd": true,
+        "mayUseListedDay": false,
+        "noticeDays": 40,
+        "unusedLeaveDays": 4,
+        "scheduleDaysAlreadyTaken": 0
+      },
+      "supports": false
+    }
+  ]
+}
