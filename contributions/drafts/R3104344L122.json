@@ -1,0 +1,139 @@
+{
+  "source": "R3104344L122:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "בהכנת מאזן שנתי, ברישום מלאי הסחורה ובמכירה שלפני חג; ובלבד שלא יעבדו יותר מארבע שעות נוספות ליום וממאה לשנה.",
+  "effect": "Overtime employment in preparing an annual balance sheet, recording merchandise inventory, or conducting pre-holiday sales is permitted under §10(א)(3) when positive daily overtime does not exceed four hours (240 minutes) and cumulative annual overtime under this paragraph does not exceed 100 hours (6,000 minutes), absent a §13 restriction.",
+  "limits": "Models only §10(א)(3) (effective with the Act on 28 September 1951 under §37; §10 amended in 1993 and 2014). Reads the three enumerated occasions disjunctively (any one suffices), though the Hebrew uses 'ובמכירה שלפני חג'; factual boundaries of each occasion (e.g., how many days qualify as pre-holiday sales) remain external inputs. Uses whole minutes so fractional hours are exact, and requires positive overtime (dailyOvertimeMinutes > 0) since regular non-overtime work does not invoke §10(א)(3). Assumes 'year' is already fixed (whether calendar, employment, or rolling 12-month year is unresolved) and pools all three activities under a single 100-hour annual cap; whether overtime under §10(א)(1)-(2) or §11 permits also counts toward the 100 hours is unresolved and excluded from priorAnnualOvertimeMinutes. actApplies excludes employees outside the Act under §30(א); section13Restricted reflects ministerial orders or special notices under §13, which expressly applies to §10(א)(3). Permission under §10(א)(3) lifts §6's ban only and does not displace §16 overtime pay, §7/§9 weekly rest limits, §20-§22 break/rest/night-shift rules, or stricter terms in collective agreements, extension orders, or contracts under §35. Excludes §10(א)(1)-(2), §10(ב), and §11/§15 permits (such as general overtime permits). A false result leaves other grounds open.",
+  "facts": {
+    "actApplies": "Bool",
+    "section13Restricted": "Bool",
+    "annualBalanceSheet": "Bool",
+    "inventoryCount": "Bool",
+    "preHolidaySale": "Bool",
+    "dailyOvertimeMinutes": "Nat",
+    "priorAnnualOvertimeMinutes": "Nat"
+  },
+  "when": "actApplies and not section13Restricted and (annualBalanceSheet or inventoryCount or preHolidaySale) and dailyOvertimeMinutes > 0 and dailyOvertimeMinutes <= 240 and priorAnnualOvertimeMinutes + dailyOvertimeMinutes <= 6000",
+  "requires": "priorAnnualOvertimeMinutes < 6000",
+  "examples": [
+    {
+      "input": {
+        "actApplies": true,
+        "section13Restricted": false,
+        "annualBalanceSheet": true,
+        "inventoryCount": false,
+        "preHolidaySale": false,
+        "dailyOvertimeMinutes": 240,
+        "priorAnnualOvertimeMinutes": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "section13Restricted": false,
+        "annualBalanceSheet": true,
+        "inventoryCount": false,
+        "preHolidaySale": false,
+        "dailyOvertimeMinutes": 241,
+        "priorAnnualOvertimeMinutes": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "section13Restricted": false,
+        "annualBalanceSheet": false,
+        "inventoryCount": true,
+        "preHolidaySale": false,
+        "dailyOvertimeMinutes": 120,
+        "priorAnnualOvertimeMinutes": 5880
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "section13Restricted": false,
+        "annualBalanceSheet": false,
+        "inventoryCount": true,
+        "preHolidaySale": false,
+        "dailyOvertimeMinutes": 121,
+        "priorAnnualOvertimeMinutes": 5880
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "section13Restricted": false,
+        "annualBalanceSheet": false,
+        "inventoryCount": false,
+        "preHolidaySale": true,
+        "dailyOvertimeMinutes": 90,
+        "priorAnnualOvertimeMinutes": 1800
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "section13Restricted": false,
+        "annualBalanceSheet": false,
+        "inventoryCount": false,
+        "preHolidaySale": true,
+        "dailyOvertimeMinutes": 1,
+        "priorAnnualOvertimeMinutes": 6000
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "section13Restricted": false,
+        "annualBalanceSheet": false,
+        "inventoryCount": false,
+        "preHolidaySale": false,
+        "dailyOvertimeMinutes": 120,
+        "priorAnnualOvertimeMinutes": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "section13Restricted": true,
+        "annualBalanceSheet": false,
+        "inventoryCount": false,
+        "preHolidaySale": true,
+        "dailyOvertimeMinutes": 120,
+        "priorAnnualOvertimeMinutes": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": false,
+        "section13Restricted": false,
+        "annualBalanceSheet": true,
+        "inventoryCount": false,
+        "preHolidaySale": false,
+        "dailyOvertimeMinutes": 120,
+        "priorAnnualOvertimeMinutes": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "actApplies": true,
+        "section13Restricted": false,
+        "annualBalanceSheet": false,
+        "inventoryCount": true,
+        "preHolidaySale": false,
+        "dailyOvertimeMinutes": 0,
+        "priorAnnualOvertimeMinutes": 6000
+      },
+      "supports": false
+    }
+  ]
+}
