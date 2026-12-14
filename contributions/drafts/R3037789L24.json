@@ -1,0 +1,106 @@
+{
+  "source": "R3037789L24:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "בעד כל אחת מ־5 השנים הראשונות - 16 יום;",
+  "effect": "The employee qualifies for the full 16-day statutory annual leave base for the work year under §3(א)(1), via §3(ב)(1) (full-year employment relationship with at least 200 days worked) or §3(ג)(1) (partial-year employment relationship with at least 240 days worked).",
+  "limits": "Assumes an employee covered by the Act and §3, excluding §4 temporary wage workers (fewer than 75 consecutive days), §34 worker groups, and §35(א)(1)/(3) agricultural-in-kind and casual non-business workers. Work year is 1-indexed (1–5) for employment with one employer or at one workplace; §1 defines a work year as January 1 to December 31, and how a partial initial calendar year counts toward ordinal seniority is unresolved. Assumes daysWorked counts actual days worked during the employment relationship in that work year (so daysWorked >= 240 with fullYearRelationship = false implies a partial-year relationship); what counts as an actual workday is an external judgment. Covers the 16-day statutory base length only (subject to the §3(א) weekly-rest rule, §5 excluded days, ministerial extended-leave regulations under the §3(א) proviso, and better rights under §38). Excludes years 6+ (§3(א)(3)–(5)) and pro-rata calculations (§3(ב)(2), §3(ג)(2)). Reflects the post-Amendment 15 (2016) text (Act commenced 1 October 1951 per §39). A failed test leaves other grounds open.",
+  "facts": {
+    "coveredEmployee": "Bool",
+    "fullYearRelationship": "Bool",
+    "workYear": "Nat",
+    "daysWorked": "Nat"
+  },
+  "when": "coveredEmployee and workYear >= 1 and workYear <= 5 and ((fullYearRelationship and daysWorked >= 200) or (not fullYearRelationship and daysWorked >= 240))",
+  "requires": "daysWorked >= 200",
+  "examples": [
+    {
+      "input": {
+        "coveredEmployee": true,
+        "fullYearRelationship": true,
+        "workYear": 1,
+        "daysWorked": 200
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "fullYearRelationship": true,
+        "workYear": 5,
+        "daysWorked": 220
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "fullYearRelationship": false,
+        "workYear": 2,
+        "daysWorked": 240
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "fullYearRelationship": false,
+        "workYear": 5,
+        "daysWorked": 260
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "fullYearRelationship": true,
+        "workYear": 3,
+        "daysWorked": 199
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "fullYearRelationship": false,
+        "workYear": 1,
+        "daysWorked": 200
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "fullYearRelationship": false,
+        "workYear": 4,
+        "daysWorked": 239
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "fullYearRelationship": true,
+        "workYear": 6,
+        "daysWorked": 230
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": false,
+        "fullYearRelationship": true,
+        "workYear": 2,
+        "daysWorked": 220
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "coveredEmployee": true,
+        "fullYearRelationship": true,
+        "workYear": 0,
+        "daysWorked": 250
+      },
+      "supports": false
+    }
+  ]
+}
