@@ -1,0 +1,63 @@
+{
+  "source": "R3104344L189:08d505618ffbbf9cec25c400df9dcc68d536959d8314fa83c2d5c9411a5ce7fb",
+  "quote": "כולל כל התוספות שמעסיק משלם לעובדו",
+  "effect": "For the overtime pay (§16) and weekly-rest-day pay (§17) calculations, the ordinary wage includes a supplement that the employer pays the employee.",
+  "limits": "Models only inclusion of a supplement in the ordinary wage for §16 and §17. Whether a payment is a supplement (תוספת) paid by the employer to the employee is an input, as is the amount. Does not compute the ordinary wage or the premium rates, does not decide whether reimbursements or payments from third parties count, and does not cover other laws that define wage differently. A false result only means this section alone does not include the payment.",
+  "facts": {
+    "forSection16Or17": "Bool",
+    "supplementPaidByEmployer": "Bool",
+    "supplementAmount": "Nat"
+  },
+  "when": "forSection16Or17 and supplementPaidByEmployer and supplementAmount > 0",
+  "requires": "supplementAmount > 0",
+  "examples": [
+    {
+      "input": {
+        "forSection16Or17": true,
+        "supplementPaidByEmployer": true,
+        "supplementAmount": 1
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "forSection16Or17": true,
+        "supplementPaidByEmployer": true,
+        "supplementAmount": 500
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "forSection16Or17": true,
+        "supplementPaidByEmployer": true,
+        "supplementAmount": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "forSection16Or17": true,
+        "supplementPaidByEmployer": false,
+        "supplementAmount": 500
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "forSection16Or17": false,
+        "supplementPaidByEmployer": true,
+        "supplementAmount": 500
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "forSection16Or17": false,
+        "supplementPaidByEmployer": false,
+        "supplementAmount": 0
+      },
+      "supports": false
+    }
+  ]
+}
