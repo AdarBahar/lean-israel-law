@@ -1,0 +1,175 @@
+{
+  "source": "R3011349L172:9a2efb9dc8bdbebc5daa236bfead5ad355e01e4e6c5f30025fd94e2329ac3581",
+  "quote": "תחול גם על מזמין השירות בעד פרק הזמן שהעובד הועסק במתן השירות אצלו, בהתקיים כל אלה",
+  "effect": "The contractor's duty to the employee, under a provision in the Third Schedule or a listed extension order, also applies to the service recipient for the period of employment in the service there.",
+  "limits": "Models §25(a) only. Whether the employer is a contractor, the recipient receives the service in its business or public activity (§1), the duty is under a Third Schedule provision or a §25(b) extension order, and the service is regular and continuous are external judgments. A claim against the recipient does not count as the employee's notice (§25(a)(3)(a)); the noticeByEmployeeDemand fact must already exclude it, and must include a demand by an organization with the employee's consent. daysEndedSinceNotice counts whole days that ended after delivery of the notice; the exact counting convention for 'עד תום 30 ימים' is an assumption. §26(b) and §28 can remove some conditions, and §27 gives defenses; none of these are modeled.",
+  "facts": {
+    "employerIsContractor": "Bool",
+    "dutyUnderListedProvision": "Bool",
+    "workersProvidingService": "Nat",
+    "monthsOfService": "Nat",
+    "regularAndContinuous": "Bool",
+    "noticeByEmployeeDemand": "Bool",
+    "noticeByInspector": "Bool",
+    "daysEndedSinceNotice": "Nat",
+    "contractorFulfilledWithin30Days": "Bool"
+  },
+  "when": "employerIsContractor and dutyUnderListedProvision and workersProvidingService >= 4 and monthsOfService >= 6 and regularAndContinuous and (noticeByEmployeeDemand or noticeByInspector) and daysEndedSinceNotice >= 30 and not contractorFulfilledWithin30Days",
+  "requires": "daysEndedSinceNotice >= 30",
+  "examples": [
+    {
+      "input": {
+        "employerIsContractor": true,
+        "dutyUnderListedProvision": true,
+        "workersProvidingService": 4,
+        "monthsOfService": 6,
+        "regularAndContinuous": true,
+        "noticeByEmployeeDemand": true,
+        "noticeByInspector": false,
+        "daysEndedSinceNotice": 30,
+        "contractorFulfilledWithin30Days": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerIsContractor": true,
+        "dutyUnderListedProvision": true,
+        "workersProvidingService": 3,
+        "monthsOfService": 6,
+        "regularAndContinuous": true,
+        "noticeByEmployeeDemand": true,
+        "noticeByInspector": false,
+        "daysEndedSinceNotice": 30,
+        "contractorFulfilledWithin30Days": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerIsContractor": true,
+        "dutyUnderListedProvision": true,
+        "workersProvidingService": 12,
+        "monthsOfService": 24,
+        "regularAndContinuous": true,
+        "noticeByEmployeeDemand": true,
+        "noticeByInspector": false,
+        "daysEndedSinceNotice": 45,
+        "contractorFulfilledWithin30Days": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerIsContractor": true,
+        "dutyUnderListedProvision": true,
+        "workersProvidingService": 4,
+        "monthsOfService": 5,
+        "regularAndContinuous": true,
+        "noticeByEmployeeDemand": true,
+        "noticeByInspector": false,
+        "daysEndedSinceNotice": 30,
+        "contractorFulfilledWithin30Days": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerIsContractor": true,
+        "dutyUnderListedProvision": true,
+        "workersProvidingService": 4,
+        "monthsOfService": 6,
+        "regularAndContinuous": true,
+        "noticeByEmployeeDemand": true,
+        "noticeByInspector": false,
+        "daysEndedSinceNotice": 29,
+        "contractorFulfilledWithin30Days": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerIsContractor": true,
+        "dutyUnderListedProvision": true,
+        "workersProvidingService": 4,
+        "monthsOfService": 6,
+        "regularAndContinuous": true,
+        "noticeByEmployeeDemand": false,
+        "noticeByInspector": true,
+        "daysEndedSinceNotice": 30,
+        "contractorFulfilledWithin30Days": false
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "employerIsContractor": true,
+        "dutyUnderListedProvision": true,
+        "workersProvidingService": 4,
+        "monthsOfService": 6,
+        "regularAndContinuous": true,
+        "noticeByEmployeeDemand": false,
+        "noticeByInspector": false,
+        "daysEndedSinceNotice": 30,
+        "contractorFulfilledWithin30Days": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerIsContractor": true,
+        "dutyUnderListedProvision": true,
+        "workersProvidingService": 4,
+        "monthsOfService": 6,
+        "regularAndContinuous": true,
+        "noticeByEmployeeDemand": true,
+        "noticeByInspector": false,
+        "daysEndedSinceNotice": 30,
+        "contractorFulfilledWithin30Days": true
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerIsContractor": true,
+        "dutyUnderListedProvision": true,
+        "workersProvidingService": 4,
+        "monthsOfService": 6,
+        "regularAndContinuous": false,
+        "noticeByEmployeeDemand": true,
+        "noticeByInspector": false,
+        "daysEndedSinceNotice": 30,
+        "contractorFulfilledWithin30Days": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerIsContractor": true,
+        "dutyUnderListedProvision": false,
+        "workersProvidingService": 4,
+        "monthsOfService": 6,
+        "regularAndContinuous": true,
+        "noticeByEmployeeDemand": true,
+        "noticeByInspector": false,
+        "daysEndedSinceNotice": 30,
+        "contractorFulfilledWithin30Days": false
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "employerIsContractor": false,
+        "dutyUnderListedProvision": true,
+        "workersProvidingService": 4,
+        "monthsOfService": 6,
+        "regularAndContinuous": true,
+        "noticeByEmployeeDemand": true,
+        "noticeByInspector": false,
+        "daysEndedSinceNotice": 30,
+        "contractorFulfilledWithin30Days": false
+      },
+      "supports": false
+    }
+  ]
+}
