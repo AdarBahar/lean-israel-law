@@ -1,0 +1,107 @@
+{
+  "source": "R3037789L206:ef39e381cec80f2df2a1ce3d2b74a71477671aa6602f456ccd3f1947592f4a27",
+  "quote": "עובד בחקלאות המקבל את כל גמול עבודתו בחלק מהיבול, בשירותים או בשווה כסף",
+  "effect": "The Annual Leave Law does not apply under §35(א)(1) to an agricultural employee who receives all of their work remuneration as a share of the crop, in services, or in kind.",
+  "limits": "Models only §35(א)(1) on or after commencement (§39: 1 October 1951); excludes repealed §35(א)(2), §35(א)(3) casual workers and §35(ב) regulations. Assumes totalPay and the three disjoint non-cash amounts are valued in common whole units. Status as an agricultural employee, what counts as work remuneration (cf. §10(ג) on expense reimbursements) and cash vs. in-kind classification are external inputs not defined in §1. Reads 'או' inclusively so mixed crop-share, service and in-kind pay qualifies, requires totalPay > 0 (leaving unpaid work open) and does not resolve de minimis cash pay. Non-applicability affects only this Act and preserves rights from other sources (§38). A false result leaves other non-applicability grounds open.",
+  "facts": {
+    "agriculturalWorker": "Bool",
+    "totalPay": "Nat",
+    "cropSharePay": "Nat",
+    "servicesPay": "Nat",
+    "inKindPay": "Nat"
+  },
+  "when": "agriculturalWorker and totalPay > 0 and cropSharePay + servicesPay + inKindPay == totalPay",
+  "requires": "cropSharePay > 0 or servicesPay > 0 or inKindPay > 0",
+  "examples": [
+    {
+      "input": {
+        "agriculturalWorker": true,
+        "totalPay": 1000,
+        "cropSharePay": 1000,
+        "servicesPay": 0,
+        "inKindPay": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "agriculturalWorker": true,
+        "totalPay": 500,
+        "cropSharePay": 0,
+        "servicesPay": 500,
+        "inKindPay": 0
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "agriculturalWorker": true,
+        "totalPay": 800,
+        "cropSharePay": 0,
+        "servicesPay": 0,
+        "inKindPay": 800
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "agriculturalWorker": true,
+        "totalPay": 1000,
+        "cropSharePay": 500,
+        "servicesPay": 300,
+        "inKindPay": 200
+      },
+      "supports": true
+    },
+    {
+      "input": {
+        "agriculturalWorker": true,
+        "totalPay": 1000,
+        "cropSharePay": 999,
+        "servicesPay": 0,
+        "inKindPay": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "agriculturalWorker": true,
+        "totalPay": 1000,
+        "cropSharePay": 0,
+        "servicesPay": 0,
+        "inKindPay": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "agriculturalWorker": false,
+        "totalPay": 1000,
+        "cropSharePay": 0,
+        "servicesPay": 0,
+        "inKindPay": 1000
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "agriculturalWorker": true,
+        "totalPay": 0,
+        "cropSharePay": 0,
+        "servicesPay": 0,
+        "inKindPay": 0
+      },
+      "supports": false
+    },
+    {
+      "input": {
+        "agriculturalWorker": true,
+        "totalPay": 500,
+        "cropSharePay": 600,
+        "servicesPay": 0,
+        "inKindPay": 0
+      },
+      "supports": false
+    }
+  ]
+}
